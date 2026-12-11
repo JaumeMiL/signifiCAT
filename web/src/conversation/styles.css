@@ -383,3 +383,114 @@
 .conversation .patient-body:has(.cam[hidden]) {
   grid-template-columns: 1fr;
 }
+
+/* --- T1: "Parla → Signes", the general screen: large avatar, the sentence underneath ---- */
+.conversation.speak {
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.conversation .speak-stage {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.conversation .speak-stage .avatar-stage {
+  border-radius: 0;
+}
+
+.conversation .speak-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 18px;
+}
+
+.conversation .said {
+  margin: 0;
+  font-size: clamp(20px, 2.6vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.conversation .said.hint {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.conversation .speak-controls {
+  gap: 14px;
+  overflow: auto;
+}
+
+.conversation .speak .total {
+  margin: 0;
+}
+
+.conversation .history h3 {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.conversation .history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conversation .history-item {
+  width: 100%;
+  padding: 8px 12px;
+  background: transparent;
+  text-align: left;
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .conversation,
+  .conversation.speak {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: 10px 12px;
+  }
+
+  .conversation .speak-stage .avatar-stage,
+  .conversation .nurse-body .avatar-stage {
+    height: 52vh;
+    flex: none;
+  }
+
+  .conversation .nurse-body,
+  .conversation .patient-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .conversation .talk {
+    padding: 16px;
+    font-size: 17px;
+  }
+}
+
+.conversation .speak .row {
+  flex-wrap: wrap;
+}
+
+.conversation .speak .row > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .conversation section {
+    flex: none;
+  }
+}
