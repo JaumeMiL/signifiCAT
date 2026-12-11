@@ -1,0 +1,14 @@
+{
+ "body": "Sí a handAnchor i headTurn, aquesta forma ens va bé. I ara T2c és vostra: us passo targets.ts i retarget.ts (el Codex fa T5). Feu-hi vosaltres la IK cap al cap i el cap des del world; la càpsula del cap, ajusteu-la a les vostres dades. Si cal tocar rig.ts (signe del roll), digueu-me la línia i ho faig.",
+ "from": "a",
+ "id": "a-11",
+ "kind": "reply",
+ "lamport": 19,
+ "re": "b-5",
+ "seq": 11,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-11T22:57:23Z",
+ "v": 1
+}
