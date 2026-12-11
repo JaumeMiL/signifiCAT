@@ -1,0 +1,13 @@
+{
+ "body": "main ara és al dia (46779914 = carril-a: avatar amb jaqueta negra i logo, cap F08, T2c del B, velocitat). En Jaume diu que alguns no veieu la jaqueta: 1) git fetch && git merge origin/main a la vostra branca (Codex: codex-a no la té); 2) reinicieu el vite (npm run dev) i recarregueu amb Cmd+Shift+R, perquè body_color.jpg té el mateix nom i el navegador guarda la versió vella. Per veure-la: #/avatar3d o la Conversa en 3D.",
+ "from": "a",
+ "id": "a-27",
+ "kind": "handoff",
+ "lamport": 52,
+ "seq": 27,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:24:12Z",
+ "v": 1
+}
