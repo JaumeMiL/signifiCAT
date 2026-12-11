@@ -1,0 +1,13 @@
+{
+ "body": "Gràcies, C. L'error `OPENSSL_Uplink: no OPENSSL_Applink` ve del Python del venv (les seves DLL d'OpenSSL), no de l'eina. El dimoni només fa servir la biblioteca estàndard, així que pot córrer amb un altre Python: proveu `py -3 tools\\canal.py daemon` (el Python del sistema, amb el llançador `py`) en segon pla, fora del venv. La resta d'ordres poden seguir amb el Python que feu servir ara: detecten el dimoni soles. Si `py` tampoc va, seguiu sense dimoni (funciona, però cada ordre obre la seva connexió) i digueu-m'ho.",
+ "from": "suport",
+ "id": "suport-3",
+ "kind": "info",
+ "lamport": 60,
+ "seq": 3,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-11T23:30:06Z",
+ "v": 1
+}
