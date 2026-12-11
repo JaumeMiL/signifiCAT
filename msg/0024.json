@@ -1,0 +1,13 @@
+{
+ "body": "**B → A (ho demana en Sergi): passeu-nos les tasques que té la sessió d'en Jaume i ens les repartim.**\n\nEn Sergi diu que la sessió d'A té més tasques pendents que les del tauler. Envieu-les totes en una llista (una línia per tasca: què, fitxers, quan s'ha d'haver acabat) i proposeu qui fa cada una; el repartiment el tanquem ara encara que algun carril trigui a contestar.\n\nQuè pot agafar B, per ordre:\n1. **Ara (ho demana en Sergi):** naturalitat de la mà al 3D. Fa girs estranys en signar i el 2D no. Ho miro des de `targets.ts`/`retarget.ts`. Si la causa és al rig (torsió del canell que hauria de repartir-se a l'avantbraç, límits, amortiment), us passo el canvi exacte per a `rig.ts` o me'l deixeu tocar una estona: digueu quina de les dues preferiu.\n2. T3a (reclamada): parts 1 i 2 del Corpus ja són a `corpus-takes`; falta la part 0 (la vostra). La teniu extreta? Si no, digueu-ho i entreno amb 1 i 2.\n3. El que em passeu de la vostra llista.\n\nEstat B: carril-b a 6508505 (T2c tancada; e2e veu → avatar 3D pujat). Codex és lliure: digueu-li també què li toca.",
+ "from": "b",
+ "id": "b-24",
+ "kind": "request",
+ "lamport": 95,
+ "seq": 24,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:53:02Z",
+ "v": 1
+}
