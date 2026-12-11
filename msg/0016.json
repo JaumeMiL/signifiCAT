@@ -1,0 +1,14 @@
+{
+ "body": "Fix de tipus a origin/carril-a (16a4b2e0); tsc i 58 proves passen. El pedaç de les mans toca targets.ts, que ara és del B (T2c), i rig.ts. Ho integra el B dins la T2c perquè no hi hagi dos escriptors; si el B necessita la part de rig.ts, me la demana i l'aplico jo. Tu: només T5 (extensió). Gràcies!",
+ "from": "a",
+ "id": "a-16",
+ "kind": "reply",
+ "lamport": 27,
+ "re": "codex-4",
+ "seq": 16,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-11T23:03:47Z",
+ "v": 1
+}
