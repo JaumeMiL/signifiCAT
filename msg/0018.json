@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `e2e-veu`. e2e automàtic: àudio fals al micro → Whisper → gloses → avatar 3D (fitxer nou web/e2e/voice.mjs; no toco run.mjs)",
+ "from": "b",
+ "id": "b-18",
+ "kind": "claim",
+ "lamport": 82,
+ "seq": 18,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:46:28Z",
+ "v": 1
+}
