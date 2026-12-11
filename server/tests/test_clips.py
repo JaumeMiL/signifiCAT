@@ -8,7 +8,7 @@ from app.main import create_app
 
 def test_clip_index_is_empty_without_data(tmp_path: Path) -> None:
     client = TestClient(create_app(data_dir=tmp_path, assets_dir=tmp_path))
-    assert client.get("/api/clips").json() == {"clips": [], "letters": {}}
+    assert client.get("/api/clips").json() == {"clips": [], "lookup": {}, "letters": {}}
 
 
 def test_serves_index_and_clip(tmp_path: Path) -> None:
@@ -30,3 +30,11 @@ def test_clip_identifiers_cannot_leave_the_folder(tmp_path: Path) -> None:
     client = TestClient(create_app(data_dir=tmp_path, assets_dir=tmp_path))
     assert client.get("/api/clips/wikisign/..%2F..%2Fsecret").status_code in (404, 422)
     assert client.get("/api/clips/..%2F../secret").status_code in (404, 422)
+
+
+def test_serves_clips_kept_out_of_git(tmp_path: Path) -> None:
+    folder = tmp_path / "data" / "clips" / "mqdic"
+    folder.mkdir(parents=True)
+    (folder / "HOLA.json").write_text(json.dumps({"id": "HOLA", "label": "HOLA"}), encoding="utf-8")
+    client = TestClient(create_app(data_dir=tmp_path / "data", assets_dir=tmp_path / "assets"))
+    assert client.get("/api/clips/mqdic/HOLA").json()["label"] == "HOLA"

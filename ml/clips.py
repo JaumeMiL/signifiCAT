@@ -46,7 +46,7 @@ SIGNING_REACH = 0.6
 # An arm takes part in the sign when its wrist gets this far from where it rests (body units).
 ACTIVE_DISTANCE = 0.35
 # A hand is "still" when its wrist stays within this distance during the hold.
-STILL_DISTANCE = 0.2
+STILL_DISTANCE = 0.15
 STEADY_FRAMES = 8
 
 
@@ -245,7 +245,9 @@ def build_clip(extracted: dict) -> dict:
         min(count - 1, max(0, int(round((far[0] - start) * scale_index)))),
         min(count - 1, max(0, int(round((far[-1] - start) * scale_index)))),
     ]
-    held = tracks[main][hold[0] : hold[1] + 1]
+    # Judged on the middle of the hold: its two ends still carry the way in and the way out.
+    quarter = (hold[1] - hold[0]) // 4
+    held = tracks[main][hold[0] + quarter : hold[1] - quarter + 1]
     centre = [statistics.median(hand[0][0] for hand in held), statistics.median(hand[0][1] for hand in held)]
     wander = max(_distance(hand[0], centre) for hand in held)
 

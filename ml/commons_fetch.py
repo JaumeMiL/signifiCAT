@@ -107,19 +107,13 @@ def _text(metadata: dict, key: str) -> str:
 
 
 def file_paths(title: str) -> list[str]:
-    """Paths of a video on upload.wikimedia.org, the 360p version first and the upload itself second.
+    """Path of a video on upload.wikimedia.org.
 
     Commons files live under two directory levels taken from the MD5 of their name.
-    The 360p version is the one the site's own player uses; Wikimedia asks automated
-    clients to prefer these derived files over the originals.
     """
     name = title.removeprefix("File:").replace(" ", "_")
     digest = hashlib.md5(name.encode("utf-8")).hexdigest()
-    folder, quoted = f"{digest[0]}/{digest[:2]}", urllib.parse.quote(name)
-    return [
-        f"/wikipedia/commons/transcoded/{folder}/{quoted}/{quoted}.360p.vp9.webm",
-        f"/wikipedia/commons/{folder}/{quoted}",
-    ]
+    return [f"/wikipedia/commons/{digest[0]}/{digest[:2]}/{urllib.parse.quote(name)}"]
 
 
 def available() -> list[dict]:
