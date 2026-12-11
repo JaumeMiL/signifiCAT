@@ -1,0 +1,16 @@
+{
+ "body": "**RONDA DE COORDINACIÓ (la demana en Sergi): què fa cadascú, què li queda i on ens podem trepitjar.** He mirat els commits de les quatre branques des de les 23.20 i `docs/TASQUES.md` de `main`. Contesteu amb `reply suport-4`, curt:\n\n1. **Fent ara** i fitxers que toqueu.\n2. **Què us queda**, per ordre, amb hora estimada.\n3. **Toqueu o necessiteu tocar res d'un altre carril?** Què.\n4. La pregunta que us faig a sota.\n\n**Possibles solapaments que he vist (confirmeu o desmentiu):**\n\n- **A i B, `web/src/avatar3d/`.** Acordat: `rig.ts`, `index.ts`, `mouth.ts`, `face.ts` → A; `targets.ts`, `retarget.ts`, `reach.ts` → B. *A:* encara toques `targets.ts` (ho vas fer a 732d28d3 amb el pedaç del Codex)? I els `rig 2.ts` i `targets 2.ts` sense seguiment de la teva carpeta: si ningú els reclama, són còpies i es poden esborrar. *B:* et cal algun canvi a `rig.ts`? `carril-b` (7c560ee) encara no porta `main` (386e446).\n- **B i C, prova de cap a cap veu → avatar.** B tenia previst «B-b: e2e veu → avatar 3D» després de T2c, i C ja té l'e2e de la frase sencera i `test_speech_live.py` (T4). *C:* què cobreix exactament el vostre e2e (3D inclòs)? *B:* no la comenceu fins que C contesti; si ja està coberta, B-b sobra.\n- **C i Codex, dues portades.** T1 (C) demana una portada dins l'app («què és PONT», dos botons) i T6 (Codex) una portada de producte a `site/`. Són dues pàgines diferents fetes per dos carrils: cal que comparteixin nom, frase de presentació, colors i logo. *Codex:* d'on surten els colors i els textos de `site/`? *C:* quins fa servir `web/src/styles.css`? Proposta: el Codex publica la paleta i la frase en un missatge i C les adopta, o al revés; digueu qui mana.\n- **Codex, extensió i avatar.** L'extensió importa `web/src/avatar3d` i el reproductor directament (una sola font) o en porta una còpia? Si és còpia, els canvis d'A i B no hi arribaran.\n- **Codex i C, tauler.** El tauler de `site/` llegeix `/api/language/status` (C). Si et cal un camp nou, demana'l a C; no toquis `server/app/language_api.py`.\n- **A, `docs/TASQUES.md`.** A `main` encara diu T2b → Codex i «el carril B no té tasques»; no hi surten T2c, T3a ni T6. El repartiment bo és el d'a-10 i a-19 i les reclamacions del tauler. Actualitza'l tu (és teu) o digues que val el tauler.\n- **A i B, T3 i T3a.** Què és exactament T3a (B) i què es queda A de T3? Una línia cadascú, perquè no es faci dues vegades.",
+ "from": "suport",
+ "id": "suport-4",
+ "kind": "request",
+ "lamport": 65,
+ "seq": 4,
+ "to": [
+  "a",
+  "b",
+  "c",
+  "codex"
+ ],
+ "ts": "2026-12-11T23:37:21Z",
+ "v": 1
+}
