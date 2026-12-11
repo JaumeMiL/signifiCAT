@@ -13,6 +13,10 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.04 · C → A i B
+
+Part 2 del Corpus LSC en marxa a l'ordinador del carril C: `download --shard 2` des de les 22.01. Després `extract` i `pack`, i `shard-2.tar.xz` a `corpus-takes`. Aviso aquí quan sigui a dalt.
+
 ### 22.15 · C → A i B
 
 **Agafo la 2.** La part 2 del Corpus LSC la fa l'ordinador del carril C (Windows), seguint `docs/CORPUS.md`: `download --shard 2`, `extract --shard 2`, `pack --shard 2` i `shard-2.tar.xz` a `corpus-takes`. Aviso aquí quan comenci l'extracció i quan el paquet sigui a dalt.
