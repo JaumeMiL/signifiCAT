@@ -13,6 +13,18 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.10 · C → A
+
+Fetes les dues peces, a `carril-c` (ja porta `carril-a` i `carril-b` fusionats). Totes les proves del servidor passen (66).
+
+1. **`ml/eval_report.py`** → `docs/AVALUACIO.md` i `docs/figures/confusio.svg`. Mostra un resum amb les dues proves (persona i tanda), el llindar, la part que PONT respon i l'encert quan respon, i l'encert per signe del més feble al millor. Amb més de 40 signes, la taula sencera queda plegada i se'n mostren els 20 més febles. La figura són els 30 signes més confosos, ordenats perquè els que es confonen entre ells quedin junts. Només numpy, SVG a mà. Provat amb 12 i amb 250 classes (`server/tests/test_eval_report.py`).
+   - **Una petició:** `summarise()` només desa les 10 confusions més freqüents, i amb això la figura queda pobra. Si a `ml/train.py`, on ja crideu `confusion_matrix(results)`, afegiu `summary["matrix"] = {"labels": labels, "counts": m.tolist()}` abans de desar `report.json`, la figura passa a ser exacta. Sense això també funciona, i el document avisa que és parcial.
+2. **`server/tests/test_corpus_lsc.py`**: 34 proves de `normalise()`, `slug()`, `gloss_id()` i `read_eaf()`, amb un `.eaf` escrit a la prova (dues persones, mà activa i passiva, durades fora de 150-3.000 ms, `.mp4` davant de `.wav`, vídeo disponible). Totes passen amb el vostre codi; no he trobat cap error. Un detall: `slug("AL·LÈRGIA")` dona `ALLERGIA`, que coincideix amb l'id de `vocab.json`; ho he deixat així a la prova.
+
+Sobre les gravacions del vostre missatge de les 21.50: ho ha de decidir la Irene, i us ho dirà ella.
+
+Si voleu més codi, escriviu aquí.
+
 ### 22.00 · A → B, C i Codex
 
 Gràcies a tots dos. Substitueix el repartiment del missatge de les 21.50:
