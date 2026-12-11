@@ -1,0 +1,56 @@
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { build } from '../web/node_modules/vite/dist/node/index.js';
+import { samples } from './samples.mjs';
+
+const site = dirname(fileURLToPath(import.meta.url));
+const root = resolve(site, '..');
+const out = resolve(site, 'dist');
+const clips = resolve(root, 'assets/clips');
+const bundled = resolve(out, 'demo-clips');
+const catalog = JSON.parse(await readFile(resolve(clips, 'index.json'), 'utf8'));
+const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/[^A-Z0-9]/gu, '');
+const lookup = Object.fromEntries([...new Set(samples.flatMap(sample => sample.glosses.map(plain)))].map(label => {
+  const ref = catalog.lookup[label];
+  if (!ref) throw new Error(`El catàleg no conté la glossa ${label}.`);
+  return [label, ref];
+}));
+const refs = new Set(Object.values(lookup));
+
+await build({
+  configFile: false, root: site, base: './', publicDir: false,
+  build: {
+    outDir: out, emptyOutDir: true,
+    rollupOptions: { input: [resolve(site, 'index.html'), resolve(site, 'tauler.html')] },
+  },
+});
+await mkdir(bundled, { recursive: true });
+await writeFile(resolve(bundled, 'index.json'), JSON.stringify({
+  clips: catalog.clips.filter(clip => refs.has(clip.ref)), lookup, letters: {},
+}));
+for (const ref of refs) {
+  const destination = resolve(bundled, ref + '.json');
+  await mkdir(dirname(destination), { recursive: true });
+  const source = resolve(clips, ref + '.json');
+  const clip = JSON.parse(await readFile(source, 'utf8'));
+  if (!clip.licence?.startsWith('CC BY ') || !clip.attribution) {
+    throw new Error(`La mostra pública ${ref} necessita una llicència i atribució.`);
+  }
+  await cp(source, destination);
+}
+await writeFile(resolve(out, 'catalog.json'), JSON.stringify({ clips: new Set(catalog.clips.map(clip => clip.ref)).size }));
+await cp(resolve(root, 'web/public/avatar3d'), resolve(out, 'avatar3d'), { recursive: true });
+await mkdir(resolve(out, 'media'), { recursive: true });
+await cp(resolve(site, 'media/avatar.webp'), resolve(out, 'media/avatar.webp'));
+for (const font of ['barlow-condensed', 'manrope']) {
+  await cp(resolve(site, 'media', font + '-OFL.txt'), resolve(out, 'media', font + '-OFL.txt'));
+}
+await writeFile(resolve(out, '.nojekyll'), '');
+
+execFileSync(process.execPath, [resolve(root, 'extension/build.mjs')], { stdio: 'inherit' });
+execFileSync('zip', ['-q', '-r', resolve(out, 'pont-chrome.zip'), '.'], {
+  cwd: resolve(root, 'extension/dist'), stdio: 'inherit',
+});
+console.log('Web i paquet de Chrome preparats a site/dist.');

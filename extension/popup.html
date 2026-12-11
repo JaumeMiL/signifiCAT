@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PONT per a Chrome</title>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="./icons/48.png" width="32" height="32" alt="">
+      <div><h1>PONT</h1><p>Llengua de signes al vídeo</p></div>
+    </header>
+    <button id="toggle" type="button" disabled>Inicia PONT</button>
+    <p id="status" role="status">Comprovant la pestanya…</p>
+    <div class="options">
+      <label for="speed">Velocitat</label>
+      <select id="speed"><option value="0.7">0,7×</option><option value="1">1×</option><option value="1.3">1,3×</option></select>
+      <label for="display">Avatar</label>
+      <select id="display"><option value="3d">3D</option><option value="2d">2D</option></select>
+    </div>
+  </main>
+  <script type="module" src="./popup.mjs"></script>
+</body>
+</html>
