@@ -9,7 +9,7 @@ import { boneTargets, palm, type BoneDirections, type RetargetFrame } from './re
 
 export type Vec = [number, number, number];
 export type Side = 'left' | 'right';
-export type AvatarPose = Pose & { world?: RetargetFrame['world'] };
+export type AvatarPose = Pick<Pose, 'body' | 'left' | 'right'> & { world?: NonNullable<RetargetFrame['world']> };
 
 export interface HandTargets {
   /** Wrist -> middle finger knuckle. */
@@ -41,7 +41,7 @@ export function norm(v: Vec): Vec {
 }
 
 /** Body point i of the pose in avatar space (x towards the signer's left, y up), z = 0. */
-function bodyPoint(pose: Pose, i: number): Vec {
+function bodyPoint(pose: Pick<Pose, 'body'>, i: number): Vec {
   return [pose.body[i * 2], -pose.body[i * 2 + 1], 0];
 }
 
@@ -215,7 +215,7 @@ function clearArm(pose: AvatarPose, side: Side, motion: ArmTargets, hand: HandTa
 
 export function targets(pose: AvatarPose): Targets {
   const hasWorld = pose.world?.body.length === 45 || pose.world?.body.length === 39;
-  const frame = !hasWorld && pose.world ? { ...pose, world: null } : pose;
+  const frame = !hasWorld && pose.world ? { ...pose, world: undefined } : pose;
   const directions = boneTargets(frame);
   const armL = hasWorld ? { upper: directions.leftUpperArm, fore: directions.leftLowerArm }
     : arm(bodyPoint(pose, BODY.leftShoulder), bodyPoint(pose, BODY.leftWrist), 1);
