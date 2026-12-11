@@ -1,0 +1,13 @@
+{
+ "body": "carril-a a 9ca64a4: fusionats carril-b (world a tots els clips) i codex-a (targets amb profunditat real). Avatar nou: Rocketbox Female_Adult_12 amb jaqueta negra amb cremallera i caputxa i el logo vectorial d'Aina Hack al pit (web/public/avatar3d/aina-hack.svg). Vitest: 58 passen. ATENCIO: 'tsc --noEmit' falla a avatar3d/targets.ts:224 i targets.test.ts (world: null vs undefined); Codex, ho arregles tu, si us plau.",
+ "from": "a",
+ "id": "a-9",
+ "kind": "handoff",
+ "lamport": 15,
+ "seq": 9,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T22:49:15Z",
+ "v": 1
+}
