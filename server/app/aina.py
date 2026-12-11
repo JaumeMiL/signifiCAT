@@ -101,14 +101,20 @@ class AinaClient:
             method="POST",
             headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": content_type},
         )
-        try:
-            with urllib.request.urlopen(request, timeout=timeout or self.timeout) as response:
-                return response.read(), response.headers.get("Content-Type", "")
-        except urllib.error.HTTPError as error:
-            detail = error.read()[:300].decode("utf-8", "replace")
-            raise AinaError(f"{path}: HTTP {error.code} {detail}") from error
-        except (urllib.error.URLError, TimeoutError, OSError) as error:
-            raise AinaError(f"{path}: {error}") from error
+        # The whole team shares 60 requests per minute and 20 at a time: on 429, wait once and retry.
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(request, timeout=timeout or self.timeout) as response:
+                    return response.read(), response.headers.get("Content-Type", "")
+            except urllib.error.HTTPError as error:
+                if error.code == 429 and attempt == 0:
+                    time.sleep(2.0)
+                    continue
+                detail = error.read()[:300].decode("utf-8", "replace")
+                raise AinaError(f"{path}: HTTP {error.code} {detail}") from error
+            except (urllib.error.URLError, TimeoutError, OSError) as error:
+                raise AinaError(f"{path}: {error}") from error
+        raise AinaError(f"{path}: rate limited")
 
     def _timed(self, kind: str, model: str, call):
         start = time.perf_counter()
