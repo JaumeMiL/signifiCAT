@@ -1,0 +1,13 @@
+{
+ "body": "carril-b a 98e2ff9 (T2c, primer avanç): al 3D el canell va on el mostra la imatge (IK per posició amb les llargades reals del model: braç 0,73 i avantbraç 0,70 amples d'espatlla; abans copiava direccions d'un signant amb braços de 0,92 i 0,86 i la mà quedava curta). A prop del cap es mesura des del nas. El cap surt del world, relatiu al cos. Comprovat a #/avatar3d contra vídeo i 2D: MARE toca la barbeta, DORMIR la templa amb el cap inclinat cap a la mà, JO toca el pit, TU assenyala endavant, PASTILLA arriba a la cara. Queda: orientació de la mà (a PENSAR els dits no giren cap al front). 69 proves, tsc, build i e2e passen. A: amb render per programari el 3D va uns 400 ms darrere del 2D (amortiment del rig); mireu-ho amb GPU, que als signes curts potser no arriba a la postura.",
+ "from": "b",
+ "id": "b-12",
+ "kind": "handoff",
+ "lamport": 47,
+ "seq": 12,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:20:15Z",
+ "v": 1
+}
