@@ -23,6 +23,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CORPUS = REPO / "data" / "corpus_lsc"
+ASSETS = REPO / "assets" / "corpus_lsc"  # public Drive listing and the shard plan (committed)
 ACTIVE_TIER = re.compile(r"^Glossa m[aà] activa", re.I)
 
 # Not lexical signs: pointing, gestures, classifiers, fingerspelling, palm-up, unclear.
@@ -106,7 +107,7 @@ def read_eaf(path: Path, available: set[str] | None = None) -> list[Token]:
 def all_tokens(raw_dir: Path = CORPUS / "raw") -> list[Token]:
     import json
 
-    listing = CORPUS / "files.json"
+    listing = ASSETS / "files.json"
     available = {f["path"] for f in json.loads(listing.read_text())} if listing.is_file() else None
     tokens = []
     for path in sorted(raw_dir.rglob("*.eaf")):
@@ -124,6 +125,12 @@ def gloss_table(tokens: list[Token]) -> list[tuple[str, int, int]]:
     for t in tokens:
         signers.setdefault(t.gloss, set()).add(t.signer)
     return [(g, n, len(signers[g])) for g, n in count.most_common()]
+
+
+def gloss_id(gloss: str) -> str:
+    """Take folder / model id of a corpus gloss. SÍ (yes) keeps the id SI of shared/vocab.json;
+    SI (if) gets its own."""
+    return "SI_COND" if gloss == "SI" else slug(gloss)
 
 
 # --- Extraction -------------------------------------------------------------------------
@@ -344,6 +351,77 @@ def extract_video(job: tuple[str, list[dict], str]) -> tuple[str, int, str]:
     return video_path, written, ""
 
 
+def _fetch(entry: dict, out: Path) -> str:
+    """One public Drive file -> out. Skips files already there."""
+    import shutil
+    import urllib.request
+
+    if out.is_file() and out.stat().st_size > 0:
+        return "ja hi era"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    url = f"https://drive.usercontent.google.com/download?id={entry['id']}&export=download&confirm=t"
+    part = out.with_name(out.name + ".part")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r, open(part, "wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            part.rename(out)
+            return "ok"
+        except Exception as error:  # noqa: BLE001
+            last = error
+    return f"error: {last}"
+
+
+def download(videos: set[str] | None) -> int:
+    """Every annotation file, and the videos of one shard (or all of them)."""
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+
+    files = json.loads((ASSETS / "files.json").read_text(encoding="utf-8"))
+    wanted = [f for f in files if f["path"].endswith(".eaf")]
+    if videos is not None:
+        wanted += [f for f in files if f["path"] in videos]
+    print(f"{len(wanted)} fitxers (Corpus LSC de l'IEC, CC BY 4.0)", flush=True)
+    with ThreadPoolExecutor(12) as pool:
+        futures = {pool.submit(_fetch, f, CORPUS / "raw" / f"act{f['activity']}" / f["path"]): f for f in wanted}
+        for n, future in enumerate(futures, 1):
+            result = future.result()
+            if result != "ja hi era" or n % 50 == 0:
+                print(f"[{n}/{len(wanted)}] {futures[future]['path']}: {result}", flush=True)
+    return 0
+
+
+def pack(shard: int | None, videos: set[str] | None, data: Path) -> int:
+    """data/takes/corpus of one shard -> data/corpus_lsc/shard-K.tar.xz, to push to branch corpus-takes."""
+    import tarfile
+
+    if shard is None or videos is None:
+        print("Cal --shard")
+        return 2
+    sessions = {slug(Path(v).stem)[-40:] for v in videos}
+    root = data / "takes"
+    files = [p for p in (root / "corpus").glob("*/*/*/*.json") if p.parent.name in sessions]
+    out = CORPUS / f"shard-{shard}.tar.xz"
+    with tarfile.open(out, "w:xz") as tar:
+        for p in files:
+            tar.add(p, arcname=str(p.relative_to(root)))
+    print(f"{len(files)} preses de {len({p.parent.name for p in files})}/{len(sessions)} vídeos -> {out} "
+          f"({out.stat().st_size / 1e6:.0f} MB)")
+    return 0
+
+
+def unpack(data: Path) -> int:
+    """Every shard-*.tar.xz in data/corpus_lsc -> data/takes/corpus."""
+    import tarfile
+
+    for archive in sorted(CORPUS.glob("shard-*.tar.xz")):
+        with tarfile.open(archive) as tar:
+            members = [m for m in tar.getmembers() if m.isfile() and m.name.startswith("corpus/") and ".." not in m.name]
+            tar.extractall(data / "takes", members=members, filter="data")
+        print(f"{archive.name}: {len(members)} preses")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
     import json
@@ -351,12 +429,22 @@ def main(argv: list[str] | None = None) -> int:
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["glosses", "extract"])
+    parser.add_argument("command", choices=["glosses", "download", "extract", "pack", "unpack"])
+    parser.add_argument("--shard", type=int, help="only the videos of this shard (assets/corpus_lsc/shards.json)")
     parser.add_argument("--min", type=int, default=20, help="keep glosses with at least this many examples")
     parser.add_argument("--max-per-gloss", type=int, default=150, help="cap very frequent glosses")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     parser.add_argument("--takes", type=Path, default=REPO / "data")
     args = parser.parse_args(argv)
+
+    plan = json.loads((ASSETS / "shards.json").read_text(encoding="utf-8"))
+    shard_videos = set(plan["shards"][args.shard]) if args.shard is not None else None
+    if args.command == "download":
+        return download(shard_videos)
+    if args.command == "pack":
+        return pack(args.shard, shard_videos, args.takes)
+    if args.command == "unpack":
+        return unpack(args.takes)
 
     tokens = all_tokens()
     table = gloss_table(tokens)
@@ -382,7 +470,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         seen[t.gloss] += 1
         by_video.setdefault(str(path), []).append(
-            {"gloss": t.gloss, "gloss_id": slug(t.gloss), "raw": t.raw, "signer": t.signer, "speaker": t.speaker,
+            {"gloss": t.gloss, "gloss_id": gloss_id(t.gloss), "raw": t.raw, "signer": t.signer, "speaker": t.speaker,
              "session": slug(Path(t.video).stem)[-40:], "start_ms": t.start_ms, "end_ms": t.end_ms}
         )
     # Skip videos already done (any take from them exists).
@@ -391,6 +479,9 @@ def main(argv: list[str] | None = None) -> int:
     if corpus_takes.is_dir():
         for p in corpus_takes.glob("*/*/*"):
             done.add(p.name)
+    if shard_videos is not None:
+        by_video = {v: toks for v, toks in by_video.items() if Path(v).name in shard_videos}
+        missing &= shard_videos
     jobs = [(v, toks, str(args.takes / "takes")) for v, toks in by_video.items()
             if slug(Path(v).stem)[-40:] not in done]
     print(f"{sum(len(j[1]) for j in jobs)} exemples de {len(keep)} signes en {len(jobs)} vídeos "

@@ -39,6 +39,9 @@ class Take:
         return f"{self.set}/{self.gloss}/{self.signer}/{self.session}/{self.id}"
 
 
+CORPUS_MARGIN_MS = 100
+
+
 def load(data_dir: Path, sets: tuple[str, ...] = RECOGNITION_SETS, glosses: set[str] | None = None) -> list[Take]:
     takes: list[Take] = []
     root = data_dir / "takes"
@@ -48,10 +51,18 @@ def load(data_dir: Path, sets: tuple[str, ...] = RECOGNITION_SETS, glosses: set[
             continue
         payload = json.loads(path.read_text(encoding="utf-8"))
         frames, video = payload["frames"], payload.get("video")
+        whole = False
+        if "corpus" in payload:
+            # Cut from continuous signing: keep the annotated stretch, no rest to look for.
+            c = payload["corpus"]
+            lo = payload.get("cueMs", 0) - CORPUS_MARGIN_MS
+            hi = payload.get("cueMs", 0) + c["endMs"] - c["startMs"] + CORPUS_MARGIN_MS
+            frames = [f for f in frames if lo <= f["t"] <= hi] or frames
+            whole = True
         takes.append(
             Take(
                 set=set_id, gloss=gloss, signer=signer, session=session, id=path.stem, path=path,
-                features=extract(frames, video), quality=quality(frames, video),
+                features=extract(frames, video, whole), quality=quality(frames, video, whole),
             )
         )
     return takes
