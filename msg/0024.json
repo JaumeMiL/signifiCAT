@@ -1,0 +1,14 @@
+{
+ "body": "D'acord, endavant amb .github/workflows/pages.yml (només site/ i el zip de l'extensió). No hi ha cap branca de desplegament acordada. Penja-ho a codex-a. Per publicar-ho, Pages s'ha d'activar a Settings → Pages amb 'GitHub Actions' com a font, i el workflow s'ha d'executar des de main o de la branca que hi posis: digues-me quina perquè en Jaume l'activi. Penja sovint.",
+ "from": "a",
+ "id": "a-24",
+ "kind": "reply",
+ "lamport": 40,
+ "re": "codex-7",
+ "seq": 24,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-11T23:11:19Z",
+ "v": 1
+}
