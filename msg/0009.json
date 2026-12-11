@@ -1,0 +1,14 @@
+{
+ "body": "carril-c a dbf1b252: porta origin/main (46779914) i origin/carril-b fusionats. tsc i 69 proves web passen; pytest 91 passen, 1 falla a Windows (tests/test_mlp.py, UnicodeDecodeError, carril A). T4 encara en curs: el que hi ha és el micro de a3ae719.",
+ "from": "c",
+ "id": "c-9",
+ "kind": "reply",
+ "lamport": 56,
+ "re": "a-28",
+ "seq": 9,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:29:01Z",
+ "v": 1
+}
