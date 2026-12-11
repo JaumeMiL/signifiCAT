@@ -1,9 +1,12 @@
 import { createAvatar } from '../web/src/avatar';
 import type { AvatarPlayer, GlossToken } from '../web/src/contracts';
-import { preferenceKey, preferences, server, serverRequest } from './core.mjs';
+import { preferenceKey, preferences, rateForCue, server, serverRequest } from './core.mjs';
 import './panel.css';
 
-type Cue = { kind: 'cue'; text: string; source: 'captions' | 'audio'; timestamp: number };
+type Cue = {
+  kind: 'cue'; text: string; source: 'captions' | 'audio'; timestamp: number; cadence: number; videoRate: number;
+};
+type Translation = { cue: Cue; tokens: GlossToken[] };
 type Message = Cue | { kind: 'reset' } | { kind: 'status'; text: string; mode: string };
 type Display = '2d' | '3d';
 type Layer = { mode: Display; element: HTMLElement; avatar: AvatarPlayer };
@@ -36,6 +39,8 @@ let unavailableDepth = false;
 let closed = false;
 let rendered = false;
 let pending: Cue | null = null;
+let ready: Translation | null = null;
+let translating = false;
 let running = false;
 let translation: AbortController | null = null;
 let generation = 0;
@@ -110,19 +115,16 @@ async function warmDepth() {
   }
 }
 
-async function playLatest() {
-  if (running) return;
-  running = true;
+async function translateLatest() {
+  if (translating) return;
+  translating = true;
   try {
     while (pending) {
       const current: Cue = pending;
-      const player = choosePlayer();
       const run = generation;
       const abort = new AbortController();
       pending = null;
       translation = abort;
-      caption.textContent = current.text;
-      showGlosses([]);
       try {
         const response: { glosses?: GlossToken[]; unknown?: string[] } = await serverRequest('/api/cat2gloss', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -132,22 +134,11 @@ async function playLatest() {
         const tokens = response.glosses?.length
           ? response.glosses : (response.unknown ?? []).map(label => ({ id: '', label }));
         if (!tokens.length) {
-          setStatus('El servidor no ha trobat signes per a aquest tros.');
+          if (!running) setStatus('El servidor no ha trobat signes per a aquest tros.');
           continue;
         }
-        showGlosses(tokens);
-        let started = false;
-        await player.play(tokens, { speed: settings.speed, onToken: index => {
-          if (run !== generation) return;
-          for (const [i, node] of Array.from(glosses.children).entries()) node.toggleAttribute('data-current', i === index);
-          if (started || index < 0) return;
-          started = true;
-          rendered = true;
-          stage.dataset.delayMs = String(Math.max(0, Date.now() - current.timestamp));
-          const source = current.source === 'captions' ? 'Subtítols' : 'Àudio';
-          setStatus(active.mode === '2d' && settings.display === '3d' && !unavailableDepth
-            ? source + ' · Preparant el 3D' : source);
-        } });
+        ready = { cue: current, tokens };
+        void playLatest();
       } catch (error) {
         if (run === generation && !abort.signal.aborted) {
           setStatus(error instanceof Error ? error.message : 'No s’ha pogut traduir aquest tros.', true);
@@ -155,6 +146,42 @@ async function playLatest() {
       } finally {
         if (translation === abort) translation = null;
       }
+    }
+  } finally {
+    translating = false;
+  }
+}
+
+async function playLatest() {
+  if (running) return;
+  running = true;
+  try {
+    while (ready) {
+      const current: Translation = ready;
+      const { cue, tokens } = current;
+      const player = choosePlayer();
+      const run = generation;
+      const speed = rateForCue(settings.speed, tokens.length, cue.cadence, cue.videoRate, Date.now() - cue.timestamp);
+      ready = null;
+      caption.textContent = cue.text;
+      showGlosses(tokens);
+      let started = false;
+      await player.play(tokens, { speed, onToken: index => {
+        if (run !== generation || index < 0) return;
+        const newer = ready as Translation | null;
+        if (started && settings.speed === 'auto' && newer && Date.now() - newer.cue.timestamp > 1800) {
+          queueMicrotask(() => { if (run === generation) player.stop(); });
+          return;
+        }
+        for (const [i, node] of Array.from(glosses.children).entries()) node.toggleAttribute('data-current', i === index);
+        if (started) return;
+        started = true;
+        rendered = true;
+        stage.dataset.delayMs = String(Math.max(0, Date.now() - cue.timestamp));
+        const source = cue.source === 'captions' ? 'Subtítols' : 'Àudio';
+        setStatus(active.mode === '2d' && settings.display === '3d' && !unavailableDepth
+          ? source + ' · Preparant el 3D' : source);
+      } });
     }
   } finally {
     running = false;
@@ -167,6 +194,7 @@ function reset() {
   generation++;
   translation?.abort();
   pending = null;
+  ready = null;
   active.avatar.stop();
   caption.textContent = '';
   showGlosses([]);
@@ -191,7 +219,7 @@ port.onMessage.addListener(message => {
   if (message.kind === 'reset') { reset(); return; }
   if (message.kind === 'status') { setStatus(message.text); return; }
   pending = message;
-  void playLatest();
+  void translateLatest();
 });
 port.onDisconnect.addListener(() => {
   reset();

@@ -13,7 +13,7 @@ function close(active) {
 
 function result(active, message) {
   chrome.runtime.sendMessage({
-    kind: 'audio-result', tabId: active.id, ...message,
+    kind: 'audio-result', tabId: active.id, capture: active.capture, ...message,
   }).catch(() => {});
 }
 
@@ -22,10 +22,10 @@ async function ingest(active, part) {
   active.parts.push(part);
   active.samples += part.length;
   const rate = active.context.sampleRate;
-  while (active.samples > rate * 3 && active.parts.length > 1) {
+  while (active.samples > rate * 2.6 && active.parts.length > 1) {
     active.samples -= active.parts.shift().length;
   }
-  if (active.busy || active.samples < rate * 1.65) return;
+  if (active.busy || Date.now() < active.retryAt || active.samples < rate * 1.45) return;
   const samples = new Float32Array(active.samples);
   let offset = 0;
   for (const piece of active.parts) {
@@ -35,9 +35,9 @@ async function ingest(active, part) {
   active.parts = [];
   active.samples = 0;
   const rms = Math.sqrt(samples.reduce((sum, value) => sum + value ** 2, 0) / samples.length);
-  if (rms < 0.006) return;
+  if (rms < 0.0025) return;
   active.busy = true;
-  const timestamp = Date.now();
+  const timestamp = Date.now() - Math.round(samples.length / rate * 1000);
   try {
     const response = await serverRequest('/api/stt', {
       method: 'POST', headers: { 'Content-Type': 'audio/wav' },
@@ -46,17 +46,17 @@ async function ingest(active, part) {
     if (active === session) result(active, { text: cleanText(response.text), timestamp });
   } catch (error) {
     if (active === session) {
+      active.retryAt = Date.now() + (error.code === 'aina-unavailable' ? 10000 : 2000);
       result(active, { error: error.message });
-      close(active);
     }
   } finally {
     active.busy = false;
   }
 }
 
-async function start(id, streamId) {
+async function start(id, capture, streamId) {
   if (session) close(session);
-  const active = { id, parts: [], samples: 0, busy: false, abort: new AbortController() };
+  const active = { id, capture, parts: [], samples: 0, busy: false, retryAt: 0, abort: new AbortController() };
   session = active;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -82,7 +82,7 @@ async function start(id, streamId) {
     for (const track of stream.getTracks()) {
       track.addEventListener('ended', () => {
         if (active !== session) return;
-        result(active, { error: 'S’ha acabat la captura d’àudio de la pestanya.' });
+        result(active, { error: 'S’ha acabat la captura d’àudio de la pestanya. Tria «Àudio del vídeo» per tornar-la a engegar.', fatal: true });
         close(active);
       });
     }
@@ -95,9 +95,9 @@ async function start(id, streamId) {
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id || sender.tab || message?.target !== 'audio') return;
-  if (message.kind === 'stop' && session?.id === message.tabId) close(session);
+  if (message.kind === 'stop' && session?.capture === message.capture) close(session);
   if (message.kind === 'start') {
-    start(message.tabId, message.streamId).then(reply);
+    start(message.tabId, message.capture, message.streamId).then(reply);
     return true;
   }
 });

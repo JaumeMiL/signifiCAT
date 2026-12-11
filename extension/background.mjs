@@ -1,8 +1,9 @@
-import { captionsWaitMs, cleanText, createCaptionReader, supportedPage } from './core.mjs';
+import { captionGapMs, captionsWaitMs, nativeTrackWaitMs, cleanText, createCaptionReader, preferences, supportedPage } from './core.mjs';
 
 const sessions = new Map();
 let offscreenOpening;
 let audioOwner;
+let captureIndex = 0;
 
 function badge(id, text) {
   chrome.action.setBadgeText({ tabId: id, text }).catch(() => {});
@@ -14,12 +15,17 @@ function panel(session, message) {
 }
 
 function status(session, text, mode = '') {
+  if (session.status?.text === text && session.status.mode === mode) return;
   panel(session, { kind: 'status', text, mode });
 }
 
-function cue(session, text, source, timestamp = Date.now()) {
-  if (!sessions.has(session.id) || !cleanText(text)) return;
-  const message = { kind: 'cue', text, source, timestamp };
+function cue(session, text, source, timestamp) {
+  if (sessions.get(session.id) !== session || !cleanText(text)) return;
+  const elapsed = timestamp - session.lastCueAt;
+  const cadence = elapsed >= 350 && elapsed < 7500 ? elapsed : session.cadence;
+  session.lastCueAt = timestamp;
+  session.cadence = cadence;
+  const message = { kind: 'cue', text, source, timestamp, cadence, videoRate: session.rate };
   if (session.panel) panel(session, message);
   else session.pending = message;
 }
@@ -36,9 +42,10 @@ async function ensureOffscreen() {
 }
 
 function stopAudio(session) {
-  if (audioOwner !== session.id) return;
+  const lease = audioOwner;
+  if (lease?.session !== session) return;
   audioOwner = undefined;
-  chrome.runtime.sendMessage({ target: 'audio', kind: 'stop', tabId: session.id }).catch(() => {});
+  chrome.runtime.sendMessage({ target: 'audio', kind: 'stop', tabId: session.id, capture: lease.id }).catch(() => {});
 }
 
 function stop(session) {
@@ -50,43 +57,92 @@ function stop(session) {
 }
 
 async function startAudio(session) {
-  session.audioTried = true;
-  if (audioOwner !== undefined && audioOwner !== session.id) {
-    status(session, 'Una altra pestanya ja està enviant àudio a PONT.');
+  if (audioOwner?.session === session) return;
+  if (audioOwner) {
+    status(session, 'Una altra pestanya ja envia àudio a PONT.');
     return;
   }
-  audioOwner = session.id;
-  status(session, 'Connectant amb l’àudio de la pestanya…', 'audio');
+  session.audioTried = true;
+  const lease = { session, id: ++captureIndex };
+  audioOwner = lease;
+  status(session, 'Connectant amb l’àudio del vídeo…', 'audio');
   try {
     await ensureOffscreen();
-    if (sessions.get(session.id) !== session || audioOwner !== session.id) return;
+    if (audioOwner !== lease) return;
     const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: session.id });
-    if (sessions.get(session.id) !== session || audioOwner !== session.id) return;
-    const result = await chrome.runtime.sendMessage({ target: 'audio', kind: 'start', tabId: session.id, streamId });
-    if (!result?.ok) throw new Error(result?.error ?? 'No s’ha pogut obrir l’àudio de la pestanya.');
-    if (audioOwner === session.id && sessions.get(session.id) === session) {
-      status(session, 'Escoltant l’àudio de la pestanya…', 'audio');
-    }
-  } catch {
-    if (audioOwner !== session.id) return;
+    if (audioOwner !== lease) return;
+    const result = await chrome.runtime.sendMessage({
+      target: 'audio', kind: 'start', tabId: session.id, capture: lease.id, streamId,
+    });
+    if (!result?.ok) throw new Error(result?.error ?? 'No s’ha pogut obrir l’àudio del vídeo.');
+    if (audioOwner === lease) status(session, 'Escoltant l’àudio del vídeo…', 'audio');
+  } catch (error) {
+    if (audioOwner !== lease) return;
     stopAudio(session);
-    status(session, 'No s’ha pogut capturar l’àudio. Atura PONT i torna a activar-lo des de la pestanya del vídeo.');
+    const description = String(error?.message ?? '');
+    status(session, /active|invoked|permission|grant/i.test(description)
+      ? 'Chrome no ha autoritzat la captura. Obre el menú de PONT i tria «Àudio del vídeo» a Font.'
+      : 'No s’ha pogut obrir l’àudio. Tria «Àudio del vídeo» a Font per tornar-ho a provar.', 'audio');
   }
 }
 
-export async function activate(tab) {
+function videoUpdate(session, message) {
+  const now = Date.now();
+  if (message.reset) {
+    session.reader.reset();
+    session.pending = null;
+    session.playingSince = 0;
+    session.captionsAt = 0;
+    session.lastCueAt = 0;
+    session.cadence = 2300;
+    session.audioTried = false;
+    stopAudio(session);
+    panel(session, { kind: 'reset' });
+    status(session, session.source === 'audio' ? 'Esperant l’àudio del vídeo…' : 'Buscant subtítols…');
+  }
+  session.rate = Number.isFinite(message.rate) ? Math.min(3, Math.max(.25, message.rate)) : 1;
+  if (!message.playing) {
+    const wasPlaying = session.playingSince > 0;
+    session.playingSince = 0;
+    if (wasPlaying) session.audioTried = false;
+    if (audioOwner?.session === session) {
+      stopAudio(session);
+      status(session, 'Reproducció en pausa.');
+    }
+    return;
+  }
+
+  session.playingSince ||= now;
+  const caption = session.source === 'audio' ? '' : cleanText(message.caption);
+  if (caption) {
+    session.captionsAt = now;
+    session.audioTried = false;
+    stopAudio(session);
+    status(session, 'Llegint els subtítols…', 'captions');
+    session.reader.add(caption, now);
+    return;
+  }
+  if (session.source === 'captions' || session.audioTried) return;
+  const grace = session.captionsAt ? captionGapMs : message.captionTrack ? nativeTrackWaitMs : captionsWaitMs;
+  if (session.source === 'audio' || now - Math.max(session.playingSince, session.captionsAt) >= grace) {
+    void startAudio(session);
+  }
+}
+
+export async function activate(tab, input) {
   if (!tab?.id || !supportedPage(tab.url)) return false;
   const existing = sessions.get(tab.id);
   if (existing) { stop(existing); return false; }
   const session = {
-    id: tab.id, playingSince: 0, captionsAt: 0, audioTried: false, panel: null, pending: null,
-    status: { kind: 'status', text: 'Buscant el vídeo i els subtítols…', mode: '' },
+    id: tab.id, source: preferences({ source: input }).source, playingSince: 0, captionsAt: 0,
+    lastCueAt: 0, cadence: 2300, rate: 1, audioTried: false, panel: null, pending: null,
+    status: { kind: 'status', text: 'Buscant el vídeo…', mode: '' },
   };
-  session.reader = createCaptionReader(text => cue(session, text, 'captions'));
+  session.reader = createCaptionReader((text, timestamp) => cue(session, text, 'captions', timestamp));
   sessions.set(tab.id, session);
   badge(tab.id, 'LSC');
   try {
-    const command = { kind: 'pont-start' };
+    const command = { kind: 'pont-start', source: session.source };
     try {
       await chrome.tabs.sendMessage(tab.id, command);
     } catch {
@@ -98,6 +154,15 @@ export async function activate(tab) {
     stop(session);
     throw new Error('No s’ha pogut obrir PONT a la pestanya. Recarrega el vídeo i torna-ho a provar.');
   }
+}
+
+async function changeSource(id, input) {
+  const session = sessions.get(id);
+  if (!session) return;
+  session.source = preferences({ source: input }).source;
+  const keepCapture = session.source === 'audio' && audioOwner?.session === session;
+  const state = await chrome.tabs.sendMessage(id, { kind: 'pont-source', source: session.source });
+  if (state && sessions.get(id) === session) videoUpdate(session, { ...state, reset: !keepCapture });
 }
 
 chrome.runtime.onConnect.addListener(port => {
@@ -116,22 +181,25 @@ chrome.runtime.onConnect.addListener(port => {
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (!message || typeof message !== 'object') return;
   if (sender.url === chrome.runtime.getURL('popup.html')) {
-    if (message.kind === 'pont-state') {
-      respond({ active: sessions.has(message.tabId) });
-    } else if (message.kind === 'pont-toggle') {
-      activate(message.tab).then(active => respond({ active }), error => respond({ error: error.message }));
+    if (message.kind === 'pont-state') respond({ active: sessions.has(message.tabId) });
+    else if (message.kind === 'pont-toggle') {
+      activate(message.tab, message.source).then(active => respond({ active }), error => respond({ error: error.message }));
+      return true;
+    } else if (message.kind === 'pont-source') {
+      changeSource(message.tabId, message.source).then(() => respond({ ok: true }), () => respond({ ok: false }));
       return true;
     }
     return;
   }
   if (sender.url === chrome.runtime.getURL('offscreen.html') && message.kind === 'audio-result') {
-    const session = sessions.get(message.tabId);
-    if (!session || audioOwner !== session.id) return;
+    const lease = audioOwner;
+    if (!lease || lease.id !== message.capture || lease.session.id !== message.tabId) return;
     if (message.error) {
-      stopAudio(session);
-      status(session, message.error, 'audio');
+      status(lease.session, message.error, 'audio');
+      if (message.fatal) stopAudio(lease.session);
     } else {
-      cue(session, message.text, 'audio', message.timestamp);
+      status(lease.session, 'Escoltant l’àudio del vídeo…', 'audio');
+      cue(lease.session, message.text, 'audio', message.timestamp);
     }
     return;
   }
@@ -139,41 +207,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   const session = sessions.get(sender.tab?.id);
   if (!session) return;
   if (message.kind === 'pont-close') { stop(session); return; }
-  if (message.kind !== 'pont-video') return;
-  const now = Date.now();
-  if (message.reset) {
-    session.reader.reset();
-    session.pending = null;
-    session.playingSince = 0;
-    session.captionsAt = 0;
-    session.audioTried = false;
-    stopAudio(session);
-    panel(session, { kind: 'reset' });
-    status(session, 'Buscant subtítols…');
-  }
-  if (!message.playing) {
-    session.playingSince = 0;
-    if (audioOwner === session.id) {
-      session.audioTried = false;
-      stopAudio(session);
-      status(session, 'Reproducció en pausa.');
-    }
-    return;
-  }
-  session.playingSince ||= now;
-  const caption = cleanText(message.caption);
-  if (caption) {
-    session.captionsAt = now;
-    if (audioOwner === session.id) {
-      session.audioTried = false;
-      stopAudio(session);
-    }
-    if (session.status.mode !== 'captions') status(session, 'Llegint els subtítols…', 'captions');
-    session.reader.add(caption);
-  } else if (!session.audioTried && !message.captionTrack
-    && now - Math.max(session.playingSince, session.captionsAt) >= captionsWaitMs) {
-    void startAudio(session);
-  }
+  if (message.kind === 'pont-video') videoUpdate(session, message);
 });
 
 chrome.tabs.onRemoved.addListener(id => { const session = sessions.get(id); if (session) stop(session); });
