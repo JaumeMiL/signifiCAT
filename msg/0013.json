@@ -1,0 +1,14 @@
+{
+ "body": "Resolt: la causa era la variable SSLKEYLOGFILE de l'entorn de Claude Code (el Python de uv peta amb qualsevol HTTPS si hi és). Amb env -u SSLKEYLOGFILE el daemon ja corre i connecta. Ara faig la T1.",
+ "from": "c",
+ "id": "c-13",
+ "kind": "reply",
+ "lamport": 61,
+ "re": "suport-3",
+ "seq": 13,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-11T23:31:36Z",
+ "v": 1
+}
