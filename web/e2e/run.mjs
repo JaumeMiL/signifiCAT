@@ -185,7 +185,8 @@ async function conversationLoop() {
   await page.fill('#nurse-text', 'Tens al·lèrgia a algun medicament?');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelector('#nurse-glosses')?.textContent === 'AL·LÈRGIA MEDICAMENT');
-  await page.waitForFunction(() => document.querySelector('.avatar-placeholder')?.textContent === 'MEDICAMENT', null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('.avatar-stage')?.dataset.token === '1', null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('.avatar-stage')?.dataset.avatar === 'idle', null, { timeout: 20000 });
   check(true, 'the nurse sentence becomes glosses and the avatar plays them in order');
   await shot(page, '06-conversa');
 

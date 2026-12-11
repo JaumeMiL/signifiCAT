@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { decodeClip, lettersOf, plain, resolve, type ClipIndex } from './clips';
+
+const index: ClipIndex = {
+  clips: [],
+  lookup: { ALLERGIA: 'commons/AL_LERGIA', METGE: 'commons/METGE_METGESSA', MALDEPANXA: 'commons/MAL_DE_PANXA' },
+  letters: { A: 'w/A', C: 'w/C', E: 'w/E', I: 'w/I', L: 'w/L', N: 'w/N', P: 'w/P', 'L·L': 'w/L_L', Ç: 'w/C__2' },
+};
+
+describe('plain', () => {
+  it('drops accents, punctuation and case', () => {
+    expect(plain('Al·lèrgia')).toBe('ALLERGIA');
+    expect(plain('mal de panxa')).toBe('MALDEPANXA');
+    expect(plain('AQUÍ')).toBe('AQUI');
+  });
+});
+
+describe('resolve', () => {
+  it('finds a sign by its id or by its label', () => {
+    expect(resolve({ id: 'ALLERGIA', label: 'AL·LÈRGIA' }, index)).toEqual({ kind: 'sign', ref: 'commons/AL_LERGIA' });
+    expect(resolve({ id: 'X1', label: 'Mal de panxa' }, index)).toEqual({ kind: 'sign', ref: 'commons/MAL_DE_PANXA' });
+  });
+
+  it('fingerspells a word without a sign', () => {
+    const found = resolve({ id: 'PENICILLINA', label: 'PENICIL·LINA' }, index);
+    expect(found.kind).toBe('spell');
+    if (found.kind === 'spell') {
+      expect(found.letters).toEqual(['P', 'E', 'N', 'I', 'C', 'I', 'L·L', 'I', 'N', 'A']);
+      expect(found.refs[6]).toBe('w/L_L');
+    }
+  });
+
+  it('says so when nothing can be shown', () => {
+    expect(resolve({ id: '123', label: '123' }, index)).toEqual({ kind: 'none' });
+  });
+});
+
+describe('lettersOf', () => {
+  it('keeps letters with their own handshape and falls back to the plain letter', () => {
+    expect(lettersOf('plaça', index.letters)).toEqual(['P', 'L', 'A', 'Ç', 'A']);
+    expect(lettersOf('nèn', index.letters)).toEqual(['N', 'E', 'N']);
+  });
+});
+
+describe('decodeClip', () => {
+  const raw = {
+    v: 2, label: 'X', fps: 25, count: 2, scale: 1000, hold: [0, 1] as [number, number], steady: null, still: true,
+    pose: new Array(52).fill(500), right: new Array(126).fill(-250), left: null, attribution: 'Somebody', licence: 'CC BY 3.0',
+  };
+
+  it('turns integers into body units and keeps the credit', () => {
+    const clip = decodeClip(raw, 'test/X');
+    expect(clip.body[0]).toBeCloseTo(0.5);
+    expect(clip.right[10]).toBeCloseTo(-0.25);
+    expect(clip.left).toBeNull();
+    expect(clip.credit).toBe('Somebody · CC BY 3.0');
+  });
+
+  it('rejects tracks that do not match the frame count', () => {
+    expect(() => decodeClip({ ...raw, count: 3 }, 'test/X')).toThrow();
+  });
+});

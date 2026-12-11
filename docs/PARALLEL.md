@@ -108,6 +108,25 @@ Opcional: mostrar el clip de referència de cada signe a la pantalla de gravaci�
 
 Ordre de preferència quan un signe és a més d'una font: gravació de l'equip, Commons, Mira què dic!, Wikisign.
 
+### Estat del carril B (divendres 21.30)
+
+Branca `carril-b`. Proves: `make test` i `node web/e2e/avatar.mjs`.
+
+| Tasca | Estat |
+|---|---|
+| B1 Clips de Commons | **Encallat a 17 de 1.069.** Wikimedia limita les descàrregues: uns 9 fitxers i després 10 minuts d'espera. Els 17 són del guió (dolor, al·lèrgia, cap, coll, febre, esquena, estómac, esperar, hola, gràcies, ahir, avui, aquí…). `ml/commons_fetch.py` reprèn on s'ha quedat |
+| B2 Clips de Wikisign | Fet: 240 vídeos, 212 signes bons i l'abecedari sencer (29 lletres) |
+| B3 Avatar | Fet. Encadena signes sense tornar al repòs, lletreja el que no té signe, mostra l'origen i la llicència dels clips. Banc de proves a la pàgina **Avatar** |
+| B4 Clips de Mira què dic! | En curs: 3.612 vídeos baixant-se i convertint-se. Queden a `data/clips/mqdic`, fora de git, perquè la llicència dels vídeos no consta. Per tenir-los en un altre dispositiu: `python3 ml/mqdic_fetch.py` i `uv run --project server python -I ml/build_clips.py mqdic` |
+| B5 Revisió de qualitat | Pendent. Ningú ha comprovat encara que cada clip mostri el signe que diu |
+
+Com es fa servir des dels altres carrils:
+
+- `GET /api/clips` torna `clips` (id, label, ref), `lookup` (paraula sense accents ni espais, en majúscules → clip) i `letters`. Si el dispositiu té clips locals, l'índex també els inclou.
+- L'avatar busca cada glossa per `id` i després per `label` al `lookup`; si no la troba, la lletreja a partir de `label`. No cal que el carril C li digui `fingerspell`.
+- Variants i parelles ja resoltes: «No (2)» respon a NO, «Metge - metgessa» a METGE i a METGESSA. Equivalències a mà a `assets/clips/aliases.json` (MAL → DOLOR, MEDICAMENT → PASTILLA…).
+- El contenidor de l'avatar porta `data-avatar="idle|playing"` i `data-token` amb la posició de la glossa que s'està signant.
+
 **Arrencada per a Claude en aquest dispositiu**
 
 > Llegeix docs/PLA.md i docs/PARALLEL.md. Ets el carril B (avatar). Treballa a la branca carril-b i toca només les carpetes del carril B. Comença per B1: baixa els vídeos de la categoria de Commons «Videos by Vocabulari bàsic en LSC», converteix-los en clips amb ml/landmarks.py i ml/clips.py i desa'ls a assets/clips/commons amb l'atribució CC BY 3.0. Després B3.
