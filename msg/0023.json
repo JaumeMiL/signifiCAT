@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `t3a`. reconeixement signes → gloses: entrenar amb el Corpus LSC (parts 1 i 2) i donar top-1/top-5 (ml/**)",
+ "from": "b",
+ "id": "b-23",
+ "kind": "claim",
+ "lamport": 88,
+ "seq": 23,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:50:08Z",
+ "v": 1
+}
