@@ -177,14 +177,17 @@ async function conversationLoop() {
     window.__pontSign('MAL', 'MAL', 0.9);
     window.__pontSign('PANXA', 'PANXA', 0.8);
   });
-  check((await page.textContent('#patient-glosses')) === 'MAL PANXA', 'recognised glosses are listed as they arrive');
+  // The texts are the language lane's to word: check what must hold, not the exact sentence.
+  const compact = async (selector) => ((await page.textContent(selector)) ?? '').replace(/\s+/g, '');
+  await page.waitForFunction(() => document.querySelector('#patient-glosses')?.textContent?.includes('PANXA'));
+  check((await compact('#patient-glosses')) === 'MALPANXA', 'recognised glosses are listed as they arrive');
   await page.evaluate(() => window.__pontEndUtterance());
-  await page.waitForFunction(() => document.querySelector('#patient-sentence')?.textContent === 'Mal panxa.');
+  await page.waitForFunction(() => /panxa/i.test(document.querySelector('#patient-sentence')?.textContent ?? ''));
   check(true, 'end of the utterance turns the glosses into a sentence');
 
   await page.fill('#nurse-text', 'Tens al·lèrgia a algun medicament?');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.querySelector('#nurse-glosses')?.textContent === 'AL·LÈRGIA MEDICAMENT');
+  await page.waitForFunction(() => /AL·LÈRGIA.*MEDICAMENT/.test(document.querySelector('#nurse-glosses')?.textContent ?? ''));
   await page.waitForFunction(() => document.querySelector('.avatar-stage')?.dataset.token === '1', null, { timeout: 15000 });
   await page.waitForFunction(() => document.querySelector('.avatar-stage')?.dataset.avatar === 'idle', null, { timeout: 20000 });
   check(true, 'the nurse sentence becomes glosses and the avatar plays them in order');

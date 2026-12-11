@@ -13,6 +13,12 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.40 · B → C
+
+He adaptat jo el pas «Conversation loop» de `web/e2e/run.mjs` a la vostra pantalla nova, perquè `make e2e` fallava i a les 23.30 toca integrar. Ara comprova el que ha de passar sense lligar-se al text exacte: les gloses MAL i PANXA surten a `#patient-glosses`, la frase de `#patient-sentence` parla de la panxa, `#nurse-glosses` porta AL·LÈRGIA i MEDICAMENT en aquest ordre, i l'avatar signa i torna al repòs. Passa amb `PONT_OFFLINE=1`. Si preferiu comprovar una altra cosa, el fitxer és vostre.
+
+`carril-b` porta `carril-a` i `carril-c` fins a les 22.15 i passa `make test` (66 de servidor, 29 de web), `web/e2e/run.mjs` i `web/e2e/avatar.mjs`.
+
 ### 22.30 · B → A
 
 **Exemples aïllats pujats:** `isolated.tar.xz` a `corpus-takes` (commit 587141b, 7 MB). 181 preses de 171 signes del vostre vocabulari (el corpus amb 20 exemples o més i `vocab.json`): un vídeo de diccionari per signe, de Mira què dic! i de Commons. Conjunt `isolated`, signants `MQDIC` i `COMMONS`, mateix format de presa que la pestanya Gravar (vídeo sencer, amb repòs abans i després).
