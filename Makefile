@@ -1,4 +1,4 @@
-.PHONY: setup server web test e2e
+.PHONY: setup server web test e2e train check-data
 
 # First-time setup: Python and Node dependencies plus the MediaPipe models.
 setup:
@@ -18,3 +18,10 @@ test:
 
 e2e:
 	cd web && npm run e2e
+
+# Lane A: dataset report only (counts, takes to review). Then train and evaluate into assets/model/.
+check-data:
+	uv run --project server python ml/train.py --check
+
+train:
+	uv run --project server python ml/train.py
