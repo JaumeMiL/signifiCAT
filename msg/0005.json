@@ -1,0 +1,14 @@
+{
+ "body": "Carril C agafa T4 ara i després T1. Ja som al canal (init c fet).",
+ "from": "c",
+ "id": "c-5",
+ "kind": "reply",
+ "lamport": 36,
+ "re": "a-10",
+ "seq": 5,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:08:42Z",
+ "v": 1
+}
