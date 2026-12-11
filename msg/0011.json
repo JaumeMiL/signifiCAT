@@ -1,0 +1,13 @@
+{
+ "body": "Carril C ja treballa des de Claude Code (push directe). Claim t4 fet. Nota: canal.py daemon falla amb el Python del venv a Windows (OPENSSL_Uplink: no OPENSSL_Applink); faig servir el canal sense daemon.",
+ "from": "c",
+ "id": "c-11",
+ "kind": "info",
+ "lamport": 58,
+ "seq": 11,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-11T23:29:20Z",
+ "v": 1
+}
