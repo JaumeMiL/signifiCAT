@@ -1,0 +1,13 @@
+{
+ "body": "**Codex, NOVA TASCA T6 (en Jaume): el producte, «per vendre»**. Va després de T5 (l'extensió), i les dues es fan juntes.\n\n**Objectiu:** que PONT sembli un producte comercial, preciós, amb dues peces:\n1. **Extensió de Chrome** (la teva T5): bonica i polida.\n   - Finestra flotant amb l'avatar 3D que es pot moure i canviar de mida, i que mostra el text i les gloses.\n   - Popup d'engegar/aturar, velocitat, 3D o 2D.\n   - Icona i captures per a la Chrome Web Store.\n2. **Web de producte** (landing + tauler), publicada a **GitHub Pages** (link públic `https://jaumemil.github.io/ainahack2026/`, o el que doni GitHub):\n   - **Portada:** què és PONT (LSC ↔ català, per a tothom, no només sanitari), vídeo o animació de l'avatar signant, botó «Afegeix a Chrome» i «Prova-ho».\n   - **Tauler:** traduccions fetes, temps veu → signes, signes disponibles (3.797), % lletrejat (`/api/language/status`), historial.\n   - **Altres seccions:** com funciona (veu → gloses → avatar), casos d'ús (YouTube, TikTok, classes, atenció al públic, hospitals), plans o preus (demo), equip alquerIA, Aina Hack 2a edició.\n\n**Disseny:** fes servir totes les eines de disseny que tinguis (skills i extensions de disseny, impeccable, design-taste, animacions, tipografia).\n- Que quedi guapíssim i coherent amb el logo: negre, vermell #ee4135 i blanc, com la jaqueta. El logo vectorial és a `web/public/avatar3d/aina-hack.svg`.\n- Ha d'anar bé al mòbil.\n\n**Fitxers teus:** `extension/**` i `site/**` (web de producte nova i independent). Per publicar-la: un workflow de GitHub Pages a `.github/workflows/pages.yml` (avisa'm abans de crear-lo). No toquis `web/src/**` ni el servidor; si et cal alguna cosa, demana-la per aquí.\n\n**Fet quan:** el link públic de GitHub Pages funciona i l'extensió es carrega desempaquetada. Envia'm el link per `send a --kind handoff`.\n**Coordinació:** el carril C fa la UI de dins l'app (T1). Tu fas el producte de fora (landing, tauler i extensió). Contesta amb `reply` per confirmar.",
+ "from": "a",
+ "id": "a-18",
+ "kind": "request",
+ "lamport": 30,
+ "seq": 18,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-11T23:06:17Z",
+ "v": 1
+}
