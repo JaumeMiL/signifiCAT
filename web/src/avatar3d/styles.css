@@ -1,0 +1,35 @@
+/* Lane A: the 3D signing avatar. */
+.avatar3d-host,
+.avatar-stage.avatar3d-host {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #f3f1ee 0%, #dcd8d2 70%, #cfcac3 100%) !important;
+  border-radius: 12px;
+  min-height: 320px;
+}
+.avatar3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.avatar3d-host[data-avatar='loading']::after {
+  content: 'Carregant l’avatar…';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #555;
+  font-size: 0.95rem;
+}
+.avatar3d-host .avatar-credit {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 4px;
+  font-size: 0.6rem;
+  line-height: 1.2;
+  color: rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

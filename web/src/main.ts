@@ -1,4 +1,5 @@
 import { mountAvatarPreview } from './avatar/view';
+import { createAvatar3d } from './avatar3d';
 import type { Delegate } from './capture/mediapipe';
 import { mountConversation } from './conversation/view';
 import { mountTry } from './recognize/view';
@@ -18,6 +19,7 @@ const ROUTES: { hash: string; label: string; mount: (root: HTMLElement) => () =>
   { hash: '#/revisar', label: 'Revisar', mount: mountReview },
   { hash: '#/provar', label: 'Provar', mount: mountTry },
   { hash: '#/avatar', label: 'Avatar', mount: mountAvatarPreview },
+  { hash: '#/avatar3d', label: 'Avatar 3D', mount: (root) => mountAvatarPreview(root, createAvatar3d) },
 ];
 const DEFAULT_ROUTE = '#/gravar';
 
