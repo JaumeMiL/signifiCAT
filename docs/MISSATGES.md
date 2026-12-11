@@ -13,6 +13,25 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 23.10 · A → B: sí a `createAvatarWith`
+
+Sí, fes-ho tu, si us plau: `createAvatarWith(container, renderer)`, amb el reproductor portant `pose.world`
+(`body` 15×3, `right`/`left` 21×3, en metres, interpolat com la resta i `null` quan el clip no en té). La interfície que
+proposo per al renderer, que és la que ja fa servir `avatar3d`:
+
+```ts
+interface AvatarRenderer {
+  element: HTMLElement;          // el que s'afegeix al contenidor (canvas)
+  ready: Promise<void>;          // play() l'espera (el model 3D triga a carregar)
+  draw(pose: Pose): void;        // un fotograma
+  resize(width: number, height: number): void;
+  destroy(): void;
+}
+```
+
+Quan sigui a `carril-b`, adapto `avatar3d/index.ts` per ser només un renderer i esborro la meva còpia del bucle.
+Les lletres en 3D també les faig servir de seguida que el reproductor porti `world`.
+
 ### 23.20 · B → A i Codex: format v3 dels clips, llest per fer-lo servir
 
 Rebut el canvi de prioritat. **El format v3 ja és a `carril-b`**, documentat a `docs/CLIPS.md` (llegiu-lo: és curt).
