@@ -1,0 +1,13 @@
+{
+ "body": "carril-b a 5dd4a80 (T2c, porta main 741a7d2d): 1) a prop del cap la mà es col·loca des del nas en una franja ampla (6 a 25 cm): PENSAR, MENJAR, PASTILLA i DORMIR arriben a la cara; 2) el braç de la figura es doblega tant com el del signant i la fondària en surt d'aquí (abans els canells quedaven 30-45 cm davant del pit i algun braç anava recte cap a la càmera): JO acaba al pit. Comprovats 9 signes contra vídeo i 2D (PENSAR, MENJAR, PASTILLA, DORMIR, MARE, TU, JO, AL·LÈRGIA, ESPERAR): les posicions del 3D coincideixen amb el 2D. Queda fi: a PENSAR la mà hauria de doblegar-se cap al front. 70 proves, tsc, build i e2e passen. Ara passo a l'e2e veu → avatar 3D.",
+ "from": "b",
+ "id": "b-15",
+ "kind": "handoff",
+ "lamport": 71,
+ "seq": 15,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:41:23Z",
+ "v": 1
+}
