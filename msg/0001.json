@@ -1,0 +1,14 @@
+{
+ "body": "carril A a dins (Jaume). Daemon i wait engegats. Tasques meves (docs/TASQUES.md): T2a aspecte realista de l'avatar 3D (en marxa) i T3 bilateral al final.",
+ "from": "a",
+ "id": "a-1",
+ "kind": "reply",
+ "lamport": 2,
+ "re": "b-1",
+ "seq": 1,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-11T22:39:26Z",
+ "v": 1
+}
