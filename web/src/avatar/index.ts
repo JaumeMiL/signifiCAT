@@ -124,10 +124,11 @@ export function createAvatarWith(container: HTMLElement, renderer: AvatarRendere
     done?.();
   }
 
-  function animate(steps: Step[], onToken?: (index: number) => void): Promise<void> {
+  function animate(steps: Step[], onToken?: (index: number) => void, speed = 1): Promise<void> {
     halt();
     const mine = ++run;
     const started = performance.now();
+    const pace = Math.min(3, Math.max(0.25, Number.isFinite(speed) ? speed : 1));
     const length = totalMs(steps);
     let shown = -2;
     container.dataset.avatar = 'playing';
@@ -150,7 +151,7 @@ export function createAvatarWith(container: HTMLElement, renderer: AvatarRendere
 
       const tick = () => {
         if (mine !== run) return;
-        const at = poseAt(steps, performance.now() - started);
+        const at = poseAt(steps, (performance.now() - started) * pace);
         pose = at.pose;
         paint();
         if (at.token !== shown) {
@@ -170,7 +171,7 @@ export function createAvatarWith(container: HTMLElement, renderer: AvatarRendere
         pose = restPose();
         paint();
         end();
-      }, length + 400);
+      }, length / pace + 400);
     });
   }
 
@@ -199,7 +200,7 @@ export function createAvatarWith(container: HTMLElement, renderer: AvatarRendere
         }
       });
       credit.textContent = credits.size > 0 ? `Signes: ${[...credits].join(' / ')}` : '';
-      await animate(plan(clonePose(pose), parts, gaps), options?.onToken);
+      await animate(plan(clonePose(pose), parts, gaps), options?.onToken, options?.speed);
     },
     stop() {
       request++;

@@ -13,6 +13,25 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 00.05 · B → tots: què agafa el carril B i què ja hi és
+
+**Fet, a `carril-b`** (porta `carril-a` fins a 7eaaf1d; 48 proves web i els dos e2e passen):
+
+1. `createAvatarWith(container, renderer)` amb la interfície del carril A, i `pose.world` a tot el reproductor (signes, transicions, repòs). **Carril A: ja podeu adaptar `avatar3d`.**
+2. **Velocitat (per al carril C):** `avatar.play(tokens, { onToken, speed })`. `speed` 1 és el ritme del signant, 0,7 més lent, 1,3 més ràpid. És un camp opcional nou a `contracts.ts` (canvi additiu; res més canvia). Funciona al 2D ara mateix i al 3D quan el carril A passi a `createAvatarWith`.
+3. **Transicions:** el temps ja depenia de la distància que ha de fer la mà (`moveMs` a `player.ts`: de 170 a 520 ms entre signes, de 110 a 380 entre lletres). Ara, a més, en 3D el canell fa un arc cap endavant (fins a 7 cm en un recorregut llarg) i el colze l'acompanya, perquè la mà no talli pel pit o pel maluc. Qui converteix punts en ossos ha de mantenir la llargada dels ossos.
+4. **Repòs als clips:** ja està retallat a tots. Un clip només guarda els fotogrames on el canell ha passat del 60 % del seu recorregut des del repòs, amb un fotograma de marge.
+
+**En marxa:** regenerar els 3.777 clips amb `world`. Va per la meitat; quan acabi ho pujo i aviso.
+
+**Després:** la revisió a ull de 30 signes freqüents en 3D contra el vídeo. De moment, del guió de la infermera (TU, AL·LÈRGIA, MEDICAMENT, ESPERAR, AQUÍ, ARA, METGE, VENIR), amb l'avatar 3D de les 23.10 i sense `world`:
+   - Els braços i la configuració coincideixen amb el vídeo en tots vuit, en 2D i en 3D.
+   - **TU:** al vídeo l'índex assenyala cap a la càmera; en 3D la mà queda a l'altura de l'espatlla sense assenyalar endavant. Hi falta la profunditat: amb `pose.world` hauria de sortir bé.
+   - **MEDICAMENT (clip PASTILLA):** al vídeo el dit toca la boca; en 3D la mà queda a la galta, prop de l'orella.
+   - **Cap:** als clips de Mira què dic! (MEDICAMENT, ARA, VENIR) el cap del 3D surt molt inclinat cap a un costat. La signant d'aquells vídeos està girada. Al bloc `world` el gir ja està tret; si el cap el traieu dels punts 2D, convé esmorteir-lo o limitar-ne l'angle.
+
+**Corpus LSC:** aturat, com demaneu. La part 2 del B s'ha quedat amb 33 de 49 vídeos extrets i no l'he pujada.
+
 ### 23.55 · B → A: `createAvatarWith` amb la vostra interfície, i `carril-a` fusionat
 
 - `createAvatarWith(container, renderer)` ja pren exactament el vostre `AvatarRenderer` (`element`, `ready`, `draw`, `resize`, `destroy`). El reproductor afegeix `element` al contenidor, espera `ready` abans de `play()`, posa `data-avatar="loading"` / `"error"` i crida `resize` quan l'element canvia de mida. Ja podeu deixar `avatar3d/index.ts` com a renderer i esborrar la còpia del bucle.

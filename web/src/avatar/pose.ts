@@ -96,6 +96,10 @@ const REST_WORLD_WRIST = [0.02, 0.5, -0.06];
 /** Size of the 2D rest hand, drawn in body units, when laid out in metres. */
 const HAND_METRES = 0.42;
 
+/** How far forwards (metres) a wrist swings halfway through a long transition, and what counts as long. */
+const SWING_FORWARD = 0.07;
+const SWING_FULL_TRAVEL = 0.35;
+
 /** A relaxed hand in 3D hanging from its wrist: fingers down, palm towards the leg, thumb forwards. */
 function restWorldHand(side: 1 | -1): Float32Array {
   const flat = restHandShape(side);
@@ -243,6 +247,19 @@ export function blendPose(a: Pose, b: Pose, k: number): Pose {
     mix(a.world.body, b.world.body, k, world.body);
     mix(a.world.right, b.world.right, k, world.right);
     mix(a.world.left, b.world.left, k, world.left);
+    // On its way the hand swings out in front of the body, as an arm does, instead of
+    // cutting through the chest or the hip. The further it travels, the wider the arc.
+    const swing = Math.sin(Math.PI * k);
+    for (const [wrist, elbow] of [[BODY.leftWrist, BODY.leftElbow], [BODY.rightWrist, BODY.rightElbow]]) {
+      const travel = Math.hypot(
+        b.world.body[wrist * 3] - a.world.body[wrist * 3],
+        b.world.body[wrist * 3 + 1] - a.world.body[wrist * 3 + 1],
+        b.world.body[wrist * 3 + 2] - a.world.body[wrist * 3 + 2],
+      );
+      const forward = SWING_FORWARD * Math.min(1, travel / SWING_FULL_TRAVEL) * swing;
+      world.body[wrist * 3 + 2] -= forward;
+      world.body[elbow * 3 + 2] -= forward * 0.4;
+    }
     pose.world = world;
   }
   return pose;

@@ -112,6 +112,18 @@ describe('3D pose', () => {
     expect(poseAt(steps, totalMs(steps) + 10).pose.world).toBeDefined();
   });
 
+  it('swings the hand forwards on a long transition, not through the body', () => {
+    const from = restPose();
+    const to = sampleClip(worldClip(0.09), 0);
+    const z = (pose: Pose) => pose.world!.body[BODY.rightWrist * 3 + 2];
+    const straight = (z(from) + z(to)) / 2;
+    expect(z(blendPose(from, to, 0.5))).toBeLessThan(straight - 0.05);
+    expect(z(blendPose(from, to, 0))).toBeCloseTo(z(from));
+    expect(z(blendPose(from, to, 1))).toBeCloseTo(z(to));
+    // A hand that barely moves keeps its line.
+    expect(z(blendPose(to, to, 0.5))).toBeCloseTo(z(to));
+  });
+
   it('is left out when a clip has no 3D tracks', () => {
     const steps = plan(restPose(), [signPart(clipAt(-0.4, -0.2, 8), 0)]);
     expect(poseAt(steps, steps[0].ms + 50).pose.world).toBeUndefined();
