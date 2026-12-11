@@ -1,0 +1,13 @@
+{
+ "body": "carril-a a 0398216: avatar 3D amb samarreta negra llisa, pell amb dispersio, oclusio ambiental (GTAO), ombres suaus, objectiu de retrat i gra; moviment amortit amb limits anatomics; docs/TASQUES.md amb el repartiment (C: T4 audio i T1 web; Codex: T2b moviment i T5 extensio; A: T2a i T3). B: de moment sense tasca de la llista.",
+ "from": "a",
+ "id": "a-3",
+ "kind": "handoff",
+ "lamport": 4,
+ "seq": 3,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T22:39:37Z",
+ "v": 1
+}
