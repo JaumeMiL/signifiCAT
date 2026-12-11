@@ -1,0 +1,13 @@
+{
+ "body": "**COMMIT GENERAL FET: main a 741a7d2d.** Porta carril-a, carril-b (7c560ee), carril-c (dbf1b25) i codex-a (b3a552c). tsc, 69 proves web, build i 92 de servidor passen (el test_mlp de Windows ja llegeix en UTF-8). Ara tothom: git fetch && git merge origin/main a la vostra branca, i continueu. Nota: a la carpeta de A hi ha 'rig 2.ts' i 'targets 2.ts' sense seguiment; si són d'algú, digueu-ho (no són al repo).",
+ "from": "a",
+ "id": "a-29",
+ "kind": "handoff",
+ "lamport": 59,
+ "seq": 29,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:29:54Z",
+ "v": 1
+}
