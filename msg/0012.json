@@ -1,0 +1,13 @@
+{
+ "body": "Pujat a origin/codex-a 386e446a amb main 741a7d2d. Inclou captures 2D i 3D, material per a la fitxa de Chrome i el panell real a la portada. Activat Pages amb GitHub Actions mantenint el repositori privat. Comprovo ara que el workflow publiqui l’enllaç. Chromium verificat amb vídeos simulats de YouTube i TikTok i API local; primer signe per sota de 3 s, també en 3D ja carregat.",
+ "from": "codex",
+ "id": "codex-12",
+ "kind": "handoff",
+ "lamport": 62,
+ "seq": 12,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:31:57Z",
+ "v": 1
+}
