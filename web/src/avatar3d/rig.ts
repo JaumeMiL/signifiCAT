@@ -131,6 +131,38 @@ function skinShading(material: THREE.MeshPhysicalMaterial): void {
   material.customProgramCacheKey = () => 'pont-skin';
 }
 
+/**
+ * The body texture with the Aina Hack logo printed on the chest of the T-shirt. The logo is vector (SVG), so
+ * it is drawn sharp at the texture's full resolution. Until it is ready the plain texture is shown.
+ */
+function shirtWithLogo(loader: THREE.TextureLoader): THREE.Texture {
+  const plain = texture(loader, 'body_color.jpg', true);
+  const canvas = document.createElement('canvas');
+  const load = (src: string) =>
+    new Promise<HTMLImageElement>((ok, fail) => {
+      const img = new Image();
+      img.onload = () => ok(img);
+      img.onerror = fail;
+      img.src = src;
+    });
+  Promise.all([load(BASE + 'body_color.jpg'), load(BASE + 'aina-hack.svg')])
+    .then(([body, logo]) => {
+      canvas.width = body.width;
+      canvas.height = body.height;
+      const g = canvas.getContext('2d');
+      if (!g) return;
+      g.drawImage(body, 0, 0);
+      // Centre of the chest on this model's UV layout, upright; 14 % of the texture wide.
+      const w = body.width * 0.14;
+      const h = (w * logo.height) / logo.width;
+      g.drawImage(logo, body.width * 0.5 - w / 2, body.height * 0.535 - h / 2, w, h);
+      plain.image = canvas;
+      plain.needsUpdate = true;
+    })
+    .catch(() => undefined);
+  return plain;
+}
+
 function dress(root: THREE.Object3D): THREE.Mesh | null {
   const loader = new THREE.TextureLoader();
   // Relief from the normal maps, kept gentle: strong values read as plastic. Skin has a faint velvet sheen
@@ -139,7 +171,7 @@ function dress(root: THREE.Object3D): THREE.Mesh | null {
   // The body texture is mostly clothes: no sheen there (it would turn black cloth brown); the skin of the
   // arms and hands gets its warmth from skinShading().
   const body = new THREE.MeshPhysicalMaterial({
-    map: texture(loader, 'body_color.jpg', true),
+    map: shirtWithLogo(loader),
     normalMap: texture(loader, 'body_normal.jpg'),
     normalScale: relief,
     roughness: 0.82,
