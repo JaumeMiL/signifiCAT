@@ -154,6 +154,8 @@ function dress(root: THREE.Object3D): THREE.Mesh | null {
     const mesh = o as THREE.SkinnedMesh;
     if (!mesh.isMesh) return;
     mesh.frustumCulled = false;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     // Rocketbox materials are named <id>_body, <id>_head and <id>_opacity.
     const pick = (m: THREE.Material) => {
       const n = m.name.toLowerCase();

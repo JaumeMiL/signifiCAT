@@ -97,7 +97,7 @@ def test_classification_round_trip(tmp_path: Path) -> None:
     frames, video = seen["frames"], seen["video"]
     answer = restored.classify(frames, video)
     assert answer == model.classify(frames, video)
-    assert set(answer) == {"gloss", "confidence", "top", "threshold", "alternatives"}
+    assert set(answer) == {"gloss", "confidence", "top", "threshold", "alternatives", "label"}
     assert answer["gloss"] == "PANXA"
     assert all(alt["gloss"] != REJECT for alt in answer["alternatives"])
     restored.threshold = 1.01
