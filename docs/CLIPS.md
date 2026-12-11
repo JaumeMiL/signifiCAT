@@ -36,6 +36,7 @@ La versió 3 és la 2 **més** un bloc opcional `world`. El camp `v` continua se
 | `world.pose` | `count` × 15 punts × (x, y, z): els 13 de la versió 2 en el mateix ordre, i després maluc esquerre i maluc dret. Origen al punt mitjà entre les espatlles |
 | `world.right`, `world.left` | `count` × 21 punts × (x, y, z), **mesurats des del canell d'aquella mà** (el punt 0 és sempre 0, 0, 0). `left` és `null` si el braç esquerre reposa |
 | `world.yaw` | Graus que el signant del vídeo estava girat. **Ja s'han tret**: les espatlles queden de cara |
+| `world.arms` | `"picture"`: els braços estan refets a partir de la imatge (vegeu a sota). Tots els clips d'ara el porten |
 
 **Eixos:** `x` cap a la dreta de la imatge (l'esquerra del signant), `y` cap avall, `z` allunyant-se de qui mira. Una mà estesa davant del pit té `z` negativa. Per a three.js (y amunt, z cap a qui mira): `(x, -y, -z)`.
 
@@ -45,7 +46,18 @@ La versió 3 és la 2 **més** un bloc opcional `world`. El camp `v` continua se
 
 **Exemple:** `assets/clips/commons/AL_LERGIA.json` (dues mans, 46 fotogrames) i `assets/clips/mqdic/TU.json` (una mà).
 
-**Quins clips el porten:** els que a l'índex tenen `world: true`. Ara, els signes del guió de la infermera i tot l'abecedari; la resta s'estan regenerant.
+**Quins clips el porten:** tots els de l'índex (`world: true`), 3.797 signes.
+
+**D'on surt cada cosa (`arms: "picture"`).** El model 3D de MediaPipe dibuixa els braços curts i sempre estirats endavant: un dit que toca la boca quedava 20 cm davant de la cara. Per això el bloc es refà així:
+
+- **x i y** de tots els punts del cos (tret dels malucs) són els de les pistes 2D, que són precises, passats a metres.
+- **z de cap i espatlles** és la del model 3D.
+- **z de colze i canell** surt de la llargada dels ossos: braç = 0,92 i avantbraç = 0,86 amples d'espatlla. Un os que es veu més curt del que és s'inclina cap a la càmera o enrere; el model 3D només decideix cap a on. Així **els ossos tenen sempre la mateixa llargada** (±2 cm).
+- **Contacte:** una mà que es veu sobre el cap, o fins a 2 cm del seu contorn, queda tocant-lo. Cap punt de la mà entra dins del cap ni del pit (el pit és a 0,2 amples d'espatlla davant de la línia de les espatlles).
+- La profunditat del canell no canvia més de 5 cm per fotograma ni passa de 5 cm darrere de l'espatlla.
+- **Les mans** (21 punts des del canell) són les del model 3D de mans, sense tocar.
+
+El codi és `_ground_world` a `ml/clips.py`; `ml/ground_clips.py` l'aplica als clips ja fets sense tornar a mirar els vídeos. Límit conegut: quan una mà es veu sobre el pit no se sap si el toca (JO, MEU) o si és a l'espai neutre; es deixa on diu la llargada dels ossos.
 
 ## Al navegador
 
