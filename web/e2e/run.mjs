@@ -6,7 +6,7 @@
 //   PONT_E2E_SHOTS   folder for screenshots (optional)
 //   PONT_E2E_CAMERA  .mjpeg or .y4m file used as the camera feed for the real-capture check (optional)
 //   PONT_CHROMIUM    Chromium binary to use instead of Playwright's own (optional)
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -36,7 +36,8 @@ function check(condition, message) {
 }
 
 function run(command, args, options) {
-  const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'], ...options });
+  // Windows: npx and uv are .cmd/.exe shims that only start through a shell.
+  const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32', ...options });
   child.output = '';
   child.stdout.on('data', (chunk) => (child.output += chunk));
   child.stderr.on('data', (chunk) => (child.output += chunk));
@@ -214,6 +215,31 @@ async function conversationLoop() {
   await browser.close();
 }
 
+async function speakScreen() {
+  console.log('Front page and Parla → Signes');
+  const browser = await launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+
+  await page.goto(`${BASE}/`);
+  check(await page.isVisible('#go-speak') && await page.isVisible('#go-signs'), 'the front page shows both directions');
+  await page.click('#go-speak');
+  await page.waitForSelector('#speak-text');
+  await page.fill('#speak-text', 'Demà cinema');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => /DEMÀ.*CINEMA/.test(document.querySelector('#speak-glosses')?.textContent ?? ''));
+  check(((await page.textContent('#speak-sentence')) ?? '').includes('Demà cinema'), 'the sentence is shown under the avatar');
+  await page.waitForFunction(() => document.querySelector('.avatar-stage')?.dataset.avatar === 'idle', null, { timeout: 20000 });
+  check(((await page.textContent('#history')) ?? '').includes('Demà cinema'), 'the sentence goes into the history');
+  await shot(page, '07-parla');
+  await page.setViewportSize({ width: 375, height: 812 });
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= 380);
+  check(fits, 'the screen fits a phone without sideways scrolling');
+  check(errors.length === 0, `no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
+  await browser.close();
+}
+
 async function realCapture() {
   console.log('Landmark capture from a camera feed');
   const browser = await launch([
@@ -268,13 +294,17 @@ try {
 
   await guidedRecording();
   await conversationLoop();
+  await speakScreen();
   if (CAMERA_FILE) await realCapture();
   else console.log('Landmark capture from a camera feed: skipped (set PONT_E2E_CAMERA)');
 } catch (error) {
   failures++;
   console.error(error);
 } finally {
-  children.forEach((child) => child.kill());
+  // With a shell on Windows, kill() would leave vite and uvicorn running: end the whole tree.
+  children.forEach((child) => (process.platform === 'win32'
+    ? spawnSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' })
+    : child.kill()));
   rmSync(dataDir, { recursive: true, force: true });
 }
 

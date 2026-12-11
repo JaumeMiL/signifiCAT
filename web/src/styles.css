@@ -575,3 +575,148 @@ button.danger {
   flex: 1;
   text-align: left;
 }
+
+/* --- T1: brand link, the team's tools at the end of the bar ------------------ */
+a.brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+nav {
+  flex: 1;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+nav .tools {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+nav a.tool {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* --- T1: front page ------------------------------------------------------------ */
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 7vh 24px 40px;
+}
+
+.home h1 {
+  margin: 0;
+  font-size: clamp(30px, 5.2vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.home h1 span {
+  color: var(--sign);
+}
+
+.home .lead {
+  max-width: 640px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: clamp(16px, 2vw, 20px);
+}
+
+.home .directions {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+}
+
+.home .direction {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+  transition: border-color 120ms, transform 120ms;
+}
+
+.home .direction:hover {
+  border-color: var(--muted);
+  transform: translateY(-2px);
+}
+
+.home .direction strong {
+  color: var(--text);
+  font-size: 26px;
+}
+
+.home .direction .icon {
+  font-size: 34px;
+}
+
+.home .direction.main {
+  border: 2px solid var(--sign);
+  background: color-mix(in srgb, var(--sign) 10%, var(--surface));
+}
+
+.home .soon {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.home .note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* --- T1: small screens ----------------------------------------------------- */
+@media (max-width: 760px) {
+  .top {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 10px 14px;
+  }
+
+  nav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  nav a {
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+
+  nav .tools {
+    display: none;
+  }
+
+  .home {
+    padding-top: 28px;
+  }
+
+  .home .directions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.content {
+  overflow: auto;
+}

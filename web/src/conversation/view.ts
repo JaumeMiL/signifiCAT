@@ -6,8 +6,8 @@ import { createRecognizer, type RecognizerStatus } from '../recognize/index';
 import { beep } from '../ui/audio';
 import { el, readStored, writeStored } from '../ui/dom';
 import { vocabSets } from '../vocab';
-import { catalanToGlosses, glossesToCatalan, languageStatus, synthesize, transcribe, type SentenceKind, type SignToken } from './api';
-import { createPushToTalk, MIC_MESSAGES, MicError } from './mic';
+import { catalanToGlosses, glossesToCatalan, languageStatus, synthesize, type SentenceKind, type SignToken } from './api';
+import { createTalkButton } from './talk';
 import './styles.css';
 
 /** Below this, PONT shows the glosses and asks "ho he entès bé?" instead of speaking. */
@@ -42,9 +42,7 @@ export function mountConversation(root: HTMLElement): () => void {
   const recStatus = el('span', { class: 'rec-status', id: 'recognizer-status' }, '');
 
   // --- Nurse half --------------------------------------------------------------------------
-  const talk = el('button', { type: 'button', class: 'talk', id: 'talk' }, el('span', { class: 'talk-icon' }, '🎙'), el('span', { class: 'talk-label' }, 'Mantén premut per parlar'));
-  const meter = el('div', { class: 'meter' }, el('div', { class: 'meter-fill' }));
-  const nurseInput = el('input', { type: 'text', id: 'nurse-text', placeholder: 'O escriu el que diu la infermera', autocomplete: 'off' });
+  const nurseInput = el('input', { type: 'text', id: 'nurse-text', placeholder: 'O escriu la frase', autocomplete: 'off' });
   const form = el('form', { class: 'nurse-form' }, nurseInput, el('button', { class: 'primary', type: 'submit' }, 'Signa'));
   const nurseGlosses = el('div', { class: 'gloss-row', id: 'nurse-glosses' });
   const nurseSentence = el('div', { class: 'nurse-sentence', id: 'nurse-sentence' });
@@ -60,14 +58,22 @@ export function mountConversation(root: HTMLElement): () => void {
   let mode: '3d' | '2d' = readStored<'3d' | '2d'>('pont.avatar', '3d') === '2d' ? '2d' : '3d';
   const modeButton = el('button', { type: 'button', class: 'ghost small', id: 'avatar-mode', title: 'Canvia entre l’avatar 3D i el 2D' });
   const total = el('div', { class: 'total', id: 'total-time' });
+  const talkButton = createTalkButton({
+    onStart: () => { avatar.stop(); audio?.pause(); },
+    onText: (text, ms, engine, released) => {
+      nurseInput.value = text;
+      return signSentence(text, ms, engine, released);
+    },
+    onError: () => nurseInput.focus(),
+  });
 
   root.replaceChildren(
     el('main', { class: 'conversation' },
       el('section', { class: 'nurse' },
-        el('header', {}, el('h2', {}, 'Infermera · català → LSC'), total, status),
+        el('header', {}, el('h2', {}, 'Tu parles · català → LSC'), total, status),
         el('div', { class: 'nurse-body' },
           el('div', { class: 'nurse-controls' },
-            el('div', { class: 'talk-row' }, talk, meter),
+            talkButton.element,
             form,
             nurseSentence,
             nurseGlosses,
@@ -77,7 +83,7 @@ export function mountConversation(root: HTMLElement): () => void {
         ),
       ),
       el('section', { class: 'patient' },
-        el('header', {}, el('h2', {}, 'Pacient · LSC → català'), recStatus, paletteToggle),
+        el('header', {}, el('h2', {}, 'Signes · LSC → català'), recStatus, paletteToggle),
         el('div', { class: 'patient-body' },
           cam,
           el('div', { class: 'patient-main' },
@@ -123,7 +129,6 @@ export function mountConversation(root: HTMLElement): () => void {
     speedButtons.forEach((b) => b.classList.toggle('on', b === button));
   });
   const recognizer = createRecognizer(null);
-  const mic = createPushToTalk();
   let pending: RecognizedGloss[] = [];
   let lastSentence = '';
   let lastSigned: SignToken[] = [];
@@ -320,82 +325,6 @@ export function mountConversation(root: HTMLElement): () => void {
   });
   replay.addEventListener('click', () => void play(lastSigned));
 
-  let meterFrame = 0;
-  const meterFill = meter.firstElementChild as HTMLElement;
-  function drawMeter(): void {
-    meterFill.style.width = `${Math.round(mic.level() * 100)}%`;
-    if (mic.recording) meterFrame = requestAnimationFrame(drawMeter);
-    else meterFill.style.width = '0%';
-  }
-
-  const talkLabel = talk.lastElementChild as HTMLElement;
-  const IDLE_LABEL = 'Mantén premut per parlar';
-  function talkState(state: '' | 'listening' | 'working' | 'error', label: string): void {
-    talk.dataset.state = state;
-    talkLabel.textContent = label;
-  }
-
-  async function startTalking(): Promise<void> {
-    if (mic.recording) return;
-    avatar.stop();
-    audio?.pause();
-    // start() creates the audio context right away, inside the gesture (Safari needs it).
-    const opening = mic.start();
-    talkState('listening', 'Escoltant… deixa anar per acabar');
-    beep('start');
-    drawMeter();
-    try {
-      await opening;
-    } catch (error) {
-      cancelAnimationFrame(meterFrame);
-      talkState('error', error instanceof MicError ? MIC_MESSAGES[error.problem] : 'No s’ha pogut obrir el micròfon');
-      beep('error');
-    }
-  }
-
-  async function stopTalking(): Promise<void> {
-    if (!mic.recording) return;
-    const released = performance.now();
-    const wav = await mic.stop();
-    cancelAnimationFrame(meterFrame);
-    meterFill.style.width = '0%';
-    if (!wav) {
-      if (talk.dataset.state !== 'error') talkState('', 'Massa curt. Mantén premut mentre parles');
-      return;
-    }
-    beep('end');
-    talkState('working', 'Transcrivint…');
-    try {
-      const { value, ms } = await transcribe(wav);
-      if (!alive) return;
-      if (!value.text.trim()) {
-        talkState('error', 'No s’ha entès res. Torna-ho a provar, més a prop del micròfon');
-        return;
-      }
-      talkState('', IDLE_LABEL);
-      nurseInput.value = value.text;
-      await signSentence(value.text, ms, value.engine, released);
-    } catch (error) {
-      talkState('error', error instanceof Error ? error.message : 'La transcripció ha fallat. Escriu la frase');
-      beep('error');
-      nurseInput.focus();
-    }
-  }
-
-  talk.addEventListener('pointerdown', (event) => { event.preventDefault(); talk.setPointerCapture(event.pointerId); void startTalking(); });
-  talk.addEventListener('pointerup', () => void stopTalking());
-  talk.addEventListener('pointercancel', () => void stopTalking());
-
-  // Space bar is push-to-talk too, unless the nurse is typing.
-  const typing = () => document.activeElement instanceof HTMLInputElement;
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.code === 'Space' && !event.repeat && !typing()) { event.preventDefault(); void startTalking(); }
-  };
-  const onKeyUp = (event: KeyboardEvent) => {
-    if (event.code === 'Space' && !typing()) { event.preventDefault(); void stopTalking(); }
-  };
-  window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('keyup', onKeyUp);
 
   return () => {
     alive = false;
@@ -405,10 +334,7 @@ export function mountConversation(root: HTMLElement): () => void {
     offFrame?.();
     recognizer.stop();
     avatar.destroy();
-    mic.destroy();
+    talkButton.destroy();
     audio?.pause();
-    cancelAnimationFrame(meterFrame);
-    window.removeEventListener('keydown', onKeyDown);
-    window.removeEventListener('keyup', onKeyUp);
   };
 }
