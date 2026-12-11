@@ -26,8 +26,10 @@ import { Segmenter, type SegmenterState } from './segmenter';
 
 export interface ClassifyResponse {
   gloss: string | null;
+  /** The sign as written (BÉ for the id BE). Models trained on the Corpus LSC send it. */
+  label?: string;
   confidence: number;
-  alternatives: { gloss: string; confidence: number }[];
+  alternatives: { gloss: string; label?: string; confidence: number }[];
   top?: string;
   threshold?: number;
 }
@@ -71,7 +73,7 @@ export async function classify(frames: Frame[], video: { width: number; height: 
 export function toRecognized(answer: ClassifyResponse): RecognizedGloss | null {
   const id = answer.gloss ?? answer.top ?? null;
   if (!id || id === REJECT) return null;
-  return { id, label: labelFor(id), confidence: answer.confidence };
+  return { id, label: LABELS.get(id) ?? answer.label ?? labelFor(id), confidence: answer.confidence };
 }
 
 function defaultSource(): LandmarkSource {

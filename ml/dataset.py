@@ -33,6 +33,7 @@ class Take:
     path: Path
     features: np.ndarray
     quality: dict
+    label: str = ""  # the gloss as written, with accents (Corpus LSC takes carry it)
 
     @property
     def review_url(self) -> str:
@@ -63,6 +64,7 @@ def load(data_dir: Path, sets: tuple[str, ...] = RECOGNITION_SETS, glosses: set[
             Take(
                 set=set_id, gloss=gloss, signer=signer, session=session, id=path.stem, path=path,
                 features=extract(frames, video, whole), quality=quality(frames, video, whole),
+                label=payload.get("corpus", {}).get("gloss", ""),
             )
         )
     return takes

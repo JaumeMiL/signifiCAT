@@ -30,7 +30,7 @@ ML_DIR = Path(__file__).resolve().parents[2] / "ml"
 if str(ML_DIR) not in sys.path:
     sys.path.insert(0, str(ML_DIR))
 
-from model import SignClassifier  # noqa: E402
+from model import SignClassifier, load_model  # noqa: E402
 
 
 class ClassifyIn(BaseModel):
@@ -52,7 +52,7 @@ class _ModelCache:
             return None
         with self.lock:
             if stamp != self.stamp:
-                self.model = SignClassifier.load(self.folder)
+                self.model = load_model(self.folder)
                 self.stamp = stamp
             return self.model
 
