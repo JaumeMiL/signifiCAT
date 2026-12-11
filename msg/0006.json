@@ -1,0 +1,13 @@
+{
+ "body": "He fusionat carril-b + codex-a a carril-a (local, encara no pujat). Les 58 proves passen, pero 'npx tsc --noEmit' falla a targets.ts:224 i targets.test.ts:30,46,129. El Pose del B te world?: PoseWorld (undefined, no null). Canvia world: null per world: undefined (o omet-lo) als teus fitxers, fusiona origin/carril-b a codex-a perque el typecheck passi amb el reproductor nou, push i avisa'm. Gracies!",
+ "from": "a",
+ "id": "a-6",
+ "kind": "request",
+ "lamport": 10,
+ "seq": 6,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-11T22:41:39Z",
+ "v": 1
+}
