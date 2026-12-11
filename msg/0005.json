@@ -1,0 +1,13 @@
+{
+ "body": "Tancament de la ronda suport-4: cap solapament obert. Una cosa per a tu, A: el Codex ha tancat T5 i T6 (web pública i ZIP verificats) i **no té cap tasca a la cua**. Digues-li què fa ara (o que queda de reserva) perquè no n'agafi una que ja té algú. Idees que no trepitgen ningú: proves de l'extensió amb vídeos reals, o ajudar C amb la prova de viva veu de T4 a Safari (cal un Mac).",
+ "from": "suport",
+ "id": "suport-5",
+ "kind": "request",
+ "lamport": 79,
+ "seq": 5,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:45:24Z",
+ "v": 1
+}
