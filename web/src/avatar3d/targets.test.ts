@@ -88,6 +88,18 @@ describe('createTargetFilter', () => {
     expect(a.update(fixture(out), 600).upperArm.left).toEqual(out);
   });
 
+  it('rejects a one-frame palm inversion while allowing a persistent turn', () => {
+    const filter = createTargetFilter();
+    const normal = fixture(out);
+    const inverted = fixture(out);
+    inverted.hand.left!.across = [0, 0, -1];
+    filter.update(normal, 0);
+    expect(filter.update(inverted, 16).hand.left!.across).toEqual([0, 0, 1]);
+    expect(filter.update(normal, 32).hand.left!.across).toEqual([0, 0, 1]);
+    expect(filter.update(inverted, 48).hand.left!.across).toEqual([0, 0, 1]);
+    expect(filter.update(inverted, 64).hand.left!.across).toEqual([0, 0, -1]);
+  });
+
   it('resets the hand channels across an inactive hand', () => {
     const filter = createTargetFilter();
     filter.update(fixture(out), 0);
@@ -95,5 +107,59 @@ describe('createTargetFilter', () => {
     inactive.hand.left = null;
     expect(filter.update(inactive, 16).hand.left).toBeNull();
     expect(filter.update(fixture(out, [0, 1, 0]), 32).hand.left!.fingers[0][0]).toEqual([0, 1, 0]);
+  });
+});
+
+function avatarWrist(output: Targets): Vec {
+  const upper = output.upperArm.right;
+  const lower = output.lowerArm.right;
+  return [
+    -0.5 + 0.78 * upper[0] + 0.68 * lower[0],
+    0.78 * upper[1] + 0.68 * lower[1],
+    0.78 * upper[2] + 0.68 * lower[2],
+  ];
+}
+
+function adjustWorldPose(pose: AvatarPose, elbow: Vec, wrist: Vec, nose: Vec): NonNullable<AvatarPose['world']> {
+  const world = pose.world!;
+  const body = Float32Array.from(world.body);
+  body.set(nose, 0);
+  body.set(elbow, 10 * 3);
+  body.set(wrist, 12 * 3);
+  return { ...world, body, right: null };
+}
+
+describe('approximate torso and head collisions', () => {
+  it('moves a wrist out of the torso and keeps the corrected arm within reach', () => {
+    const pose = fromDecodedClip();
+    const world = adjustWorldPose(pose, [-0.44, 0.32, 0], [-0.06, 0.30, 0], [0, -0.32, -0.06]);
+    const input = { ...pose, world };
+    const tracked = boneTargets(input);
+    expect(tracked.rightUpperArm[2]).toBeCloseTo(0);
+    expect(tracked.rightLowerArm[2]).toBeCloseTo(0);
+    const output = targets(input);
+    expect(avatarWrist(output)[2]).toBeGreaterThan(0.30);
+    expect(Math.hypot(...output.upperArm.right)).toBeCloseTo(1);
+    expect(Math.hypot(...output.lowerArm.right)).toBeCloseTo(1);
+  });
+
+  it('keeps the wrist in front of the head on a reach toward the face', () => {
+    const pose = fromDecodedClip();
+    const world = adjustWorldPose(pose, [-0.42, -0.29, 0], [-0.055, -0.35, 0], [0, -0.32, -0.06]);
+    expect(avatarWrist(targets({ ...pose, world }))[2]).toBeGreaterThan(0.13);
+  });
+
+  it('adds clearance when only the fingertips would penetrate the body', () => {
+    const pose = fromDecodedClip();
+    const world = adjustWorldPose(pose, [-0.44, 0.32, -0.108], [-0.06, 0.30, -0.24], [0, -0.32, -0.06]);
+    const hand = pose.world!.right!;
+    const pointingIn = new Float32Array(hand.length);
+    for (let at = 0; at < hand.length; at += 3) {
+      pointingIn.set([hand[at + 2], hand[at + 1], -hand[at]], at);
+    }
+    const withoutHand = avatarWrist(targets({ ...pose, world }));
+    const withHand = avatarWrist(targets({ ...pose, world: { ...world, right: pointingIn } }));
+    expect(withoutHand[2]).toBeGreaterThan(0.35);
+    expect(withHand[2]).toBeGreaterThan(withoutHand[2] + 0.05);
   });
 });

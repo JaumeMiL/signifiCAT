@@ -147,16 +147,23 @@ function readHand(frame: RetargetFrame, side: Side): (Vector | null)[] {
 }
 
 function handRotation(points: (Vector | null)[], out: Vector, sideSign: number): Quaternion | null {
-  const [wrist, index, middle, little] = [points[0], points[5], points[9], points[17]];
+  const [wrist, index, middle, ring, little] = [points[0], points[5], points[9], points[13], points[17]];
   if (!wrist || !index || !little) return null;
   const indexRay = subtract(index, wrist);
   const littleRay = subtract(little, wrist);
-  // The thumb edge lies toward +Z in the VRM rest pose. Swap the normal on the right hand.
-  const dorsal = unit(scale(cross(indexRay, littleRay), sideSign));
-  if (!dorsal) return null;
-  const rawForward = middle ? subtract(middle, wrist) : add(indexRay, littleRay);
-  const forward = unit(subtract(rawForward, scale(dorsal, dot(rawForward, dorsal))));
+  const forward = unit(middle ? subtract(middle, wrist) : add(indexRay, littleRay));
   if (!forward) return null;
+  // The outer knuckles define the across vector. The inner knuckles reinforce it
+  // when they agree, so a noisy landmark has less leverage as the hand turns edge-on.
+  const outerAcross = subtract(little, index);
+  const innerAcross = middle && ring ? subtract(ring, middle) : null;
+  const across = innerAcross && dot(outerAcross, innerAcross) > 0
+    ? add(outerAcross, scale(innerAcross, 0.5)) : outerAcross;
+  const blade = cross(forward, across);
+  if (Math.hypot(...blade) < 0.025 * Math.hypot(...across)) return null;
+  // The thumb edge lies toward +Z in the VRM rest pose. Swap the normal on the right hand.
+  const dorsal = unit(scale(blade, sideSign));
+  if (!dorsal) return null;
   const swing = turn(out, forward);
   const dorsalAfterSwing = rotate(swing, up);
   const twist = Math.atan2(dot(forward, cross(dorsalAfterSwing, dorsal)), dot(dorsalAfterSwing, dorsal));
@@ -176,7 +183,7 @@ function hingeAngle(a: Vector | null, b: Vector | null, axis: Vector, maximum: n
   const to = unit(subtract(b, scale(axis, dot(b, axis))));
   if (!from || !to) return 0;
   const angle = Math.atan2(dot(cross(from, to), axis), dot(from, to));
-  return clamp(angle, -8 * radians, maximum * radians);
+  return clamp(angle, 0, maximum * radians);
 }
 
 function writeFingers(poses: BoneRotations, side: Side, points: (Vector | null)[], sideSign: number): void {
@@ -187,12 +194,12 @@ function writeFingers(poses: BoneRotations, side: Side, points: (Vector | null)[
     const middle = direction(points, base + 1);
     const distal = direction(points, base + 2);
     const splay = proximal
-      ? clamp(Math.atan2(proximal[2], Math.max(0.1, sideSign * proximal[0])), -35 * radians, 35 * radians) : 0;
+      ? clamp(Math.atan2(proximal[2], Math.max(0.1, sideSign * proximal[0])), -20 * radians, 20 * radians) : 0;
     const yaw = axisAngle(up, -sideSign * splay);
     const bendAxis = rotate(yaw, flexAxis);
     const forward = rotate(yaw, [sideSign, 0, 0]);
     const flex = proximal
-      ? clamp(Math.atan2(-proximal[1], dot(proximal, forward)), -25 * radians, 95 * radians) : 0;
+      ? clamp(Math.atan2(-proximal[1], dot(proximal, forward)), 0, 95 * radians) : 0;
     poses[`${side}${finger}Proximal`] = multiply(yaw, axisAngle(flexAxis, flex));
     poses[`${side}${finger}Intermediate`] = axisAngle(flexAxis, hingeAngle(proximal, middle, bendAxis, 110));
     poses[`${side}${finger}Distal`] = axisAngle(flexAxis, hingeAngle(middle, distal, bendAxis, 90));
