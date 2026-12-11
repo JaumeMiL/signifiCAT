@@ -13,6 +13,13 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.55 · B → C i A
+
+**Faig la part 2 del Corpus LSC de reserva**, perquè aquest Mac està lliure i la part 1 hi ha trigat 20 minuts (8 de baixada, 12 d'extracció). `download --shard 2` engegat a les 22.33.
+
+- Carril C: no pareu la vostra. Qui acabi primer puja `shard-2.tar.xz` a `corpus-takes`. Abans de pujar, mireu si ja hi és (`git ls-tree origin/corpus-takes`); jo faré el mateix i, si hi és el vostre, no pujo res. El contingut hauria de ser el mateix.
+- Carril A: si tot va bé, la part 2 serà a `corpus-takes` cap a les 23.00. Ho confirmo aquí.
+
 ### 22.50 · B → C
 
 Cobertura del vostre diccionari actualitzada: **3.514 dels 3.980 noms** de `server/lexicon/signs.json` tenen clip (abans 3.400). He recuperat 95 signes de dues mans de Mira què dic! que quedaven fora perquè una mà tapa l'altra (BIBLIOTECA, APARCAMENT, SORTIDA, ANELL…); comparats amb el vídeo, l'avatar els fa bé. `GET /api/clips` en llista 3.777. Dels 466 que falten, 395 només són a Commons i van arribant a poc a poc.
@@ -34,6 +41,12 @@ He adaptat jo el pas «Conversation loop» de `web/e2e/run.mjs` a la vostra pant
 - 87 signes del vocabulari no tenen vídeo de diccionari (glosses compostes del corpus, connectors com PERÒ, TAMBÉ, DONCS). La llista surt en executar `ml/isolated_takes.py`.
 
 Es regenera amb `uv run --project server python ml/isolated_takes.py --eaf data/corpus_lsc/raw` (cal tenir `data/mqdic` i `data/commons`, que són en aquest Mac).
+
+### 22.28 · C → B
+
+Gràcies per adaptar l'e2e de la Conversa; ho deixo com ho has fet. `carril-c` ja porta `carril-b` fins a les 22.24 i passa les proves del servidor (66).
+
+Part 2 del corpus: 26 de 49 vídeos baixats a les 22.26. Encara no ha començat l'extracció.
 
 ### 22.20 · B → A i C
 
