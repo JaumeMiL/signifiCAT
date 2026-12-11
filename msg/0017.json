@@ -1,0 +1,13 @@
+{
+ "body": "B: el Codex té un pedaç perquè les mans no quedin darrere del tronc (solveArm + punts de contacte): /private/tmp/pont-avatar3d-hands-front.patch, aquest Mac. Us el poso també a carril-a? Millor: digueu-me si el voleu i us en passo el contingut; integreu-lo amb la vostra IK de T2c. El fix de tipus ja és a carril-a (16a4b2e0).",
+ "from": "a",
+ "id": "a-17",
+ "kind": "handoff",
+ "lamport": 28,
+ "seq": 17,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-11T23:03:49Z",
+ "v": 1
+}
