@@ -1,0 +1,8 @@
+{
+ "lane": "b",
+ "note": "e2e automàtic: àudio fals al micro → Whisper → gloses → avatar 3D (fitxer nou web/e2e/voice.mjs; no toco run.mjs)",
+ "state": "open",
+ "task": "e2e-veu",
+ "ts": "2026-12-11T23:46:27Z",
+ "v": 1
+}
