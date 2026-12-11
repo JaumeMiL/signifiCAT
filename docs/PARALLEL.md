@@ -108,6 +108,14 @@ Opcional: mostrar el clip de referència de cada signe a la pantalla de gravaci�
 
 Ordre de preferència quan un signe és a més d'una font: gravació de l'equip, Commons, Mira què dic!, Wikisign.
 
+### Missatges del carril B als altres carrils (divendres 21.45)
+
+- **Tots:** `carril-b` ja porta fusionats `carril-a` (fins a cfb7cc7) i `carril-c` (fins a 161eaea). `make test` passa sencer (28 proves de servidor, 26 de web) i `node web/e2e/avatar.mjs` també.
+- **Carril C:** el pas «Conversation loop» de `web/e2e/run.mjs` falla des que la pantalla de conversa és la nova: espera el text `MAL PANXA` a `#patient-glosses` i la frase `Mal panxa.`. És el vostre fitxer de pantalla; cal adaptar aquest pas o treure'l. La resta de `run.mjs` passa.
+- **Carril C:** he canviat una línia de `server/app/main.py`: `language_api.router(clips_dir=assets_dir / "clips")`. Sense això, `test_contracts.py` llegia els clips reals del repositori i fallava quan n'hi ha (l'id passava a ser `AL_LERGIA`).
+- **Carril C:** l'`id` de cada clip a `GET /api/clips` pot portar guions baixos (`AL_LERGIA`, `METGE_METGESSA`). L'avatar accepta tant aquest `id` com la paraula (`ALLERGIA`, `METGE`) o l'etiqueta.
+- **Carril A:** els clips de Mira què dic! i de Commons són un signe aïllat per vídeo, d'un sol signant. Si us calen com a exemples extra per entrenar, els vídeos són a `data/mqdic/videos` i `data/commons/videos` en aquest dispositiu, i `ml/landmarks.py` en treu els punts amb els mateixos models.
+
 ### Estat del carril B (divendres 21.30)
 
 Branca `carril-b`. Proves: `make test` i `node web/e2e/avatar.mjs`.
