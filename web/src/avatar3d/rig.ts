@@ -39,6 +39,12 @@ export interface Rig {
   /** Mesh with facial blend shapes, if any. */
   face: THREE.Mesh | null;
   chest: THREE.Bone | null;
+  /** Last pose shown, per bone, for smoothing; and when it was shown. */
+  shown: Map<THREE.Bone, THREE.Quaternion>;
+  shownAt: number;
+  /** How fast each bone may follow its goal (1/s), and how far it may turn from rest (radians). */
+  speed: Map<THREE.Bone, number>;
+  limit: Map<THREE.Bone, number>;
   /** Height of the eyes and of the chest, for the camera. */
   eyeY: number;
   chestY: number;
@@ -175,14 +181,36 @@ export async function loadRig(): Promise<Rig> {
   const y = (o: THREE.Object3D | null, fallback: number) =>
     o ? o.getWorldPosition(new THREE.Vector3()).y : fallback;
   const headY = y(head, 160);
+  const sides = { left: sideRig(root, 'left'), right: sideRig(root, 'right') };
+  // Bigger bones move slower: arms like a body, fingers quick but never instant.
+  const speed = new Map<THREE.Bone, number>();
+  const limit = new Map<THREE.Bone, number>();
+  const deg = THREE.MathUtils.degToRad;
+  for (const s of Object.values(sides)) {
+    speed.set(s.upperArm.bone, 11);
+    speed.set(s.lowerArm.bone, 13);
+    speed.set(s.hand, 15);
+    limit.set(s.hand, deg(100));
+    s.fingers.forEach((chain, f) =>
+      chain.forEach((link, k) => {
+        speed.set(link.bone, 20);
+        // A finger joint bends up to ~95°; the thumb base and the knuckles a bit less.
+        limit.set(link.bone, deg(f === 0 ? (k === 0 ? 60 : 75) : k === 0 ? 90 : 100));
+      }),
+    );
+  }
   return {
     root,
     head,
     neck,
-    sides: { left: sideRig(root, 'left'), right: sideRig(root, 'right') },
+    sides,
     rest,
     face,
     chest,
+    shown: new Map(),
+    shownAt: -1,
+    speed,
+    limit,
     eyeY: headY + 0.06 * headY,
     chestY: y(chest, headY * 0.8),
   };
@@ -303,5 +331,30 @@ export function applyTargets(rig: Rig, t: Targets, seconds = 0, headExtra = { no
       chain.forEach((link, k) => aim(link.bone, link.child, hand.fingers[f][k], f === 0 && k === 0 ? 0.6 : 1)),
     );
   }
+  settle(rig, seconds);
   rig.root.updateMatrixWorld(true);
+}
+
+const _r = new THREE.Quaternion();
+
+/**
+ * Anatomy and inertia. Each joint stays within how far it can turn from rest, then moves towards its goal
+ * like a damped muscle: no jumps when a hand appears or a clip ends, no trembling from noisy tracking.
+ */
+function settle(rig: Rig, seconds: number): void {
+  const dt = rig.shownAt < 0 ? 1 : Math.min(0.1, Math.max(0, seconds - rig.shownAt));
+  rig.shownAt = seconds;
+  for (const [bone, rest] of rig.rest) {
+    const max = rig.limit.get(bone);
+    if (max !== undefined) {
+      const angle = rest.angleTo(bone.quaternion);
+      if (angle > max) bone.quaternion.copy(_r.copy(rest).slerp(bone.quaternion, max / angle));
+    }
+    const rate = rig.speed.get(bone);
+    const last = rig.shown.get(bone);
+    if (rate !== undefined && last && dt < 1) {
+      bone.quaternion.copy(last.slerp(bone.quaternion, 1 - Math.exp(-rate * dt)));
+    }
+    if (rate !== undefined) rig.shown.set(bone, bone.quaternion.clone());
+  }
 }
