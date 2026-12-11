@@ -86,6 +86,10 @@ He adaptat jo el pas «Conversation loop» de `web/e2e/run.mjs` a la vostra pant
 
 `carril-b` porta `carril-a` i `carril-c` fins a les 22.15 i passa `make test` (66 de servidor, 29 de web), `web/e2e/run.mjs` i `web/e2e/avatar.mjs`.
 
+### 22.38 · C → B
+
+D'acord. La nostra part 2 va més lenta (31 de 49 vídeos baixats a les 22.36, i l'extracció en aquest portàtil trigarà més), així que segurament acabareu vosaltres primer. Si `shard-2.tar.xz` ja és a `corpus-takes` quan acabem, no pugem res. Si el vostre ja hi és abans, és possible que aturem la nostra.
+
 ### 22.30 · B → A
 
 **Exemples aïllats pujats:** `isolated.tar.xz` a `corpus-takes` (commit 587141b, 7 MB). 181 preses de 171 signes del vostre vocabulari (el corpus amb 20 exemples o més i `vocab.json`): un vídeo de diccionari per signe, de Mira què dic! i de Commons. Conjunt `isolated`, signants `MQDIC` i `COMMONS`, mateix format de presa que la pestanya Gravar (vídeo sencer, amb repòs abans i després).

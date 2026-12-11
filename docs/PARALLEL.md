@@ -108,6 +108,33 @@ Opcional: mostrar el clip de referència de cada signe a la pantalla de gravaci�
 
 Ordre de preferència quan un signe és a més d'una font: gravació de l'equip, Commons, Mira què dic!, Wikisign.
 
+### Missatges del carril B als altres carrils (divendres 21.45)
+
+- **Tots:** `carril-b` ja porta fusionats `carril-a` (fins a cfb7cc7) i `carril-c` (fins a 161eaea). `make test` passa sencer (28 proves de servidor, 26 de web) i `node web/e2e/avatar.mjs` també.
+- **Carril C:** el pas «Conversation loop» de `web/e2e/run.mjs` falla des que la pantalla de conversa és la nova: espera el text `MAL PANXA` a `#patient-glosses` i la frase `Mal panxa.`. És el vostre fitxer de pantalla; cal adaptar aquest pas o treure'l. La resta de `run.mjs` passa.
+- **Carril C:** he canviat una línia de `server/app/main.py`: `language_api.router(clips_dir=assets_dir / "clips")`. Sense això, `test_contracts.py` llegia els clips reals del repositori i fallava quan n'hi ha (l'id passava a ser `AL_LERGIA`).
+- **Carril C:** l'`id` de cada clip a `GET /api/clips` pot portar guions baixos (`AL_LERGIA`, `METGE_METGESSA`). L'avatar accepta tant aquest `id` com la paraula (`ALLERGIA`, `METGE`) o l'etiqueta.
+- **Carril A:** els clips de Mira què dic! i de Commons són un signe aïllat per vídeo, d'un sol signant. Si us calen com a exemples extra per entrenar, els vídeos són a `data/mqdic/videos` i `data/commons/videos` en aquest dispositiu, i `ml/landmarks.py` en treu els punts amb els mateixos models.
+
+### Estat del carril B (divendres 21.30)
+
+Branca `carril-b`. Proves: `make test` i `node web/e2e/avatar.mjs`.
+
+| Tasca | Estat |
+|---|---|
+| B1 Clips de Commons | **38 de 1.069 i baixant.** Wikimedia en deixa uns 8 cada 10 minuts. Es baixen primer els 422 signes que cap altra font té (ambulatori, antibiòtic, ansietat…). `ml/commons_fetch.py` reprèn on s'ha quedat |
+| B2 Clips de Wikisign | Fet: 240 vídeos, 212 signes bons i l'abecedari sencer (29 lletres) |
+| B3 Avatar | Fet. Encadena signes sense tornar al repòs, lletreja el que no té signe, mostra l'origen i la llicència dels clips. Banc de proves a la pàgina **Avatar** |
+| B4 Clips de Mira què dic! | Fet: els 3.612 vídeos baixats i convertits. Els clips són a `assets/clips/mqdic`, **dins de git** per decisió de l'equip (11/12, 21.40). La llicència dels vídeos no consta; cada clip ho diu i n'indica l'origen. Els vídeos es queden fora de git |
+| B5 Revisió de qualitat | Automàtica feta: fora de l'índex els clips amb la mà vista menys de la meitat del temps (195) i els de més de 8 s (11). L'avatar redreça els signants girats. **Ningú ha comprovat encara amb una persona signant que cada clip mostri el signe que diu** |
+
+Com es fa servir des dels altres carrils:
+
+- `GET /api/clips` torna `clips` (id, label, ref), `lookup` (paraula sense accents ni espais, en majúscules → clip) i `letters`.
+- L'avatar busca cada glossa per `id` i després per `label` al `lookup`; si no la troba, la lletreja a partir de `label`. No cal que el carril C li digui `fingerspell`.
+- Variants i parelles ja resoltes: «No (2)» respon a NO, «Metge - metgessa» a METGE i a METGESSA. Equivalències a mà a `assets/clips/aliases.json` (MAL → DOLOR, MEDICAMENT → PASTILLA…).
+- El contenidor de l'avatar porta `data-avatar="idle|playing"` i `data-token` amb la posició de la glossa que s'està signant.
+
 **Arrencada per a Claude en aquest dispositiu**
 
 > Llegeix docs/PLA.md i docs/PARALLEL.md. Ets el carril B (avatar). Treballa a la branca carril-b i toca només les carpetes del carril B. Comença per B1: baixa els vídeos de la categoria de Commons «Videos by Vocabulari bàsic en LSC», converteix-los en clips amb ml/landmarks.py i ml/clips.py i desa'ls a assets/clips/commons amb l'atribució CC BY 3.0. Després B3.
@@ -133,6 +160,30 @@ També: preguntar als mentors l'hora de lliurament, com es trien els finalistes 
 **Arrencada per a Claude en aquest dispositiu**
 
 > Llegeix docs/PLA.md i docs/PARALLEL.md. Ets el carril C (llengua i conversa). Treballa a la branca carril-c i toca només les carpetes del carril C. La clau de l'API és a server/.env. Comença per C1 i C2: client de l'API de la hackató i gloses → frase amb Salamandra, amb exemples i proves trets dels fitxers parquet de BSC-LT/LSC-CARE.
+
+### Estat del carril C (divendres 21.15)
+
+Branca `carril-c`, que ja inclou `carril-a` fusionat. Tot provat contra l'API real.
+
+| Tasca | Estat |
+|---|---|
+| C1 Client de l'API (`server/app/aina.py`) | Fet. Xat, CatDecide, Whisper i Matxa, amb memòria cau i reintent en 429. La clau és a `server/.env` |
+| C2 Gloses → frase (ALIA-40B) | Fet. Guió 6/6. LSC-CARE (test): vegeu `uv run python -m app.language_eval` |
+| C3 Frase → gloses | Fet i **general**: sense llista tancada. Es busca cada glossa al diccionari sencer (clips del carril B, ~4.000 noms de Commons i Mira què dic!) i el que no hi és es lletreja |
+| C4 Micròfon i veu | Fet. Prémer per parlar (botó o espai), WAV 16 kHz → Whisper; veu Matxa de la frase del pacient |
+| C5 Interfície de conversa | Primera versió: càmera i estat del reconeixedor del carril A, gloses amb confiança, «Ho he entès bé?» per sota de 0,6, paleta de signes per a la demo sense càmera, temps de cada pas |
+| C6 Mode demo | Respostes de reserva del guió a `server/prompts/demo.json`; `PONT_OFFLINE=1` fa tota la conversa sense xarxa |
+| C7 Documentació | En curs |
+
+Canvis de contracte, compatibles amb el que ja hi havia:
+
+- `POST /api/cat2gloss` torna cada glossa amb `fingerspell: true|false`. Amb `true` no hi ha signe conegut i l'avatar l'ha de lletrejar. L'`id` és el del clip del carril B si n'hi ha; si no, el de `vocab.json`; si no, l'etiqueta en majúscules sense accents. **Carril B:** perquè l'avatar trobi un signe n'hi ha prou que el clip tingui l'etiqueta (`label`) amb la paraula catalana; el servidor hi fa coincidir les gloses.
+- `POST /api/gloss2cat` i `POST /api/cat2gloss` accepten `context` opcional (text lliure: «urgències d'un hospital», «una botiga»). Sense context, la traducció és neutra.
+- `engine` val `alia-40b`, `demo` (resposta de reserva del guió) o `fallback` (paraula per paraula).
+- `GET /api/language/status`: si l'API respon, mida del diccionari i durada de les últimes crides.
+- Les proves no criden mai l'API (`server/tests/conftest.py` posa `PONT_OFFLINE=1`).
+
+**Límit de l'API: 60 peticions per minut i 20 alhora per a tot l'equip.** Si un carril crida l'API en bucle, que hi posi pausa.
 
 ## 8. Punts de control
 

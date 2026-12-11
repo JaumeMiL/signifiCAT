@@ -34,6 +34,21 @@ Obre http://localhost:5173 amb Chrome i dona permís a la càmera.
 
 Només es desen els punts clau del cos i les mans, a `data/takes/`. No es desa vídeo.
 
+## Llengua i veu (Aina Kit)
+
+La clau de l'API de la hackató va a `server/.env` (no va a git):
+
+```
+AINA_API_KEY=sk-...
+AINA_TTS_VOICE=2
+```
+
+- Gloses ↔ català amb ALIA-40B, veu → text amb Whisper Large v3 català, text → veu amb Matxa. La clau no surt mai del servidor.
+- Català → gloses fa servir tots els signes del diccionari `server/lexicon/signs.json`. Per refrescar-lo: `cd server && uv run python -m app.lexicon`.
+- Sense xarxa: `PONT_OFFLINE=1 make server`. El guió de la demo continua funcionant amb les respostes de `server/prompts/demo.json`.
+- Qualitat de gloses → català sobre LSC-CARE: `cd server && uv run python -m app.language_eval`.
+- A **Conversa**, mantén premut el botó del micròfon (o l'espai) per parlar. Amb `?demo` a l'adreça surt una paleta per signar a mà sense càmera. Amb Maj+clic, el signe entra com a dubtós.
+
 ## Proves
 
 ```bash

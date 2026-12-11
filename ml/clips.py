@@ -1,8 +1,25 @@
 """Turns raw landmark frames into avatar clips.
 
-A clip is expressed in body units: origin at the midpoint between the shoulders,
-one unit equal to the shoulder width, y pointing down. That makes clips from
-different videos, cameras and signers line up on the same avatar.
+A clip is the part of a video where the hands are actually signing, expressed in
+body units: origin at the midpoint between the shoulders, one unit equal to the
+shoulder width, y pointing down. That makes clips from different videos, cameras
+and signers line up on the same avatar.
+
+Clip format (version 2), all coordinates as integers in thousandths of a unit:
+
+    fps, count, durationMs, scale
+    hands   "right" or "both": which arms take part. One-handed signs are always
+            stored on the right arm; a left-handed source is mirrored.
+    pose    count x 13 points x (x, y), in the order of CLIP_POSE
+    right   count x 21 points x (x, y, z)
+    left    the same, or null when the left arm rests
+    hold    [first, last] frame of the part where the hand is furthest from rest
+    still   true when the hand stays in one place during the hold (a static handshape)
+    steady  [first, last] frame of the calmest third of a second in which the hand
+            was really seen: the best picture of a static handshape
+
+The approach from rest and the return to rest are cut out: the player makes its
+own transitions, which is what lets it chain signs without going back to rest.
 """
 
 from __future__ import annotations
@@ -10,29 +27,31 @@ from __future__ import annotations
 import math
 import statistics
 
-LEFT_SHOULDER, RIGHT_SHOULDER, NOSE = 11, 12, 0
-LEFT_WRIST, RIGHT_WRIST = 15, 16
-CLIP_FPS = 30
+# MediaPipe pose points kept in a clip, in this order.
+CLIP_POSE = [0, 2, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+CLIP_POSE_NAMES = [
+    "nose", "leftEye", "rightEye", "leftEar", "rightEar", "mouthLeft", "mouthRight",
+    "leftShoulder", "rightShoulder", "leftElbow", "rightElbow", "leftWrist", "rightWrist",
+]  # fmt: skip
+
+LEFT_SHOULDER, RIGHT_SHOULDER = 11, 12
+WRIST = {"left": 15, "right": 16}
+CLIP_FPS = 25
+SCALE = 1000
 MAX_GAP_FRAMES = 8
-PAD_FRAMES = 3
+PAD_FRAMES = 1
+# The clip keeps the frames in which a signing hand is beyond this share of its furthest reach.
+# Lower values keep more of the way up from rest and back down.
+SIGNING_REACH = 0.6
+# An arm takes part in the sign when its wrist gets this far from where it rests (body units).
+ACTIVE_DISTANCE = 0.35
+# A hand is "still" when its wrist stays within this distance during the hold.
+STILL_DISTANCE = 0.15
+STEADY_FRAMES = 8
 
 
 class UnusableClip(ValueError):
     """The video does not contain enough of the signer to build a clip."""
-
-
-def relaxed_hand(side: int) -> list[list[float]]:
-    """A neutral hand hanging from the wrist, for arms whose hand was never detected.
-
-    side is +1 for the signer's left hand (drawn on the right of the image) and -1 for the right.
-    """
-    points = [[0.0, 0.0, 0.0]]
-    for finger in range(5):
-        spread = (finger - 2) * 0.035 * side
-        length = 0.07 if finger == 0 else 0.1
-        for joint in range(1, 5):
-            points.append([spread * (0.6 + joint * 0.2), length * joint, 0.0])
-    return points
 
 
 def _lerp(a, b, k):
@@ -51,7 +70,7 @@ def _fill(track: list, max_gap: int) -> list:
 
 
 def _smooth(track: list) -> list:
-    """Three-frame moving average, leaving the two ends untouched."""
+    """Three-frame weighted average, leaving the two ends untouched."""
     out = list(track)
     for i in range(1, len(track) - 1):
         a, b, c = track[i - 1], track[i], track[i + 1]
@@ -73,6 +92,21 @@ def _resample(track: list, source_fps: float, target_fps: float) -> list:
     return out
 
 
+def _distance(a, b) -> float:
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def _rest_point(positions: list) -> list[float]:
+    """Where a wrist rests: the middle of its lowest positions."""
+    lowest = sorted(p[1] for p in positions)[int(len(positions) * 0.9)]
+    low = [p for p in positions if p[1] >= lowest - 0.1]
+    return [statistics.median(p[0] for p in low), statistics.median(p[1] for p in low)]
+
+
+def _flat(track: list) -> list[int]:
+    return [int(round(value * SCALE)) for points in track for point in points for value in point]
+
+
 def build_clip(extracted: dict) -> dict:
     """extracted is the output of landmarks.extract or a recorded take."""
     frames = extracted["frames"]
@@ -82,13 +116,10 @@ def build_clip(extracted: dict) -> dict:
     if len(posed) < max(5, len(frames) // 2):
         raise UnusableClip("the body is not visible in most frames")
 
-    def pixels(point):
-        return point[0] * width, point[1] * height
-
     centres_x, centres_y, widths = [], [], []
     for frame in posed:
-        lx, ly = pixels(frame["pose"][LEFT_SHOULDER])
-        rx, ry = pixels(frame["pose"][RIGHT_SHOULDER])
+        lx, ly = frame["pose"][LEFT_SHOULDER][0] * width, frame["pose"][LEFT_SHOULDER][1] * height
+        rx, ry = frame["pose"][RIGHT_SHOULDER][0] * width, frame["pose"][RIGHT_SHOULDER][1] * height
         centres_x.append((lx + rx) / 2)
         centres_y.append((ly + ry) / 2)
         widths.append(math.hypot(lx - rx, ly - ry))
@@ -96,21 +127,14 @@ def build_clip(extracted: dict) -> dict:
     if unit < 4:
         raise UnusableClip("the signer is too small in the frame")
 
-    def body(points):
+    def body(points, depth: bool):
         if points is None:
             return None
-        return [[(p[0] * width - cx) / unit, (p[1] * height - cy) / unit, p[2] * width / unit] for p in points]
+        if depth:
+            return [[(p[0] * width - cx) / unit, (p[1] * height - cy) / unit, p[2] * width / unit] for p in points]
+        return [[(p[0] * width - cx) / unit, (p[1] * height - cy) / unit] for p in points]
 
-    pose = _fill([body(f["pose"]) for f in frames], MAX_GAP_FRAMES)
-    detected = {"left": [f["left"] is not None for f in frames], "right": [f["right"] is not None for f in frames]}
-    hands = {side: _fill([body(f[side]) for f in frames], MAX_GAP_FRAMES) for side in ("left", "right")}
-
-    any_hand = [i for i in range(len(frames)) if detected["left"][i] or detected["right"][i]]
-    if not any_hand:
-        raise UnusableClip("no hand was detected")
-    start = max(0, any_hand[0] - PAD_FRAMES)
-    end = min(len(frames) - 1, any_hand[-1] + PAD_FRAMES)
-
+    pose = _fill([body(f["pose"], depth=False) for f in frames], MAX_GAP_FRAMES)
     # Frames without a body cannot be placed: hold the nearest known body.
     last = next(p for p in pose if p is not None)
     for i, value in enumerate(pose):
@@ -119,46 +143,148 @@ def build_clip(extracted: dict) -> dict:
         else:
             last = value
 
-    # A hand that is missing keeps its last known shape and follows the body's wrist.
-    for side, wrist_index, sign in (("left", LEFT_WRIST, 1), ("right", RIGHT_WRIST, -1)):
-        track = hands[side]
+    detected = {side: [f[side] is not None for f in frames] for side in ("left", "right")}
+    hands = {side: _fill([body(f[side], depth=True) for f in frames], MAX_GAP_FRAMES) for side in ("left", "right")}
+
+    # How far each wrist is from where it rests, frame by frame.
+    travel: dict[str, list[float]] = {}
+    for side in ("left", "right"):
+        positions = [p[WRIST[side]] for p in pose]
+        rest = _rest_point(positions)
+        travel[side] = [_distance(p, rest) for p in positions]
+    reach = {side: max(travel[side]) for side in travel}
+
+    def takes_part(side: str) -> bool:
+        """The wrist goes far from rest and the hand is seen while it is there.
+
+        An arm that moves without its hand showing is doing something else, such as
+        reaching for the keyboard to stop the recording.
+        """
+        if reach[side] < ACTIVE_DISTANCE:
+            return False
+        away = [i for i in range(len(frames)) if travel[side][i] > SIGNING_REACH * reach[side]]
+        return sum(detected[side][i] for i in away) >= max(2, 0.3 * len(away))
+
+    active = {side: takes_part(side) for side in travel}
+    if any(active.values()):
+
+        def signing(i: int) -> bool:
+            return any(active[side] and travel[side][i] > max(0.2, SIGNING_REACH * reach[side]) for side in travel)
+
+    else:
+        # The video shows a hand held up from start to end (a letter, usually): there is no rest to measure from.
+        for side in travel:
+            raised = statistics.median(p[WRIST[side]][1] for p in pose) < 1.0
+            active[side] = raised and sum(detected[side]) >= max(3, len(frames) // 4)
+        if not any(active.values()):
+            raise UnusableClip("the hands never leave their resting place")
+
+        def signing(i: int) -> bool:
+            return any(active[side] and detected[side][i] for side in travel)
+
+    moving = [i for i in range(len(frames)) if signing(i)]
+    start = max(0, moving[0] - PAD_FRAMES)
+    end = min(len(frames) - 1, moving[-1] + PAD_FRAMES)
+
+    # A hand that is missing keeps its nearest known shape and stays attached to the arm.
+    for side in ("left", "right"):
+        if not active[side]:
+            continue
+        track, wrist = hands[side], WRIST[side]
         known = [i for i, value in enumerate(track) if value is not None]
         for i in range(len(track)):
-            if track[i] is not None:
-                continue
-            if known:
+            if track[i] is None:
                 nearest = min(known, key=lambda k: abs(k - i))
-                shape = [[p[0] - track[nearest][0][0], p[1] - track[nearest][0][1], p[2]] for p in track[nearest]]
-            else:
-                shape = relaxed_hand(sign)
-            wrist = pose[i][wrist_index]
-            track[i] = [[wrist[0] + p[0], wrist[1] + p[1], p[2]] for p in shape]
+                offset_x = track[nearest][0][0] - pose[nearest][wrist][0]
+                offset_y = track[nearest][0][1] - pose[nearest][wrist][1]
+                dx = pose[i][wrist][0] + offset_x - track[nearest][0][0]
+                dy = pose[i][wrist][1] + offset_y - track[nearest][0][1]
+                track[i] = [[p[0] + dx, p[1] + dy, p[2]] for p in track[nearest]]
+        # The hand model places the wrist better than the body model: the arm follows it.
+        for i in range(len(track)):
+            pose[i] = [list(point) for point in pose[i]]
+            pose[i][wrist] = [track[i][0][0], track[i][0][1]]
+
+    # One-handed signs go on the right arm, so that the avatar does not change hands between clips.
+    def path(side: str) -> float:
+        points = [pose[i][WRIST[side]] for i in range(start, end + 1)]
+        return sum(_distance(a, b) for a, b in zip(points, points[1:]))
+
+    mirrored = active["left"] and (not active["right"] or path("left") > 1.5 * path("right") + 0.2)
+    if mirrored:
+        pose = [[[-frame[j][0], frame[j][1]] for j in range(len(frame))] for frame in pose]
+        for i, frame in enumerate(pose):
+            swapped = list(frame)
+            for a, b in ((11, 12), (13, 14), (15, 16), (2, 5), (7, 8), (9, 10), (1, 4), (3, 6)):
+                swapped[a], swapped[b] = frame[b], frame[a]
+            pose[i] = swapped
+
+        def flip(track):
+            return [None if hand is None else [[-p[0], p[1], p[2]] for p in hand] for hand in track]
+
+        hands = {"left": flip(hands["right"]), "right": flip(hands["left"])}
+        active = {"left": active["right"], "right": active["left"]}
+        detected = {"left": detected["right"], "right": detected["left"]}
+        travel = {"left": travel["right"], "right": travel["left"]}
+        reach = {"left": reach["right"], "right": reach["left"]}
 
     fps = float(extracted.get("fps") or CLIP_FPS)
     span = slice(start, end + 1)
-    tracks = {
-        "pose": _resample(_smooth(pose[span]), fps, CLIP_FPS),
-        "left": _resample(_smooth(hands["left"][span]), fps, CLIP_FPS),
-        "right": _resample(_smooth(hands["right"][span]), fps, CLIP_FPS),
-    }
+    tracks = {"pose": _resample(_smooth([[frame[j] for j in CLIP_POSE] for frame in pose[span]]), fps, CLIP_FPS)}
+    for side in ("left", "right"):
+        tracks[side] = _resample(_smooth(hands[side][span]), fps, CLIP_FPS) if active[side] else None
     count = len(tracks["pose"])
     if count < 4:
         raise UnusableClip("the sign is too short")
 
-    def rounded(points):
-        return [[round(v, 3) for v in p] for p in points]
+    # The hold: where the main hand is furthest from rest. For a letter this is the handshape itself.
+    main = "right" if active["right"] else "left"
+    far = [i for i in range(start, end + 1) if travel[main][i] >= 0.85 * reach[main]] or [start, end]
+    scale_index = CLIP_FPS / fps
+    hold = [
+        min(count - 1, max(0, int(round((far[0] - start) * scale_index)))),
+        min(count - 1, max(0, int(round((far[-1] - start) * scale_index)))),
+    ]
+    # Judged on the middle of the hold: its two ends still carry the way in and the way out.
+    quarter = (hold[1] - hold[0]) // 4
+    held = tracks[main][hold[0] + quarter : hold[1] - quarter + 1]
+    centre = [statistics.median(hand[0][0] for hand in held), statistics.median(hand[0][1] for hand in held)]
+    wander = max(_distance(hand[0], centre) for hand in held)
+
+    # The calmest stretch among the frames where the hand was seen and not filled in.
+    seen_at = [detected[main][min(end, start + int(round(j / scale_index)))] for j in range(count)]
+    tips = (4, 8, 12, 16, 20)
+    steady, calmest = None, math.inf
+    for first in range(0, max(1, count - STEADY_FRAMES + 1)):
+        window = range(first, min(count, first + STEADY_FRAMES))
+        if sum(seen_at[i] for i in window) < len(window) * 0.75:
+            continue
+        motion = sum(_distance(tracks[main][i][j], tracks[main][i + 1][j]) for i in list(window)[:-1] for j in tips)
+        # Prefer the hold: outside it the hand is still on its way.
+        if not hold[0] <= first <= hold[1]:
+            motion += 1.0
+        if motion < calmest:
+            steady, calmest = [window[0], window[-1]], motion
 
     total = end - start + 1
     return {
+        "v": 2,
         "fps": CLIP_FPS,
+        "count": count,
         "durationMs": round((count - 1) * 1000 / CLIP_FPS),
-        "frames": [
-            {"pose": rounded(tracks["pose"][i]), "left": rounded(tracks["left"][i]), "right": rounded(tracks["right"][i])}
-            for i in range(count)
-        ],
+        "scale": SCALE,
+        "hands": "both" if active["left"] and active["right"] else "right",
+        "mirrored": bool(mirrored),
+        "hold": hold,
+        "still": wander < STILL_DISTANCE,
+        "steady": steady,
+        "pose": _flat(tracks["pose"]),
+        "right": _flat(tracks["right"]) if tracks["right"] else None,
+        "left": _flat(tracks["left"]) if tracks["left"] else None,
         "quality": {
-            "left": round(sum(detected["left"][span]) / total, 2),
-            "right": round(sum(detected["right"][span]) / total, 2),
+            # Share of frames in which each signing hand was really seen, not filled in.
+            "right": round(sum(detected["right"][span]) / total, 2) if active["right"] else None,
+            "left": round(sum(detected["left"][span]) / total, 2) if active["left"] else None,
             "sourceFps": fps,
             "sourceHeight": height,
         },
