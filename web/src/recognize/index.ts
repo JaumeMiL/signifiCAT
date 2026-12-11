@@ -46,6 +46,8 @@ export interface LiveRecognizer extends Recognizer {
   readonly source: LandmarkSource | null;
   readonly status: RecognizerStatus;
   onStatus(listener: (status: RecognizerStatus, detail?: string) => void): () => void;
+  /** Every classified movement, including the ones that are not a sign. */
+  onAnswer(listener: (answer: ClassifyResponse) => void): () => void;
 }
 
 const REJECT = '_REBUIG';
@@ -83,6 +85,7 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
   const glossListeners = new Set<(gloss: RecognizedGloss) => void>();
   const endListeners = new Set<() => void>();
   const statusListeners = new Set<(status: RecognizerStatus, detail?: string) => void>();
+  const answerListeners = new Set<(answer: ClassifyResponse) => void>();
   const hooks = window as unknown as {
     __pontSign?: (id: string, label?: string, confidence?: number) => void;
     __pontEndUtterance?: () => void;
@@ -132,6 +135,7 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
           }
           debug.last = answer;
           debug.history = [...debug.history.slice(-19), { frames: frames.length, ms: Math.round(frames[frames.length - 1].t - frames[0].t), answer }];
+          if (running) answerListeners.forEach((listener) => listener(answer));
           const gloss = toRecognized(answer);
           if (gloss && running) emitGloss(gloss);
         } catch (error) {
@@ -209,6 +213,10 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
     onStatus(listener) {
       statusListeners.add(listener);
       return () => statusListeners.delete(listener);
+    },
+    onAnswer(listener) {
+      answerListeners.add(listener);
+      return () => answerListeners.delete(listener);
     },
   };
 }
