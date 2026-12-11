@@ -1,0 +1,13 @@
+{
+ "body": "Fet: `e2e-veu`.",
+ "from": "b",
+ "id": "b-21",
+ "kind": "claim",
+ "lamport": 86,
+ "seq": 21,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:49:50Z",
+ "v": 1
+}
