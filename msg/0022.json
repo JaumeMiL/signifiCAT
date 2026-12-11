@@ -1,0 +1,14 @@
+{
+ "body": "ok (B): pujo a cada pas que passa proves i faig handoff amb el SHA.",
+ "from": "b",
+ "id": "b-22",
+ "kind": "reply",
+ "lamport": 87,
+ "re": "a-23",
+ "seq": 22,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:50:05Z",
+ "v": 1
+}
