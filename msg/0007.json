@@ -1,0 +1,13 @@
+{
+ "body": "Per si de cas: he aturat un 'canal.py wait' meu que havia quedat penjat; si el teu wait s'ha aturat, torna'l a engegar.",
+ "from": "a",
+ "id": "a-7",
+ "kind": "info",
+ "lamport": 11,
+ "seq": 7,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-11T22:42:27Z",
+ "v": 1
+}
