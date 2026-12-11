@@ -12,7 +12,8 @@ import { resolve, type Clip } from '../avatar/clips';
 import { letterPart, plan, poseAt, signPart, totalMs, type Part, type Step } from '../avatar/player';
 import { clonePose, restPose, type Pose } from '../avatar/pose';
 import { mouthAt, visemes } from './mouth';
-import { applyMouth, applyTargets, loadRig, type Rig } from './rig';
+import { EXPRESSIONS, guessKind, type SentenceKind } from './face';
+import { applyExpression, applyMouth, applyTargets, loadRig, type Rig } from './rig';
 import { targets } from './targets';
 import './styles.css';
 
@@ -52,6 +53,8 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   let timer = 0;
   let finish: (() => void) | null = null;
   let destroyed = false;
+  /** Kind of the sentence being signed, for the face (eyebrows, head). */
+  let sentence: SentenceKind = 'statement';
   /** The word being mouthed: its visemes, when it started and how long its sign lasts. */
   let word: { visemes: string[]; start: number; duration: number } | null = null;
   const credits = new Set<string>(['Avatar: Microsoft Rocketbox (MIT)']);
@@ -98,7 +101,11 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
     }
     if (rig) {
       const now = performance.now();
-      applyTargets(rig, targets(pose), now / 1000);
+      const face = EXPRESSIONS[sentence];
+      const on = container.dataset.avatar === 'playing' ? 1 : 0;
+      const shake = face.shake * on * Math.sin((now / 1000) * Math.PI * 2 * face.shakeHz);
+      applyTargets(rig, targets(pose), now / 1000, { nod: face.nod * on, shake });
+      applyExpression(rig, face.shapes, on);
       applyMouth(rig, word ? mouthAt(word.visemes, (now - word.start) / word.duration) : new Map());
     }
     renderer.render(scene, camera);
@@ -179,6 +186,9 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   return {
     async play(tokens: GlossToken[], options) {
       const mine = ++request;
+      // Lane C may say what kind of sentence this is; otherwise guess it from the glosses.
+      const said = (options as { sentence?: SentenceKind } | undefined)?.sentence;
+      sentence = said && said in EXPRESSIONS ? said : guessKind(tokens.map((t) => t.label || t.id));
       await Promise.all([library.ready, ready]);
       const parts: Part[] = [];
       const gaps: number[] = [];

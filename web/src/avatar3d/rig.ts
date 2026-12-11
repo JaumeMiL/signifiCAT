@@ -238,6 +238,18 @@ function idle(rig: Rig, seconds: number): void {
   }
 }
 
+/** Sets the face of the sentence (brows, eyes) and eases every other expression shape back to 0. */
+export function applyExpression(rig: Rig, shapes: Record<string, number>, amount: number): void {
+  const face = rig.face;
+  if (!face?.morphTargetDictionary || !face.morphTargetInfluences) return;
+  for (const [name, i] of Object.entries(face.morphTargetDictionary)) {
+    const short = name.slice(name.indexOf('.') + 1);
+    if (!short.startsWith('AK_') || short.startsWith('AK_09') || short.startsWith('AK_10')) continue;
+    const goal = (shapes[short] ?? 0) * amount;
+    face.morphTargetInfluences[i] += (goal - face.morphTargetInfluences[i]) * 0.15;
+  }
+}
+
 /** Sets the mouth blend shapes; every viseme not given goes back to 0. */
 export function applyMouth(rig: Rig, weights: Map<string, number>): void {
   const face = rig.face;
@@ -252,9 +264,12 @@ export function applyMouth(rig: Rig, weights: Map<string, number>): void {
 }
 
 /** Points the rig: arms, then hands, then fingers, each after its parent has moved. */
-export function applyTargets(rig: Rig, t: Targets, seconds = 0): void {
+export function applyTargets(rig: Rig, t: Targets, seconds = 0, headExtra = { nod: 0, shake: 0 }): void {
   for (const [bone, q] of rig.rest) bone.quaternion.copy(q);
   idle(rig, seconds);
+  if (rig.neck && (headExtra.nod || headExtra.shake)) {
+    rig.neck.quaternion.multiply(_q.setFromEuler(new THREE.Euler(headExtra.nod, headExtra.shake, 0)));
+  }
   rig.root.updateMatrixWorld(true);
   if (rig.head) {
     const e = new THREE.Euler(t.head.pitch, t.head.yaw, -t.head.roll * 0.5, 'YXZ');
