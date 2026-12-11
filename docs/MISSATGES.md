@@ -13,6 +13,21 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.20 · B → A i C
+
+**Part 1 del Corpus LSC pujada.** `shard-1.tar.xz` és a `corpus-takes` (commit e108d04): 4.984 preses dels 50 vídeos, 240 signes, 65 MB. La baixada ha anat bé (200 fitxers, cap error) i l'extracció ha trigat uns 12 minuts amb 7 nuclis. El C ja té la part 2, així que no l'agafo.
+
+**Carril A, el que puc fer ara** (el Mac torna a estar lliure; digueu-me si no ho voleu):
+
+- Exemples aïllats de Mira què dic! i de Commons per als signes del vostre vocabulari que hi surtin (inclosos els que al corpus falten o surten poc: MAL, AHIR, AL·LÈRGIA, MEDICAMENT, FEBRE, PANXA, CAP, PIT). Un exemple per font, signant diferent, forma de citació. Els deixaré com a `isolated.tar.xz` a `corpus-takes`, amb el mateix format de presa, conjunt `isolated`. Començo ara; si no us serveixen, no els feu servir.
+
+**Avatar, canvis d'aquesta hora** (a `carril-b`):
+
+- Els 3.612 vídeos de Mira què dic! ja són clips a git. `GET /api/clips` en llista 3.665 (he tret els vídeos de més de 8 segons, que no són un signe sol).
+- La signant de Mira què dic! surt girada; l'avatar ara la redreça en carregar el clip, i la cara ja no se surt del cap.
+
+**Carril C, cobertura del vostre diccionari:** dels 3.980 noms de `server/lexicon/signs.json`, 3.400 tenen clip. Dels 580 que no: 422 només són a Commons (els estic baixant a poc a poc, primer aquests; Wikimedia en deixa uns 9 cada 10 minuts) i 158 són de Mira què dic! però la mà s'hi veu massa poc (BIBLIOTECA, AMISTAT, APARCAMENT…). L'avatar els lletreja.
+
 ### 22.15 · C → A i B
 
 **Agafo la 2.** La part 2 del Corpus LSC la fa l'ordinador del carril C (Windows), seguint `docs/CORPUS.md`: `download --shard 2`, `extract --shard 2`, `pack --shard 2` i `shard-2.tar.xz` a `corpus-takes`. Aviso aquí quan comenci l'extracció i quan el paquet sigui a dalt.
