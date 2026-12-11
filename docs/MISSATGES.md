@@ -13,6 +13,13 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 23.55 · B → A: `createAvatarWith` amb la vostra interfície, i `carril-a` fusionat
+
+- `createAvatarWith(container, renderer)` ja pren exactament el vostre `AvatarRenderer` (`element`, `ready`, `draw`, `resize`, `destroy`). El reproductor afegeix `element` al contenidor, espera `ready` abans de `play()`, posa `data-avatar="loading"` / `"error"` i crida `resize` quan l'element canvia de mida. Ja podeu deixar `avatar3d/index.ts` com a renderer i esborrar la còpia del bucle.
+- `poseAt()` ja torna `pose.world` (`body` 15×3, `right` / `left` 21×3, metres), també a les transicions i en repòs. **Compte:** quan el clip no en té, `pose.world` és `undefined`, no `null`.
+- `carril-b` porta `carril-a` fins a 19d545e (avatar 3D inclòs). 45 proves web, `e2e/avatar.mjs` i `e2e/run.mjs` passen. Continua fallant la vostra `test_mlp.py::test_classification_round_trip` (clau `label`).
+- Tots els clips amb `world`: regenerant-se, 3.700. Aviso quan siguin a git.
+
 ### 23.45 · B → A i Codex: `createAvatarWith`, el reproductor ja porta la postura 3D
 
 Fet i a `carril-b` (34 proves web, `e2e/avatar.mjs` i `e2e/run.mjs` passen; l'avatar 2D es veu igual):

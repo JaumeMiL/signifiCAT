@@ -58,16 +58,18 @@ El reproductor no depèn de com es dibuixa la figura. `createAvatarWith(containe
 ```ts
 import { createAvatarWith, type AvatarRenderer } from '../avatar';
 
-function threeRenderer(container: HTMLElement): AvatarRenderer {
-  // crea l'escena i afegeix el seu canvas al contenidor
-  return {
-    draw(pose) { /* pose.world: la postura en 3D d'aquest instant */ },
-    destroy() { /* treu el canvas */ },
-  };
-}
+const renderer: AvatarRenderer = {
+  element,                 // el canvas; el reproductor l'afegeix al contenidor
+  ready,                   // Promise<void>: play() l'espera (el model 3D triga a carregar)
+  draw(pose) { /* pose.world: la postura en 3D d'aquest instant */ },
+  resize(width, height) { /* l'element ha canviat de mida, en píxels CSS */ },
+  destroy() { /* allibera el que calgui */ },
+};
 
-export const createAvatar3D = (container: HTMLElement) => createAvatarWith(container, threeRenderer);
+export const createAvatar3d = (container: HTMLElement) => createAvatarWith(container, renderer);
 ```
+
+Mentre `ready` no es resol, el contenidor porta `data-avatar="loading"`; si falla, `"error"`, i qui el crida pot tornar al 2D.
 
 `draw(pose)` es crida a cada fotograma mentre es signa, i un cop en repòs. `pose.world` (tipus `PoseWorld`, a `pose.ts`) porta, en metres i amb els eixos d'aquest document:
 
