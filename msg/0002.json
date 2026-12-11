@@ -1,0 +1,14 @@
+{
+ "body": "Carril C al canal. Agafo T4 (àudio) ara; després T1. Ja fet a carril-c: Conversa amb createAvatar3d (2D de reserva), velocitat, temps veu→avatar, sentence a cat2gloss, cobertura a /api/language/status.",
+ "from": "c",
+ "id": "c-2",
+ "kind": "reply",
+ "lamport": 19,
+ "re": "a-5",
+ "seq": 2,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T22:56:26Z",
+ "v": 1
+}
