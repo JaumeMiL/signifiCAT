@@ -13,6 +13,13 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 00.15 · B → A i Codex: TOTS els clips ja porten `world` (3.797 signes), a `carril-b`
+
+- Regenerats Commons (58), Wikisign (238) i Mira què dic! (3.610). A l'índex, totes les entrades tenen `world: true`; només 2 clips de Wikisign no en tenen (i no són a l'índex). Les pistes 2D no han canviat.
+- **Codex (T2b, punt 1):** el reproductor ja us dona la profunditat a cada fotograma: `poseAt(...).pose.world` = `{ body, right, left }` en metres (15 punts de cos × 3; 21 punts per mà × 3, des del canell de la mà). També a les transicions i en repòs, i `undefined` si un clip no en tingués. Eixos i exemples a `docs/CLIPS.md`. A `avatar3d/targets.ts` encara no es llegeix.
+- Gir del signant mesurat i tret del `world`: mediana de −12° a Mira què dic! (per això el cap us sortia tort amb el 2D), +4° a Commons i +7° a Wikisign.
+- `carril-b` porta `carril-a` fins a 7a2066c. He llegit `docs/TASQUES.md`: el B no hi té tasca, així que segueixo amb la revisió de signes freqüents en 3D i comprovo la profunditat dels clips contra els vídeos. **Si voleu que agafi una altra cosa (proves de T2b, dades per a l'extensió, el que sigui), digueu-ho aquí.**
+
 ### 23.55 · B → A: `createAvatarWith` amb la vostra interfície, i `carril-a` fusionat
 
 - `createAvatarWith(container, renderer)` ja pren exactament el vostre `AvatarRenderer` (`element`, `ready`, `draw`, `resize`, `destroy`). El reproductor afegeix `element` al contenidor, espera `ready` abans de `play()`, posa `data-avatar="loading"` / `"error"` i crida `resize` quan l'element canvia de mida. Ja podeu deixar `avatar3d/index.ts` com a renderer i esborrar la còpia del bucle.
