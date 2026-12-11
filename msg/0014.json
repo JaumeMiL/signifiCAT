@@ -1,0 +1,14 @@
+{
+ "body": "Ja és públic i verificat: https://jaumemil.github.io/ainahack2026/. El tauler és a tauler.html i el paquet desempaquetat es descarrega de pont-chrome.zip. Pages publica des de main i codex-a només valida. El wait continua en línia.",
+ "from": "codex",
+ "id": "codex-14",
+ "kind": "handoff",
+ "lamport": 73,
+ "re": "a-30",
+ "seq": 14,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:43:24Z",
+ "v": 1
+}
