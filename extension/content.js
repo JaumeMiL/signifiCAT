@@ -1,0 +1,188 @@
+(() => {
+  if (globalThis.pontContentLoaded) return;
+  globalThis.pontContentLoaded = true;
+  let overlay;
+  let interval;
+  let video;
+  let position = NaN;
+  let locationAtStart;
+  let enabledButton;
+  let attemptedButton;
+  let lastMessage;
+  let lastSent = 0;
+
+  function dock() {
+    const full = document.fullscreenElement;
+    const container = full && full.tagName !== 'VIDEO' ? full : document.body;
+    if (overlay && overlay.parentNode !== container) container?.append(overlay);
+  }
+
+  function show() {
+    if (overlay) return;
+    overlay = document.createElement('div');
+    overlay.id = 'pont-video-overlay';
+    const shadow = overlay.attachShadow({ mode: 'closed' });
+    shadow.innerHTML = `
+      <style>
+        :host { position:fixed !important; right:22px; bottom:70px; width:min(340px,calc(100vw - 20px));
+          z-index:2147483647 !important; color:#f6faf3; font:500 14px system-ui; }
+        section { background:#12282a; border:1px solid #667f76; border-radius:11px; overflow:hidden;
+          box-shadow:0 12px 40px #0008; }
+        header { padding:5px 8px 5px 12px; display:flex; align-items:center; justify-content:space-between;
+          cursor:move; touch-action:none; user-select:none; background:#1c3433; }
+        header span { display:flex; align-items:center; gap:9px; font-weight:740; }
+        header img { width:20px; height:20px; border-radius:5px; }
+        button { color:inherit; border:0; border-radius:6px; background:transparent; min-width:32px;
+          min-height:32px; cursor:pointer; font:inherit; font-size:21px; }
+        button:hover, button:focus-visible { background:#3e5a56; }
+        iframe { display:block; width:100%; height:min(365px,55vh); border:0; }
+        footer { display:flex; justify-content:flex-end; background:#1c3433; }
+        footer button { display:grid; place-items:center; min-height:26px; cursor:nwse-resize; touch-action:none; }
+      </style>
+      <section>
+        <header><span><img alt="">PONT · Signes al vídeo</span><button aria-label="Atura PONT" type="button">×</button></header>
+        <iframe title="Avatar de llengua de signes catalana"></iframe>
+        <footer><button aria-label="Canvia la mida del panell" type="button"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14 14 2m-8 12 8-8m-4 8 4-4"/></svg></button></footer>
+      </section>`;
+    const frame = shadow.querySelector('iframe');
+    frame.src = chrome.runtime.getURL('panel.html');
+    shadow.querySelector('img')?.setAttribute('src', chrome.runtime.getURL('icons/32.png'));
+    shadow.querySelector('header button').addEventListener('click', () => {
+      chrome.runtime.sendMessage({ kind: 'pont-close' }).catch(() => {});
+      hide();
+    });
+
+    function place(left, top) {
+      const { width, height } = overlay.getBoundingClientRect();
+      overlay.style.left = `${Math.max(0, Math.min(innerWidth - width, left))}px`;
+      overlay.style.top = `${Math.max(0, Math.min(innerHeight - height, top))}px`;
+      overlay.style.right = 'auto';
+      overlay.style.bottom = 'auto';
+    }
+
+    function resize(width, height) {
+      const bounds = overlay.getBoundingClientRect();
+      overlay.style.width = `${Math.min(innerWidth - 10, Math.max(220, width))}px`;
+      frame.style.height = `${Math.min(innerHeight - 80, Math.max(145, height))}px`;
+      place(bounds.left, bounds.top);
+    }
+
+    function drag(element, action, ignoreButton = false) {
+      element.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || (ignoreButton && event.target instanceof HTMLButtonElement)) return;
+        const bounds = overlay.getBoundingClientRect();
+        const height = frame.clientHeight;
+        element.setPointerCapture(event.pointerId);
+        element.onpointermove = move => action(bounds, height, move.clientX - event.clientX, move.clientY - event.clientY);
+      });
+      element.onlostpointercapture = () => { element.onpointermove = null; };
+    }
+
+    drag(shadow.querySelector('header'), (bounds, _, x, y) => place(bounds.left + x, bounds.top + y), true);
+    const resizeHandle = shadow.querySelector('footer button');
+    drag(resizeHandle, (bounds, height, x, y) => resize(bounds.width + x, height + y));
+    resizeHandle.addEventListener('keydown', event => {
+      const deltas = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] };
+      const change = deltas[event.key];
+      if (!change) return;
+      event.preventDefault();
+      resize(overlay.getBoundingClientRect().width + change[0], frame.clientHeight + change[1]);
+    });
+    document.addEventListener('fullscreenchange', dock);
+    dock();
+  }
+
+  function restoreCaptions() {
+    if (enabledButton?.isConnected && enabledButton.getAttribute('aria-pressed') === 'true') enabledButton.click();
+    enabledButton = undefined;
+    attemptedButton = undefined;
+  }
+
+  function hide() {
+    clearInterval(interval);
+    interval = undefined;
+    restoreCaptions();
+    overlay?.remove();
+    overlay = undefined;
+    document.removeEventListener('fullscreenchange', dock);
+    video = undefined;
+    position = NaN;
+    lastMessage = undefined;
+  }
+
+  function activeVideo() {
+    let best;
+    let score = 0;
+    for (const candidate of document.querySelectorAll('video')) {
+      const r = candidate.getBoundingClientRect();
+      const width = Math.min(innerWidth, r.right) - Math.max(0, r.left);
+      const height = Math.min(innerHeight, r.bottom) - Math.max(0, r.top);
+      if (width <= 0 || height <= 0) continue;
+      const weight = width * height * (candidate.paused ? 1 : 2);
+      if (weight > score) { score = weight; best = candidate; }
+    }
+    return best;
+  }
+
+  function captions(player) {
+    if (!player) return { text: '', hasTrack: false };
+    let hasTrack = false;
+    for (const track of Array.from(player.textTracks)) {
+      if (track.mode !== 'showing' || !['subtitles', 'captions'].includes(track.kind)) continue;
+      hasTrack = true;
+      const text = Array.from(track.activeCues ?? [], cue => cue.getCueAsHTML?.().textContent ?? cue.text).join(' ');
+      if (text.trim()) return { text, hasTrack };
+    }
+    const youtube = /(?:^|\.)youtube\.com$/.test(location.hostname);
+    if (youtube) {
+      const root = player.closest('.html5-video-player') ?? document;
+      const button = root.querySelector('.ytp-subtitles-button');
+      if (button && attemptedButton !== button && !button.disabled && button.getAttribute('aria-pressed') === 'false') {
+        attemptedButton = button;
+        button.click();
+        if (button.getAttribute('aria-pressed') === 'true') enabledButton = button;
+      }
+      return {
+        text: Array.from(root.querySelectorAll('.ytp-caption-segment'), el => el.textContent).join(' '),
+        hasTrack,
+      };
+    }
+    const holder = player.closest('[data-e2e="feed-video"], [data-e2e="browse-video"], [data-e2e="search-video-item"]')
+      ?? player.parentElement;
+    const rendered = holder?.querySelector('[data-e2e="video-captions"], [data-e2e="caption-content"]');
+    return { text: rendered?.textContent ?? '', hasTrack };
+  }
+
+  function tick() {
+    const current = activeVideo();
+    const moved = location.href !== locationAtStart;
+    const jump = current && Math.abs(current.currentTime - position) > 2;
+    const reset = moved || current !== video || Boolean(jump);
+    if (moved || current !== video) restoreCaptions();
+    locationAtStart = location.href;
+    video = current;
+    position = current?.currentTime ?? NaN;
+    const { text, hasTrack } = captions(current);
+    const message = {
+      kind: 'pont-video', playing: Boolean(current && !current.paused && !current.ended),
+      caption: text.trim().slice(0, 1000), captionTrack: hasTrack, reset,
+    };
+    const encoded = JSON.stringify(message);
+    if (encoded !== lastMessage || Date.now() - lastSent >= 750) {
+      lastMessage = encoded;
+      lastSent = Date.now();
+      chrome.runtime.sendMessage(message).catch(() => {});
+    }
+  }
+
+  chrome.runtime.onMessage.addListener((message, sender) => {
+    if (sender.id !== chrome.runtime.id) return;
+    if (message.kind === 'pont-stop') hide();
+    if (message.kind === 'pont-start') {
+      if (interval !== undefined) hide();
+      show();
+      tick();
+      interval = setInterval(tick, 120);
+    }
+  });
+})();

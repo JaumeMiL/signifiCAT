@@ -1,0 +1,51 @@
+name: PONT product site
+on:
+  push:
+    branches: [codex-a]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'site/**'
+      - 'extension/**'
+      - 'web/package*.json'
+      - 'web/src/avatar/**'
+      - 'web/src/avatar3d/**'
+      - 'web/public/avatar3d/**'
+      - 'assets/clips/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pont-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web
+      - run: node --test extension/test/*.test.mjs
+      - run: node site/build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

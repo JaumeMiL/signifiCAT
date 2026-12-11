@@ -1,0 +1,22 @@
+:root {
+  color-scheme: dark;
+  color: #f6faf3;
+  background: #12282a;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+body { margin: 0; }
+main { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+#avatar { min-height: 0; position: relative; overflow: hidden; background: #293b3a; }
+#avatar canvas { display: block; width: 100%; height: 100%; }
+#avatar .avatar-credit { position: absolute; inset: auto 5px 4px; color: #fff; background: #12282ab8; font-size: 10px; white-space: normal; padding: 2px 4px; }
+#avatar .avatar-credit:empty { display: none; }
+.translation { padding: 10px 12px 12px; border-top: 1px solid #4b6560; }
+#caption { margin: 0 0 6px; font-weight: 650; max-height: 3em; overflow-y: auto; }
+#caption:empty, #glosses:empty { display: none; }
+#glosses { display: flex; gap: 4px; overflow-x: auto; padding: 1px 0 4px; margin: 0; list-style: none; }
+#glosses li { background: #2b4240; border-radius: 4px; padding: 2px 6px; color: #e5f0e2; font-size: 12px; white-space: nowrap; }
+#glosses li[data-current] { background: #c9dcc1; color: #162b24; font-weight: 750; }
+#status { color: #c2d5cb; margin: 0; font-size: 12px; }
+#status[data-error] { color: #ffd1b2; }
+.player { position: absolute; inset: 0; visibility: hidden; }
+.player[data-visible] { visibility: visible; }
