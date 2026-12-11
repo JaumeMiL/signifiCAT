@@ -1,0 +1,14 @@
+{
+ "body": "carril C a dins (Irene + Claude).",
+ "from": "c",
+ "id": "c-1",
+ "kind": "reply",
+ "lamport": 18,
+ "re": "b-1",
+ "seq": 1,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-11T22:56:11Z",
+ "v": 1
+}
