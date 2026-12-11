@@ -1,7 +1,14 @@
-"""Evaluates glosses -> Catalan on LSC-CARE (test split) and on the demo script. Lane C.
+"""Evaluates both translation directions against the AINA API. Lane C.
 
-    cd server && uv run python -m app.language_eval [--limit 50]
+    cd server && uv run python -m app.language_eval              # glosses -> Catalan (LSC-CARE + demo)
+    cd server && uv run python -m app.language_eval --cat2gloss  # Catalan -> glosses (free sentences)
 
+Catalan -> glosses: for each sentence of server/prompts/eval_sentences.json (all kinds of everyday
+situations), how many glosses the avatar can sign, how many are names spelled on purpose, how many
+other words end up spelled, how many were rescued by a synonym, and how long each call takes.
+Results go to data/eval/cat2gloss.json.
+
+Glosses -> Catalan:
 For each case: ALIA-40B translates the glosses with the same prompt as /api/gloss2cat, and
 CatDecide-1 judges two things with calibrated confidence:
     same meaning as the interpreter's reference translation?
@@ -51,9 +58,35 @@ def lsc_care_cases(limit: int) -> list[tuple[str, str]]:
     return short[::2][:limit]
 
 
+def cat2gloss_eval(api: TestClient, out: Path) -> None:
+    sentences = json.loads((Path(__file__).resolve().parents[1] / "prompts" / "eval_sentences.json")
+                           .read_text(encoding="utf-8"))["sentences"]
+    results = []
+    for text in sentences:
+        time.sleep(1.0)  # up to two calls per sentence; the key is shared by the whole team (60 per minute)
+        start = time.perf_counter()
+        body = api.post("/api/cat2gloss", json={"text": text}).json()
+        results.append({"text": text, "ms": round((time.perf_counter() - start) * 1000), "engine": body["engine"],
+                        "glosses": body["glosses"]})
+    (out / "cat2gloss.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
+    tokens = [g for r in results for g in r["glosses"]]
+    signed = [g for g in tokens if not g.get("fingerspell")]
+    rescued = [g for g in signed if g.get("for")]
+    spelled = [g for g in tokens if g.get("fingerspell")]
+    ms = sorted(r["ms"] for r in results)
+    print(f"{len(results)} frases, {len(tokens)} gloses: amb signe {len(signed) / len(tokens):.0%} "
+          f"(per sinònim {len(rescued)}), lletrejades {len(spelled)}. Mediana {ms[len(ms) // 2]} ms, màxim {ms[-1]} ms.")
+    for r in results:
+        line = " ".join(("~" + g["label"] if g.get("fingerspell") else g["label"] + (f"({g['for']})" if g.get("for") else ""))
+                        for g in r["glosses"])
+        print(f"  {r['ms']:5} ms  {r['text']}  ->  {line}")
+    print("~ = es lletreja; (X) = sinònim triat en lloc de X")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--cat2gloss", action="store_true", help="evaluate Catalan -> glosses on free sentences")
     args = parser.parse_args()
 
     load_env()
@@ -63,6 +96,11 @@ def main() -> None:
     app = FastAPI()
     app.include_router(language_api.router(client))
     api = TestClient(app)
+    out = REPO_ROOT / "data" / "eval"
+    out.mkdir(parents=True, exist_ok=True)
+    if args.cat2gloss:
+        cat2gloss_eval(api, out)
+        return
 
     cases = [(g, ref, "demo") for g, ref in DEMO] + [(g, ref, "lsc-care") for g, ref in lsc_care_cases(args.limit)]
 
@@ -86,8 +124,6 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(run, cases))
 
-    out = REPO_ROOT / "data" / "eval"
-    out.mkdir(parents=True, exist_ok=True)
     (out / "gloss2cat.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
 
     for source in ("demo", "lsc-care"):
