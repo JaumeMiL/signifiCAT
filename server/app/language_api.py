@@ -130,6 +130,26 @@ FUNCTION_WORDS = {"a", "al", "als", "amb", "de", "del", "dels", "el", "la", "els
                   "aquests", "aquestes", "aquell", "aquella", "ja", "doncs", "com", "fins"}
 
 
+WH_WORDS = {"que", "qui", "on", "quan", "com", "quant", "quanta", "quants", "quantes", "quin", "quina", "quins", "quines"}
+NEGATIONS = {"no", "mai", "ningu", "tampoc"}  # not "cap" (also "head") nor "res"
+
+
+def sentence_kind(text: str) -> str:
+    """statement | yesno | wh | negation | exclamation, from the Catalan sentence (Whisper punctuates).
+
+    The 3D avatar uses it for the face: eyebrows up for yes/no questions, down for wh-questions.
+    """
+    words = [_plain(w) for w in WORD.findall(text)]
+    stripped = text.strip()
+    if "?" in stripped:
+        return "wh" if any(w in WH_WORDS for w in words) or "perque" in "".join(words[:2]) else "yesno"
+    if stripped.endswith("!") or stripped.startswith("¡"):
+        return "exclamation"
+    if any(w in NEGATIONS for w in words):
+        return "negation"
+    return "statement"
+
+
 def _clean_sentence(text: str) -> str:
     line = text.strip().splitlines()[0].strip() if text.strip() else ""
     line = line.strip('"«»“”').strip()
@@ -320,9 +340,20 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
             out += replaced or [token]
         return out, [t["label"] for t in out if t["fingerspell"]]
 
+    coverage = {"sentences": 0, "glosses": 0, "spelled": 0, "bySynonym": 0}
+
     @api.post("/cat2gloss")
     def catalan_to_gloss(request: TextIn) -> dict:
         text = request.text.strip()
+
+        def answer(body: dict) -> dict:
+            body["sentence"] = sentence_kind(text)
+            coverage["sentences"] += 1
+            coverage["glosses"] += len(body["glosses"])
+            coverage["spelled"] += sum(1 for g in body["glosses"] if g.get("fingerspell"))
+            coverage["bySynonym"] += sum(1 for g in body["glosses"] if g.get("for"))
+            return body
+
         clips = _clips(clips_dir)
         if client.available:
             names = {key: record["label"] for key, record in signs.items()}
@@ -343,13 +374,13 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
                 if tokens:
                     names_to_spell = {_plain(str(w)) for w in raw.get("spell", [])}
                     tokens, unknown = with_synonyms(text, tokens, names_to_spell, names, clips)
-                    return {"glosses": tokens, "unknown": unknown, "engine": CHAT_MODEL}
+                    return answer({"glosses": tokens, "unknown": unknown, "engine": CHAT_MODEL})
             except (AinaError, ValueError):
                 pass
         canned = demo["cat2gloss"].get(_plain(text))
         if canned:
             tokens = [resolve(g, clips) for g in canned]
-            return {"glosses": tokens, "unknown": [t["label"] for t in tokens if t["fingerspell"]], "engine": "demo"}
+            return answer({"glosses": tokens, "unknown": [t["label"] for t in tokens if t["fingerspell"]], "engine": "demo"})
         # Word by word: keep the words that have a sign, in the sentence's order.
         tokens, unknown = [], []
         for word in WORD.findall(text):
@@ -358,7 +389,7 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
                 unknown.append(word)
             else:
                 tokens.append(token)
-        return {"glosses": tokens, "unknown": unknown, "engine": "fallback"}
+        return answer({"glosses": tokens, "unknown": unknown, "engine": "fallback"})
 
     # --- Speech ----------------------------------------------------------------------
     @api.post("/stt")
@@ -389,7 +420,9 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
 
     @api.get("/language/status")
     def status() -> dict:
+        share = round(coverage["spelled"] / coverage["glosses"], 3) if coverage["glosses"] else None
         return {"online": client.available, "chatModel": CHAT_MODEL, "voice": client.voice,
+                "coverage": {**coverage, "spelledShare": share},
                 "dictionary": len(signs), "clips": len({c["id"] for c in _clips(clips_dir).values()}), "last": client.last}
 
     return api

@@ -1,12 +1,81 @@
 /* Lane C owns this file. */
 .conversation {
+  /* Nurse -> avatar on top and large: it is the direction the demo leads with. */
   display: grid;
-  /* Nurse -> avatar first and wider: it is the direction the demo leads with. */
-  grid-template-columns: 1.25fr 1fr;
-  grid-template-rows: 1fr auto;
-  gap: 16px 20px;
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1.55fr) minmax(0, 1fr) auto;
+  gap: 14px;
   height: 100%;
-  padding: 18px 24px 12px;
+  padding: 16px 24px 10px;
+}
+
+.conversation .nurse-body {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 1.35fr);
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+}
+
+.conversation .nurse-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.conversation .nurse-body .avatar-stage {
+  min-height: 0;
+  height: 100%;
+}
+
+.conversation .patient-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.6fr) minmax(0, 1.4fr);
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+
+.conversation .patient-body .cam {
+  height: 100%;
+  min-height: 0;
+}
+
+.conversation .patient-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.conversation .patient .sentence {
+  min-height: 0;
+  font-size: clamp(22px, 2.6vw, 38px);
+}
+
+.conversation .speed {
+  display: flex;
+  gap: 4px;
+}
+
+.conversation .speed button.on {
+  border-color: var(--rest);
+  color: var(--text);
+  background: color-mix(in srgb, var(--rest) 18%, transparent);
+}
+
+.conversation .total {
+  margin-left: auto;
+  margin-right: 10px;
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.conversation .total[data-slow='true'] {
+  color: var(--sign);
 }
 
 .conversation section {
@@ -308,4 +377,9 @@
 .conversation .rec-status[data-state='no-camera'],
 .conversation .rec-status[data-state='error'] {
   color: var(--bad);
+}
+
+/* Without a camera the patient's half uses the whole width. */
+.conversation .patient-body:has(.cam[hidden]) {
+  grid-template-columns: 1fr;
 }

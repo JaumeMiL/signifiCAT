@@ -3,7 +3,12 @@ import type { GlossToken } from '../contracts';
 export interface SignToken extends GlossToken {
   /** No clip for this sign: the avatar spells the label. */
   fingerspell?: boolean;
+  /** The word of the sentence this sign stands for, when a synonym was chosen because the word has no sign. */
+  for?: string;
 }
+
+/** What /api/cat2gloss says about the sentence, for the avatar's face. */
+export type SentenceKind = 'statement' | 'yesno' | 'wh' | 'negation' | 'exclamation';
 
 export interface Timed<T> {
   value: T;
@@ -30,7 +35,9 @@ export function glossesToCatalan(glosses: string[]): Promise<Timed<{ text: strin
   return timed(() => post('/api/gloss2cat', { glosses }));
 }
 
-export function catalanToGlosses(text: string): Promise<Timed<{ glosses: SignToken[]; unknown: string[]; engine: string }>> {
+export function catalanToGlosses(
+  text: string,
+): Promise<Timed<{ glosses: SignToken[]; unknown: string[]; engine: string; sentence?: SentenceKind }>> {
   return timed(() => post('/api/cat2gloss', { text }));
 }
 

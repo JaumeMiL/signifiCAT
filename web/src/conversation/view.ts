@@ -1,11 +1,12 @@
 import { createAvatar } from '../avatar/index';
+import { createAvatar3d } from '../avatar3d/index';
 import { drawFrame } from '../capture/draw';
-import type { RecognizedGloss } from '../contracts';
+import type { AvatarPlayer, RecognizedGloss } from '../contracts';
 import { createRecognizer, type RecognizerStatus } from '../recognize/index';
 import { beep } from '../ui/audio';
-import { el } from '../ui/dom';
+import { el, readStored, writeStored } from '../ui/dom';
 import { vocabSets } from '../vocab';
-import { catalanToGlosses, glossesToCatalan, languageStatus, synthesize, transcribe, type SignToken } from './api';
+import { catalanToGlosses, glossesToCatalan, languageStatus, synthesize, transcribe, type SentenceKind, type SignToken } from './api';
 import { createPushToTalk } from './mic';
 import './styles.css';
 
@@ -48,33 +49,79 @@ export function mountConversation(root: HTMLElement): () => void {
   const nurseGlosses = el('div', { class: 'gloss-row', id: 'nurse-glosses' });
   const nurseSentence = el('div', { class: 'nurse-sentence', id: 'nurse-sentence' });
   const replay = el('button', { type: 'button', class: 'ghost', disabled: true }, '↻ Torna a signar');
-  const stage = el('div', { class: 'avatar-stage' });
+  const stage = el('div', { class: 'avatar-stage', id: 'avatar-stage' });
+  const speeds = [0.7, 1, 1.3];
+  let speed = readStored<number>('pont.speed', 1);
+  if (!speeds.includes(speed)) speed = 1;
+  const speedButtons = speeds.map((value) => el('button', {
+    type: 'button', class: `ghost small${value === speed ? ' on' : ''}`, 'data-speed': value, title: `Velocitat ${value}×`,
+  }, `${String(value).replace('.', ',')}×`));
+  const speedControl = el('div', { class: 'speed', id: 'speed', role: 'group', 'aria-label': 'Velocitat de signat' }, ...speedButtons);
+  let mode: '3d' | '2d' = readStored<'3d' | '2d'>('pont.avatar', '3d') === '2d' ? '2d' : '3d';
+  const modeButton = el('button', { type: 'button', class: 'ghost small', id: 'avatar-mode', title: 'Canvia entre l’avatar 3D i el 2D' });
+  const total = el('div', { class: 'total', id: 'total-time' });
 
   root.replaceChildren(
     el('main', { class: 'conversation' },
       el('section', { class: 'nurse' },
-        el('header', {}, el('h2', {}, 'Infermera · català → LSC'), status),
-        el('div', { class: 'talk-row' }, talk, meter),
-        form,
-        nurseSentence,
-        nurseGlosses,
-        stage,
-        el('div', { class: 'row' }, el('span', { class: 'grow' }), replay),
+        el('header', {}, el('h2', {}, 'Infermera · català → LSC'), total, status),
+        el('div', { class: 'nurse-body' },
+          el('div', { class: 'nurse-controls' },
+            el('div', { class: 'talk-row' }, talk, meter),
+            form,
+            nurseSentence,
+            nurseGlosses,
+            el('div', { class: 'row' }, speedControl, el('span', { class: 'grow' }), modeButton, replay),
+          ),
+          stage,
+        ),
       ),
       el('section', { class: 'patient' },
         el('header', {}, el('h2', {}, 'Pacient · LSC → català'), recStatus, paletteToggle),
-        cam,
-        patientGlosses,
-        confirmBox,
-        sentence,
-        el('div', { class: 'row' }, undoButton, clearButton, el('span', { class: 'grow' }), speakAgain, sendButton),
+        el('div', { class: 'patient-body' },
+          cam,
+          el('div', { class: 'patient-main' },
+            patientGlosses,
+            confirmBox,
+            sentence,
+            el('div', { class: 'row' }, undoButton, clearButton, el('span', { class: 'grow' }), speakAgain, sendButton),
+          ),
+        ),
         palette,
       ),
       timings,
     ),
   );
 
-  const avatar = createAvatar(stage);
+  // The realistic 3D signer (lane A) when WebGL works; lane B's 2D signer otherwise or on request.
+  let avatar: AvatarPlayer = mode === '3d' ? createAvatar3d(stage) : createAvatar(stage);
+  function useAvatar(next: '3d' | '2d'): void {
+    fallback.disconnect();
+    avatar.destroy();
+    stage.replaceChildren();
+    stage.className = 'avatar-stage';
+    delete stage.dataset.avatar;
+    delete stage.dataset.token;
+    mode = next;
+    avatar = next === '3d' ? createAvatar3d(stage) : createAvatar(stage);
+    modeButton.textContent = next === '3d' ? '2D' : '3D';
+  }
+  modeButton.textContent = mode === '3d' ? '2D' : '3D';
+  modeButton.addEventListener('click', () => {
+    writeStored('pont.avatar', mode === '3d' ? '2d' : '3d');
+    useAvatar(mode === '3d' ? '2d' : '3d');
+  });
+  const fallback = new MutationObserver(() => {
+    if (mode === '3d' && stage.dataset.avatar === 'error') useAvatar('2d');
+  });
+  fallback.observe(stage, { attributes: true, attributeFilter: ['data-avatar'] });
+  speedControl.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest('button');
+    if (!button) return;
+    speed = Number(button.dataset.speed);
+    writeStored('pont.speed', speed);
+    speedButtons.forEach((b) => b.classList.toggle('on', b === button));
+  });
   const recognizer = createRecognizer(null);
   const mic = createPushToTalk();
   let pending: RecognizedGloss[] = [];
@@ -220,26 +267,49 @@ export function mountConversation(root: HTMLElement): () => void {
   palette.append(el('button', { type: 'button', class: 'sign-key end', onclick: endUtterance }, 'Fi de frase ⏎'));
 
   // --- Nurse flow ------------------------------------------------------------------------------
-  async function signSentence(text: string, sttMs: number | null = null, sttEngine?: string): Promise<void> {
+  let lastKind: SentenceKind = 'statement';
+
+  /** started: when the nurse let go of the microphone (or pressed Signa), to measure voice -> avatar. */
+  async function signSentence(text: string, sttMs: number | null = null, sttEngine?: string, started = performance.now()): Promise<void> {
     nurseSentence.textContent = text;
     nurseGlosses.textContent = '…';
+    total.textContent = '';
     try {
       const { value, ms } = await catalanToGlosses(text);
       if (!alive) return;
       lastSigned = value.glosses;
+      lastKind = value.sentence ?? 'statement';
       replay.disabled = value.glosses.length === 0;
       showTimings([['Veu → text', sttMs, sttEngine], ['Català → gloses', ms, value.engine]]);
-      await play(value.glosses);
+      await play(value.glosses, started);
     } catch {
       nurseGlosses.textContent = 'No s’ha pogut traduir.';
       beep('error');
     }
   }
 
-  async function play(tokens: SignToken[]): Promise<void> {
-    const chips = tokens.map((t) => el('span', { class: `gloss${t.fingerspell ? ' spelled' : ''}`, title: t.fingerspell ? 'Es lletreja' : '' }, t.label));
+  async function play(tokens: SignToken[], started: number | null = null): Promise<void> {
+    const chips = tokens.map((t) => el('span', {
+      class: `gloss${t.fingerspell ? ' spelled' : ''}`,
+      title: t.fingerspell ? 'Es lletreja' : t.for ? `En lloc de ${t.for}` : '',
+    }, t.label));
     nurseGlosses.replaceChildren(...chips);
-    await avatar.play(tokens, { onToken: (index) => chips.forEach((chip, i) => chip.classList.toggle('current', i === index)) });
+    let first = true;
+    const options = {
+      speed,
+      // Lane A's 3D signer reads it for the face: eyebrows up for yes/no questions, down for wh-questions.
+      sentence: lastKind,
+      onToken: (index: number) => {
+        if (first && started !== null) {
+          const seconds = (performance.now() - started) / 1000;
+          total.textContent = `Veu → avatar ${seconds.toFixed(1).replace('.', ',')} s`;
+          total.dataset.slow = String(seconds > 3);
+        }
+        first = false;
+        chips.forEach((chip, i) => chip.classList.toggle('current', i === index));
+      },
+    };
+    await avatar.play(tokens, options);
     chips.forEach((chip) => chip.classList.remove('current'));
   }
 
@@ -277,6 +347,7 @@ export function mountConversation(root: HTMLElement): () => void {
 
   async function stopTalking(): Promise<void> {
     if (!mic.recording) return;
+    const released = performance.now();
     const wav = await mic.stop();
     cancelAnimationFrame(meterFrame);
     beep('end');
@@ -297,7 +368,7 @@ export function mountConversation(root: HTMLElement): () => void {
         return;
       }
       nurseInput.value = value.text;
-      await signSentence(value.text, ms, value.engine);
+      await signSentence(value.text, ms, value.engine, released);
     } catch {
       talk.dataset.state = 'error';
       (talk.lastElementChild as HTMLElement).textContent = 'Transcripció no disponible: escriu la frase';

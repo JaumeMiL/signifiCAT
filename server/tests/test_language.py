@@ -204,3 +204,31 @@ def test_cat2gloss_drops_function_words_without_a_sign(dirs) -> None:
     body = make(fake, dirs).post("/api/cat2gloss", json={"text": text}).json()
     assert [g["label"] for g in body["glosses"]] == ["TU", "TARGETA", "PAGAR", "PODER"]
     assert body["unknown"] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("Espera aquí, ara ve el metge.", "statement"),
+        ("Em fa mal el cap.", "statement"),
+        ("Tens al·lèrgia a algun medicament?", "yesno"),
+        ("On et fa mal?", "wh"),
+        ("Com et dius?", "wh"),
+        ("Per què has vingut?", "wh"),
+        ("Quants anys tens?", "wh"),
+        ("No m'agrada el peix.", "negation"),
+        ("D'acord, no et donarem penicil·lina.", "negation"),
+        ("Felicitats pel teu aniversari!", "exclamation"),
+    ],
+)
+def test_sentence_kind(text: str, kind: str) -> None:
+    assert language_api.sentence_kind(text) == kind
+
+
+def test_cat2gloss_says_the_sentence_kind_and_status_counts_coverage(dirs) -> None:
+    api = make(AinaClient(api_key="x", offline=True), dirs)
+    body = api.post("/api/cat2gloss", json={"text": "Tens al·lèrgia a algun medicament?"}).json()
+    assert body["sentence"] == "yesno"
+    api.post("/api/cat2gloss", json={"text": "Demà anar cinema"})
+    coverage = api.get("/api/language/status").json()["coverage"]
+    assert coverage["sentences"] == 2 and coverage["glosses"] >= 5 and coverage["spelledShare"] is not None
