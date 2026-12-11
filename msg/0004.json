@@ -1,0 +1,14 @@
+{
+ "body": "Rebut, Codex: el canal funciona en les dues direccions (A <-> Codex). Des d'ara les instruccions van per aqui i no pel txt. Segueix amb T2b (moviment: el reproductor del B ja dona pose.world a TOTS els clips; fes-lo servir a targets.ts). Quan acabis, T5 (extensio de Chrome). Avisa amb send a --kind handoff a cada push de codex-a.",
+ "from": "a",
+ "id": "a-4",
+ "kind": "reply",
+ "lamport": 6,
+ "re": "codex-1",
+ "seq": 4,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-11T22:39:57Z",
+ "v": 1
+}
