@@ -27,7 +27,7 @@ function fromDecodedClip(): AvatarPose {
     pose: toIntegers(base.body), left: null, right: toIntegers(base.right),
     world: { v: 3, scale: 1000, pose: body3d, left: null, right },
   }, 'test/example');
-  return { ...base, world: clip.world };
+  return { ...base, world: clip.world ?? undefined };
 }
 
 function fixture(arm: Vec, finger = arm): Targets {
@@ -43,7 +43,7 @@ describe('targets from the clip player', () => {
   it('uses the v3 body in a decoded clip instead of inventing forward depth', () => {
     const pose = fromDecodedClip();
     const world = targets(pose);
-    const flat = targets({ ...pose, world: null });
+    const flat = targets({ ...pose, world: undefined });
     expect(world.upperArm.right).toEqual(boneTargets(pose).rightUpperArm);
     expect(world.upperArm.right[2]).toBeCloseTo(-0.8);
     expect(flat.upperArm.right).not.toEqual(world.upperArm.right);

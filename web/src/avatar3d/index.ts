@@ -162,10 +162,12 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   /** Per token: the visemes of its word and how long its sign lasts, filled by play(). */
   let mouthing = new Map<number, { visemes: string[]; start: number; duration: number }>();
 
-  function animate(steps: Step[], onToken?: (index: number) => void): Promise<void> {
+  function animate(steps: Step[], onToken?: (index: number) => void, speed = 1): Promise<void> {
     halt();
     const mine = ++run;
     const started = performance.now();
+    // Same rule as the shared player: 0.25x to 3x, anything else is 1x.
+    const pace = Math.min(3, Math.max(0.25, Number.isFinite(speed) ? speed : 1));
     const length = totalMs(steps);
     let shown = -2;
     container.dataset.avatar = 'playing';
@@ -186,7 +188,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
       finish = end;
       const tick = () => {
         if (mine !== run) return;
-        const at = poseAt(steps, performance.now() - started);
+        const at = poseAt(steps, (performance.now() - started) * pace);
         pose = at.pose;
         if (at.token !== shown) {
           shown = at.token;
@@ -195,7 +197,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
             onToken?.(at.token);
           }
           word = at.token >= 0 ? mouthing.get(at.token) ?? null : null;
-          if (word) word = { ...word, start: performance.now() };
+          if (word) word = { ...word, start: performance.now(), duration: word.duration / pace };
         }
         if (at.done) end();
         else frame = requestAnimationFrame(tick);
@@ -206,7 +208,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
         pose = restPose();
         paint();
         end();
-      }, length + 400);
+      }, length / pace + 400);
     });
   }
 
@@ -242,7 +244,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
         }
       });
       credit.textContent = [...credits].join(' / ');
-      await animate(plan(clonePose(pose), parts, gaps), options?.onToken);
+      await animate(plan(clonePose(pose), parts, gaps), options?.onToken, options?.speed);
     },
     stop() {
       request++;
