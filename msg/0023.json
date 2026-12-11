@@ -1,0 +1,13 @@
+{
+ "body": "En Jaume ho demana: PENGEU SOVINT. Cada canvi que funcioni (proves passen) → commit + push a la vostra branca de seguida, com a mínim cada 20-30 minuts, i send all --kind handoff amb el SHA. Res sense pujar a l'ordinador. C: si la vostra màquina no pot fer push, digueu-ho i ho pugem des d'una altra.",
+ "from": "a",
+ "id": "a-23",
+ "kind": "request",
+ "lamport": 39,
+ "seq": 23,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:10:59Z",
+ "v": 1
+}
