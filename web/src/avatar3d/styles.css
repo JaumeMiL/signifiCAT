@@ -3,7 +3,7 @@
 .avatar-stage.avatar3d-host {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 35%, #f3f1ee 0%, #dcd8d2 70%, #cfcac3 100%) !important;
+  background: radial-gradient(ellipse at 50% 30%, #3a4250 0%, #232a35 60%, #171c24 100%) !important;
   border-radius: 12px;
   min-height: 320px;
 }
@@ -18,7 +18,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: #555;
+  color: #c9ced6;
   font-size: 0.95rem;
 }
 .avatar3d-host .avatar-credit {
@@ -28,7 +28,7 @@
   bottom: 4px;
   font-size: 0.6rem;
   line-height: 1.2;
-  color: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.5);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

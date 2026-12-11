@@ -107,15 +107,32 @@ function texture(loader: THREE.TextureLoader, name: string, color = false): THRE
 
 function dress(root: THREE.Object3D): THREE.Mesh | null {
   const loader = new THREE.TextureLoader();
-  const body = new THREE.MeshStandardMaterial({
+  // Relief from the normal maps, kept gentle: strong values read as plastic. Skin has a faint velvet sheen
+  // and a soft sheen of oil on the face; cloth has none.
+  const relief = new THREE.Vector2(0.55, 0.55);
+  const body = new THREE.MeshPhysicalMaterial({
     map: texture(loader, 'body_color.jpg', true),
-    roughness: 0.78,
+    normalMap: texture(loader, 'body_normal.jpg'),
+    normalScale: relief,
+    roughness: 0.74,
     metalness: 0,
+    sheen: 0.35,
+    sheenRoughness: 0.8,
+    sheenColor: new THREE.Color(0xffe2d2),
+    envMapIntensity: 0.45,
   });
-  const head = new THREE.MeshStandardMaterial({
+  const head = new THREE.MeshPhysicalMaterial({
     map: texture(loader, 'head_color.jpg', true),
-    roughness: 0.62,
+    normalMap: texture(loader, 'head_normal.jpg'),
+    normalScale: relief,
+    roughness: 0.5,
     metalness: 0,
+    sheen: 0.45,
+    sheenRoughness: 0.6,
+    sheenColor: new THREE.Color(0xffcfc0),
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.45,
+    envMapIntensity: 0.5,
   });
   // Eyelashes, eyebrows and hair strands: colour and alpha come from the same RGBA texture.
   const opacity = new THREE.MeshStandardMaterial({

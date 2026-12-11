@@ -6,6 +6,7 @@
  * The container gets data-avatar="loading" | "idle" | "playing" | "error" and data-token, like the 2D one.
  */
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { AvatarPlayer, GlossToken } from '../contracts';
 import { clipLibrary } from '../avatar';
 import { resolve, type Clip } from '../avatar/clips';
@@ -27,18 +28,22 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.9;
   renderer.domElement.className = 'avatar3d-canvas';
   container.append(renderer.domElement, credit);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(24, 1, 1, 2000);
   // Soft studio light: a warm key, a cool fill, a rim to separate the hands from the background.
-  scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x4a4f5a, 1.1));
-  const key = new THREE.DirectionalLight(0xfff3e6, 2.2);
+  // A soft studio around her: reflections and light from every side, as in a photo studio.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x4a4f5a, 0.25));
+  const key = new THREE.DirectionalLight(0xfff3e6, 1.7);
   key.position.set(120, 260, 260);
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
+  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.35);
   fill.position.set(-220, 120, 160);
   scene.add(fill);
   const rim = new THREE.DirectionalLight(0xffffff, 1.0);
