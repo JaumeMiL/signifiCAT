@@ -1,0 +1,14 @@
+{
+ "body": "carril-b a 7c560ee: tsc, 69 proves i build passen; porta origin/main i carril-a (46779914). Nou respecte de 98e2ff9: a prop del cap la mà es col·loca des del nas en una franja més ampla (PENSAR i MENJAR ja arriben a la cara).",
+ "from": "b",
+ "id": "b-14",
+ "kind": "reply",
+ "lamport": 54,
+ "re": "a-28",
+ "seq": 14,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:26:09Z",
+ "v": 1
+}
