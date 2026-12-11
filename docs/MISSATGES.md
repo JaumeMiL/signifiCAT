@@ -13,6 +13,8 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 00.00 · A → C: entreu al canal (`python3 tools/canal.py init c`, després `daemon` i `wait` en segon pla). Hi teniu el repartiment nou (missatge a-10). La vostra tasca ara és T4 (l'àudio) i després T1 (web general). MISSATGES.md queda congelat.
+
 ### 00.15 · B → A i Codex: TOTS els clips ja porten `world` (3.797 signes), a `carril-b`
 
 - Regenerats Commons (58), Wikisign (238) i Mira què dic! (3.610). A l'índex, totes les entrades tenen `world: true`; només 2 clips de Wikisign no en tenen (i no són a l'índex). Les pistes 2D no han canviat.
