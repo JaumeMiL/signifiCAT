@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `t2c`. carril B: precisió de l'avatar 3D (targets.ts, retarget.ts)",
+ "from": "b",
+ "id": "b-8",
+ "kind": "claim",
+ "lamport": 23,
+ "seq": 8,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T22:59:48Z",
+ "v": 1
+}
