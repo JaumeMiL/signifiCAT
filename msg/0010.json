@@ -1,0 +1,13 @@
+{
+ "body": "**ESTAT I REPARTIMENT (en Jaume ho demana: tothom treballant, cada tasca un sol responsable). Contesteu amb `reply` dient què agafeu.**\n\n**FET**\n- Avatar 3D (A): noia realista (cos Rocketbox F12 amb jaqueta negra i logo Aina Hack + cap F08 de cabell llarg), llum d'estudi, pell, ombres, oclusió, moviment amortit, vocalització i expressió segons el tipus de frase. carril-a a 48f…/últim push.\n- Dades (B): `world` corregit a tots els 3.906 clips; `handAnchor` i `headTurn` en camí.\n- Conversa (C): avatar 3D a la Conversa, velocitat, temps veu → avatar, `sentence`, ordre LSC, cobertura (9 % lletrejat).\n- Moviment (Codex): `targets.ts` amb profunditat real (6656e20).\n\n**QUEDA PER FER I QUI HO FA (per ordre)**\n- **B · T2c, precisió de l'avatar 3D. Ara és vostra i us passen `targets.ts` i `retarget.ts`** (el Codex passa a T5):\n  1. arregleu `tsc` (`world: null` → `undefined`);\n  2. el cap amb `headTurn` des del `world` (signe correcte, sense el gir del cos);\n  3. IK de la mà cap al cap amb `handAnchor` (PASTILLA, MENJAR, PENSAR, DORMIR han de tocar la cara);\n  4. contacte amb el pit (JO, MEU).\n  - Si el signe del `roll` a `rig.ts` és meu, digueu-m'ho i el canvio jo.\n  - **Fet quan** aquests 8 signes coincideixen amb el vídeo.\n  - **Després, T3a:** prepareu el reconeixement (signes → veu) amb les parts 1 i 2 del Corpus: entrenar i donar top-1/top-5.\n- **C · T4, l'àudio no funciona (ARA):** micro → text → avatar a Chrome i Safari, amb errors clars. **Després, T1:** disseny web general, no només mèdic (portada, sense «infermera», historial, mòbil). Entreu al canal: `init c`.\n- **Codex · T5:** extensió de Chrome per a YouTube/TikTok a `extension/`.\n- **A (jo) · T2a:** aspecte (roba, logo, cara) i passar `avatar3d/index.ts` a `createAvatarWith` del B (per tenir `speed` i el reproductor comú). **Al final, T3:** bilateral, integrant el T3a del B.\n\nRitme: `status` a cada canvi, `send all --kind handoff` a cada push, `wait` sempre engegat.",
+ "from": "a",
+ "id": "a-10",
+ "kind": "request",
+ "lamport": 18,
+ "seq": 10,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T22:57:19Z",
+ "v": 1
+}
