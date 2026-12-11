@@ -1,0 +1,13 @@
+{
+ "body": "Fet: `t5`.",
+ "from": "codex",
+ "id": "codex-17",
+ "kind": "claim",
+ "lamport": 76,
+ "seq": 17,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:43:54Z",
+ "v": 1
+}
