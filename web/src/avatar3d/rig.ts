@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
-import type { Side, Targets, Vec } from './targets';
+import { solveArm, type Side, type Targets, type Vec } from './targets';
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}avatar3d/`;
 
@@ -28,6 +28,7 @@ interface SideRig {
   middle: THREE.Bone;
   index: THREE.Bone;
   little: THREE.Bone;
+  contactPoints: THREE.Object3D[];
 }
 
 export interface Rig {
@@ -39,6 +40,7 @@ export interface Rig {
   /** Mesh with facial blend shapes, if any. */
   face: THREE.Mesh | null;
   chest: THREE.Bone | null;
+  pelvis: THREE.Bone | null;
   /** Last pose shown, per bone, for smoothing; and when it was shown. */
   shown: Map<THREE.Bone, THREE.Quaternion>;
   shownAt: number;
@@ -81,14 +83,18 @@ function sideRig(root: THREE.Object3D, side: Side): SideRig {
       return { bone, child };
     }),
   );
+  const middle = finger(2, 0);
+  const index = finger(1, 0);
+  const little = finger(4, 0);
   return {
     upperArm: { bone: upper, child: fore },
     lowerArm: { bone: fore, child: hand },
     hand,
     fingers,
-    middle: finger(2, 0),
-    index: finger(1, 0),
-    little: finger(4, 0),
+    middle,
+    index,
+    little,
+    contactPoints: [hand, index, middle, little, ...fingers.map(chain => chain[2].child)],
   };
 }
 
@@ -334,6 +340,7 @@ export async function loadRig(): Promise<Rig> {
   const head = findBone(root, 'Bip01 Head');
   const neck = findBone(root, 'Bip01 Neck');
   const chest = findBone(root, 'Bip01 Spine2', 'Bip01 Spine1');
+  const pelvis = findBone(root, 'Bip01 Pelvis');
   const y = (o: THREE.Object3D | null, fallback: number) =>
     o ? o.getWorldPosition(new THREE.Vector3()).y : fallback;
   const headY = y(head, 160);
@@ -363,6 +370,7 @@ export async function loadRig(): Promise<Rig> {
     rest,
     face,
     chest,
+    pelvis,
     shown: new Map(),
     shownAt: -1,
     speed,
@@ -489,6 +497,62 @@ export function applyTargets(rig: Rig, t: Targets, seconds = 0, headExtra = { no
   }
   settle(rig, seconds);
   rig.root.updateMatrixWorld(true);
+  keepHandsInFront(rig);
+}
+
+const _center = new THREE.Vector3();
+const _point = new THREE.Vector3();
+const _wrist = new THREE.Vector3();
+const _elbow = new THREE.Vector3();
+const _shoulder = new THREE.Vector3();
+const _palm = new THREE.Quaternion();
+
+/** Check the displayed bones again after smoothing using the avatar's own torso and arm lengths. */
+function keepHandsInFront(rig: Rig): void {
+  if (!rig.chest || !rig.pelvis) return;
+  _center.setFromMatrixPosition(rig.sides.left.upperArm.bone.matrixWorld);
+  _point.setFromMatrixPosition(rig.sides.right.upperArm.bone.matrixWorld);
+  const width = _center.distanceTo(_point);
+  if (width < 1e-6) return;
+  _center.lerp(_point, 0.5);
+  const top = _center.y - 0.04 * width;
+  const bottom = _point.setFromMatrixPosition(rig.pelvis.matrixWorld).y + 0.04 * width;
+  const frontCenter = _point.setFromMatrixPosition(rig.chest.matrixWorld).z;
+  for (const side of ['left', 'right'] as const) {
+    const s = rig.sides[side];
+    let lift = 0;
+    for (const joint of s.contactPoints) {
+      _point.setFromMatrixPosition(joint.matrixWorld);
+      const x = (_point.x - _center.x) / (0.48 * width);
+      const y = Math.max(bottom - _point.y, _point.y - top, 0) / (0.17 * width);
+      const radiusSq = x * x + y * y;
+      if (radiusSq < 1) {
+        const front = frontCenter + 0.39 * width * Math.sqrt(1 - radiusSq);
+        lift = Math.max(lift, front - _point.z);
+      }
+    }
+    if (lift < 1e-4 * width) continue;
+
+    _shoulder.setFromMatrixPosition(s.upperArm.bone.matrixWorld);
+    _elbow.setFromMatrixPosition(s.lowerArm.bone.matrixWorld);
+    _wrist.setFromMatrixPosition(s.hand.matrixWorld);
+    const upper = _shoulder.distanceTo(_elbow);
+    const fore = _elbow.distanceTo(_wrist);
+    _elbow.sub(_shoulder).normalize();
+    _wrist.z += lift;
+    const goal = solveArm(_shoulder.toArray(), _wrist.toArray(), _elbow.toArray(), true, upper, fore);
+
+    // Keep the displayed palm orientation and finger shape when moving the arm.
+    s.hand.getWorldQuaternion(_palm);
+    aim(s.upperArm.bone, s.upperArm.child, goal.upper);
+    aim(s.lowerArm.bone, s.lowerArm.child, goal.fore);
+    s.hand.parent!.getWorldQuaternion(_pw).invert();
+    s.hand.quaternion.copy(_pw.multiply(_palm));
+    s.hand.updateMatrixWorld(true);
+    for (const bone of [s.upperArm.bone, s.lowerArm.bone, s.hand]) {
+      rig.shown.get(bone)?.copy(bone.quaternion);
+    }
+  }
 }
 
 const _r = new THREE.Quaternion();

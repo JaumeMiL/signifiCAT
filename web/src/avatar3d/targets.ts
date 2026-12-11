@@ -82,9 +82,10 @@ function arm(shoulder: Vec, wrist2d: Vec, side: 1 | -1): ArmTargets {
 }
 
 /** A two-bone solution with an elbow pole. A collision correction keeps its forward clearance at full reach. */
-function solveArm(shoulder: Vec, goal: Vec, hint: Vec, preserveDepth = false): ArmTargets {
+export function solveArm(shoulder: Vec, goal: Vec, hint: Vec, preserveDepth = false,
+  upper = UPPER, fore = FORE): ArmTargets {
   let toGoal = sub(goal, shoulder);
-  const reach = (UPPER + FORE) * 0.999;
+  const reach = (upper + fore) * 0.999;
   if (preserveDepth) {
     const [x, y, z] = toGoal;
     const depth = Math.max(-reach, Math.min(reach, z));
@@ -94,9 +95,9 @@ function solveArm(shoulder: Vec, goal: Vec, hint: Vec, preserveDepth = false): A
   }
   const distance = Math.hypot(...toGoal);
   const u: Vec = distance > 1e-6 ? norm(toGoal) : [0, -1, 0];
-  const d = Math.min(Math.max(distance, Math.abs(UPPER - FORE) + 1e-3), reach);
-  const along = (UPPER * UPPER - FORE * FORE + d * d) / (2 * d);
-  const out = Math.sqrt(Math.max(0, UPPER * UPPER - along * along));
+  const d = Math.min(Math.max(distance, Math.abs(upper - fore) + 1e-3), reach);
+  const along = (upper * upper - fore * fore + d * d) / (2 * d);
+  const out = Math.sqrt(Math.max(0, upper * upper - along * along));
   let pole = norm(add(hint, u, -dot(hint, u)));
   if (Math.hypot(...pole) < 1e-6) {
     const fallback: Vec = Math.abs(u[1]) < 0.9 ? [0, -1, 0] : [1, 0, 0];
