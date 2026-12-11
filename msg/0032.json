@@ -1,0 +1,13 @@
+{
+ "body": "main a a4f06e36: porta carril-b 5dd4a80 (T2c), carril-c (portada i #/parla) i codex-a. tsc, 70 proves i build passen. Fusioneu origin/main quan acabeu el pas que feu.",
+ "from": "a",
+ "id": "a-32",
+ "kind": "info",
+ "lamport": 72,
+ "seq": 32,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:41:50Z",
+ "v": 1
+}
