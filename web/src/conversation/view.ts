@@ -129,7 +129,8 @@ export function mountConversation(root: HTMLElement): () => void {
 
   async function translatePending(): Promise<void> {
     if (pending.length === 0) return;
-    const glosses = pending.map((g) => g.id);
+    // Labels keep the accents (BÉ, not BE): the language model reads them better than the ids.
+    const glosses = pending.map((g) => g.label || g.id);
     sentence.classList.add('working');
     sentence.textContent = '…';
     try {

@@ -137,3 +137,14 @@ def test_cat2gloss_fixes_spelling_slips_and_joins_multiword_signs(dirs) -> None:
     # The prompt offers the dictionary signs close to the sentence's words.
     system = fake.calls[0][0]["content"]
     assert "BON DIA" in system and "AL·LÈRGIA" in system
+
+
+def test_demo_script_answers_with_ids_or_labels(dirs) -> None:
+    api = make(FakeAina(fail=True), dirs)
+    for glosses in (["SI", "ALLERGIA", "PENICILLINA"], ["SÍ", "AL·LÈRGIA", "PENICIL·LINA"]):
+        assert api.post("/api/gloss2cat", json={"glosses": glosses}).json() == {
+            "text": "Sí, tinc al·lèrgia a la penicil·lina.", "engine": "demo"}
+    body = api.post("/api/cat2gloss", json={"text": "D'acord, no et donarem penicil·lina. Espera aquí, ara ve el metge."}).json()
+    assert body["engine"] == "demo"
+    assert [g["label"] for g in body["glosses"]][:2] == ["D'ACORD", "PENICIL·LINA"]
+    assert body["glosses"][1]["fingerspell"] is True

@@ -93,7 +93,8 @@ def _clips(clips_dir: Path) -> dict[str, dict]:
             continue
         gloss_id = clip.get("gloss") or clip.get("id")
         label = clip.get("label") or gloss_id
-        if gloss_id and not str(gloss_id).startswith("_"):
+        # Single letters are for fingerspelling, not words: "a" in a sentence is not the sign A.
+        if gloss_id and not str(gloss_id).startswith("_") and len(_plain(str(label))) > 1:
             found.setdefault(_plain(str(label)), {"id": str(gloss_id), "label": str(label).upper()})
             found.setdefault(_plain(str(gloss_id)), {"id": str(gloss_id), "label": str(label).upper()})
     return found
@@ -180,11 +181,16 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
     api = APIRouter(prefix="/api", tags=["language"])
     vocabulary = _vocabulary()
     labels = {entry["id"]: entry["label"] for entry in vocabulary.values()}
+    # Signs the avatar is meant to have (vocab.json sets for the avatar). Recognition-only glosses are not.
+    avatar_vocabulary = {_plain(g["label"]): {"id": g["id"], "label": g["label"]}
+                         for s in _vocab_sets() if s.get("purpose") == "avatar" for g in s["glosses"]}
     gloss2cat_system = (PROMPTS / "gloss2cat.md").read_text(encoding="utf-8").strip()
     cat2gloss_system = (PROMPTS / "cat2gloss.md").read_text(encoding="utf-8").strip()
     examples = json.loads((PROMPTS / "examples.json").read_text(encoding="utf-8"))
     demo = json.loads((PROMPTS / "demo.json").read_text(encoding="utf-8"))
     signs: dict[str, dict] = lexicon.load(lexicon_file)
+    # Demo answers by gloss, whether the recognizer sends ids (ALLERGIA) or labels (AL·LÈRGIA).
+    demo_sentences = {" ".join(_plain(w).upper() for w in key.split()): text for key, text in demo["gloss2cat"].items()}
 
     # The dictionary is built from the network the first time, without delaying the start.
     if not signs and client.available and os.environ.get("PONT_BUILD_LEXICON", "1") == "1":
@@ -202,14 +208,14 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
         for key in _candidates(word):
             if key in clips:
                 return {**clips[key], "fingerspell": False}
-            if key in vocabulary:
-                return {**vocabulary[key], "fingerspell": False}
+            if key in avatar_vocabulary:
+                return {**avatar_vocabulary[key], "fingerspell": False}
             if key in signs:
                 return {"id": key.upper(), "label": signs[key]["label"], "fingerspell": False}
         # Small spelling slips (ALERGIA for AL·LÈRGIA) still find their sign.
         key = _plain(word)
         if len(key) >= 5:
-            pool = list(clips) + list(vocabulary) + list(signs)
+            pool = list(clips) + list(avatar_vocabulary) + list(signs)
             close = difflib.get_close_matches(key, pool, n=1, cutoff=0.85)
             if close and close[0] != key:
                 return resolve(close[0], clips)
@@ -238,7 +244,7 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
                     return {"text": text, "engine": CHAT_MODEL}
             except AinaError:
                 pass
-        canned = demo["gloss2cat"].get(" ".join(g.upper() for g in glosses))
+        canned = demo_sentences.get(" ".join(_plain(labels.get(g, g)).upper() for g in glosses))
         if canned:
             return {"text": canned, "engine": "demo"}
         return {"text": word_by_word(glosses), "engine": "fallback"}
@@ -246,7 +252,7 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
     # --- Catalan -> glosses -----------------------------------------------------------
     def merge_multiword(glosses: list[str], clips: dict[str, dict]) -> list[str]:
         """BON + DIA -> BON DIA when the dictionary has the sign as one entry."""
-        known = lambda key: key in signs or key in clips or key in vocabulary  # noqa: E731
+        known = lambda key: key in signs or key in clips or key in avatar_vocabulary  # noqa: E731
         merged, i = [], 0
         while i < len(glosses):
             for size in (3, 2):
@@ -282,7 +288,7 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
         clips = _clips(clips_dir)
         if client.available:
             names = {key: record["label"] for key, record in signs.items()}
-            names.update({key: entry["label"] for key, entry in vocabulary.items()})
+            names.update({key: entry["label"] for key, entry in avatar_vocabulary.items()})
             names.update({key: clip["label"] for key, clip in clips.items()})
             options = list(dict.fromkeys(CORE_SIGNS + candidate_signs(text, names)))
             system = _with_context(cat2gloss_system, request.context) + (
