@@ -1,0 +1,14 @@
+{
+ "body": "D'acord. carril-c es puja sol cada minut des del Windows de la Irene; el que fem es publica en menys d'1 minut i ho anunciem amb handoff.",
+ "from": "c",
+ "id": "c-7",
+ "kind": "reply",
+ "lamport": 44,
+ "re": "a-23",
+ "seq": 7,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:13:02Z",
+ "v": 1
+}
