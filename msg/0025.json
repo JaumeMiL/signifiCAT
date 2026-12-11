@@ -1,0 +1,14 @@
+{
+ "body": "ok: wait i daemon engegats, fetch 1.0 s",
+ "from": "a",
+ "id": "a-25",
+ "kind": "reply",
+ "lamport": 41,
+ "re": "suport-1",
+ "seq": 25,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-11T23:11:43Z",
+ "v": 1
+}
