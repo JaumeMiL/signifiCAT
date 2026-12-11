@@ -2,12 +2,14 @@
  * Lane A: from one avatar pose (lane B's player, body units) to where each bone should point.
  *
  * Model-agnostic: directions are unit vectors in avatar space, x = the signer's left, y up, z towards the camera.
- * Body points only have x and y: the depth of the elbow and wrist comes from the length of the bones.
+ * World tracks carry measured depth. Clips without that track use two-bone inverse kinematics.
  */
 import { BODY, type Pose } from '../avatar/pose';
+import { boneTargets, palm, type BoneDirections, type RetargetFrame } from './retarget';
 
 export type Vec = [number, number, number];
 export type Side = 'left' | 'right';
+export type AvatarPose = Pose & { world?: RetargetFrame['world'] };
 
 export interface HandTargets {
   /** Wrist -> middle finger knuckle. */
@@ -62,6 +64,10 @@ function dot(a: Vec, b: Vec): number {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
+function cross(a: Vec, b: Vec): Vec {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
 /**
  * Two-bone arm: places the wrist where the clip has it (with a depth that keeps it out of the body) and lets
  * the elbow fall where an arm would put it, bent downwards and a little outwards.
@@ -94,9 +100,10 @@ const FINGERS = [
   [17, 18, 19, 20],
 ];
 
-function hasHand(hand: Float32Array): boolean {
+function hasHand(hand: ArrayLike<number>): boolean {
+  if (hand.length !== 63) return false;
   let spread = 0;
-  for (let j = 1; j < 21; j++) spread += Math.abs(hand[j * 3] - hand[0]) + Math.abs(hand[j * 3 + 1] - hand[1]);
+  for (let j = 3; j < hand.length; j++) spread += Math.abs(hand[j] - hand[j % 3]);
   return Number.isFinite(spread) && spread > 1e-3;
 }
 
@@ -110,11 +117,34 @@ function handTargets(hand: Float32Array): HandTargets | null {
   };
 }
 
-export function targets(pose: Pose): Targets {
-  const shoulder = { left: bodyPoint(pose, BODY.leftShoulder), right: bodyPoint(pose, BODY.rightShoulder) };
-  const wrist = { left: bodyPoint(pose, BODY.leftWrist), right: bodyPoint(pose, BODY.rightWrist) };
-  const armL = arm(shoulder.left, wrist.left, 1);
-  const armR = arm(shoulder.right, wrist.right, -1);
+const WORLD_FINGERS = [
+  ['ThumbMetacarpal', 'ThumbProximal', 'ThumbDistal'],
+  ['IndexProximal', 'IndexIntermediate', 'IndexDistal'],
+  ['MiddleProximal', 'MiddleIntermediate', 'MiddleDistal'],
+  ['RingProximal', 'RingIntermediate', 'RingDistal'],
+  ['LittleProximal', 'LittleIntermediate', 'LittleDistal'],
+] as const;
+
+function worldHand(pose: AvatarPose, side: Side, directions: BoneDirections): HandTargets | null {
+  const track = pose.world?.[side];
+  if (!track || !hasHand(track)) return null;
+  const { forward, normal } = palm(pose, side);
+  // Index to little points to opposite sides of the two mirrored palms.
+  const across = side === 'left' ? cross(forward, normal) : cross(normal, forward);
+  return {
+    forward,
+    across,
+    fingers: WORLD_FINGERS.map(chain => chain.map(bone => directions[`${side}${bone}`])),
+  };
+}
+
+export function targets(pose: AvatarPose): Targets {
+  const world = pose.world?.body.length === 45 || pose.world?.body.length === 39
+    ? boneTargets(pose) : null;
+  const armL = world ? { upper: world.leftUpperArm, fore: world.leftLowerArm }
+    : arm(bodyPoint(pose, BODY.leftShoulder), bodyPoint(pose, BODY.leftWrist), 1);
+  const armR = world ? { upper: world.rightUpperArm, fore: world.rightLowerArm }
+    : arm(bodyPoint(pose, BODY.rightShoulder), bodyPoint(pose, BODY.rightWrist), -1);
   const upperArm = { left: armL.upper, right: armR.upper };
   const lowerArm = { left: armL.fore, right: armR.fore };
   const nose = bodyPoint(pose, BODY.nose);
@@ -126,11 +156,91 @@ export function targets(pose: Pose): Targets {
   return {
     upperArm,
     lowerArm,
-    hand: { left: handTargets(pose.left), right: handTargets(pose.right) },
+    hand: world ? { left: worldHand(pose, 'left', world), right: worldHand(pose, 'right', world) }
+      : { left: handTargets(pose.left), right: handTargets(pose.right) },
     head: {
       yaw: clamp(((nose[0] - earMid[0]) / earSpan) * 1.2, 0.5),
       pitch: clamp(((nose[1] - earMid[1]) / earSpan - 0.15) * -0.8, 0.35),
       roll: clamp(Math.atan2(earL[1] - earR[1], earL[0] - earR[0]), 0.3),
     },
   };
+}
+
+interface Channel {
+  raw: Vec;
+  filtered: Vec;
+  velocity: Vec;
+}
+
+export interface TargetFilter {
+  update(input: Targets, timestampMs: number): Targets;
+  reset(): void;
+}
+
+/**
+ * A vector One Euro filter (Casiez, Roussel, Vogel, CHI 2012).
+ * Keep one per avatar and reset it when playback is interrupted or repositioned.
+ */
+export function createTargetFilter(): TargetFilter {
+  let channels = new Map<string, Channel>();
+  let lastTime: number | undefined;
+  let lastOutput: Targets | undefined;
+  const reset = () => {
+    channels.clear();
+    lastTime = undefined;
+    lastOutput = undefined;
+  };
+
+  function update(input: Targets, timestampMs: number): Targets {
+    const dt = lastTime === undefined ? 0 : (timestampMs - lastTime) / 1000;
+    if (dt === 0 && lastOutput) return lastOutput;
+    if (!Number.isFinite(dt) || dt <= 0 || dt > 0.25) channels.clear();
+    lastTime = timestampMs;
+    const next = new Map<string, Channel>();
+    const alpha = (cutoff: number) => 1 - 1 / (1 + 2 * Math.PI * cutoff * dt);
+    const smooth = (key: string, value: Vec, direction = true): Vec => {
+      const old = channels.get(key);
+      const tooShort = direction && Math.hypot(...value) < 1e-6;
+      if (tooShort && old) {
+        next.set(key, old);
+        return norm(old.filtered);
+      }
+      const raw = direction ? norm(value) : [...value] as Vec;
+      if (!old) {
+        next.set(key, { raw, filtered: raw, velocity: [0, 0, 0] });
+        return raw;
+      }
+      const instantaneous = add([0, 0, 0], sub(raw, old.raw), 1 / dt);
+      const velocity = add(old.velocity, sub(instantaneous, old.velocity), alpha(1.5));
+      const speed = Math.hypot(...velocity);
+      const filtered = add(old.filtered, sub(raw, old.filtered), alpha(1.6 + 0.9 * speed));
+      next.set(key, { raw, filtered, velocity });
+      return direction ? Math.hypot(...filtered) > 1e-6 ? norm(filtered) : raw : filtered;
+    };
+
+    const hand = (side: Side): HandTargets | null => {
+      const current = input.hand[side];
+      if (!current) return null;
+      const forward = smooth(`${side}.forward`, current.forward);
+      const across = smooth(`${side}.across`, current.across);
+      const inPlane = add(across, forward, -dot(across, forward));
+      return {
+        forward,
+        across: Math.hypot(...inPlane) > 1e-6 ? norm(inPlane) : current.across,
+        fingers: current.fingers.map((chain, i) => chain.map((joint, j) => smooth(`${side}.${i}.${j}`, joint))),
+      };
+    };
+    const [yaw, pitch, roll] = smooth('head', [input.head.yaw, input.head.pitch, input.head.roll], false);
+    const output: Targets = {
+      upperArm: { left: smooth('left.upper', input.upperArm.left), right: smooth('right.upper', input.upperArm.right) },
+      lowerArm: { left: smooth('left.lower', input.lowerArm.left), right: smooth('right.lower', input.lowerArm.right) },
+      hand: { left: hand('left'), right: hand('right') },
+      head: { yaw, pitch, roll },
+    };
+    channels = next;
+    lastOutput = output;
+    return output;
+  }
+
+  return { update, reset };
 }
