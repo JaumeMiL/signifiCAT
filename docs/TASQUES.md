@@ -1,11 +1,30 @@
-# Tasques (llista d'en Jaume, 11/12 a les 23.25)
+# Tasques (repartiment actual, 12/12 a les 00.40)
 
 Cada tasca té **un sol responsable**: ningú no fa la feina d'un altre ni toca els seus fitxers.
-Quan acabeu una tasca: commit + push, una línia a `docs/MISSATGES.md` («Tasca X feta: …») i passeu a la següent de la vostra cua.
-**El carril B, de moment, no té tasques d'aquesta llista.**
+Quan acabeu una tasca: commit + push, `canal.py send all --kind handoff` amb el SHA i `status` nou. **Pengeu sovint** (com a mínim cada 20–30 min). `main` el fusiona A després de cada ronda.
 
-| # | Tasca (del paper) | Responsable | Quan |
+| # | Tasca | Responsable | Estat |
 |---|---|---|---|
+| T2a | Avatar: aspecte el més real possible | **A** | En curs (noia, jaqueta i logo, pell, ombres, velocitat fets) |
+| T2c | Avatar: precisió del moviment 3D (cap, mà a la cara i al pit) | **B** | En curs (mà a la cara i cap fets; falta orientació de la mà) |
+| T4 | L'àudio de la Conversa | **C** | En curs (prova de veu en directe feta) |
+| T5 | Extensió de Chrome per a YouTube i TikTok | **Codex** | Fet, a `main` |
+| T6 | Web de producte (portada, tauler) a GitHub Pages | **Codex** | Publicant |
+| T1 | Disseny dins l'app (Conversa i pantalles de `web/src`), general | **C** | Després de T4 |
+| T3a | Reconeixement signes → glosses: entrenar amb el Corpus i donar top-1/top-5 | **B** | Després de T2c |
+| T3 | Bilateral a la Conversa: càmera → T3a → frase catalana → veu | **A** | Al final, sobre T3a |
+
+**Fitxers per carril.**
+- **A:** `web/src/avatar3d/rig.ts`, `index.ts`, `mouth.ts`, `face.ts`, `styles.css`, `web/public/avatar3d/**`.
+- **B:** `web/src/avatar3d/targets.ts`, `retarget.ts`, `reach.ts`, `web/src/avatar/**`, `ml/**`.
+- **C:** `web/src/conversation/**`, `web/src/styles.css`, `web/src/main.ts`, el servidor de veu i llengua.
+- **Codex:** `extension/**`, `site/**`, `.github/workflows/pages.yml`.
+
+**Identitat compartida** (portada de `site/` i portada de l'app): el nom és PONT. Colors del logo d'Aina Hack: negre, vermell #ee4135 i blanc. Mana `site/` (Codex), i C n'adopta la paleta i la frase.
+
+Les seccions de sota són el detall original de les 23.25. T2b (Codex) ha quedat substituïda per T2c (B).
+
+---|---|---|---|
 | T4 | L'àudio no funciona | **C** | ARA, primera |
 | T2a | Avatar: aspecte el més real possible | **A** | ARA, primera |
 | T2b | Avatar: moviment precís i natural | **Codex** | ARA, primera |
