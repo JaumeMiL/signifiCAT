@@ -11,9 +11,9 @@ Repartit en tres, ~1,5 hores.
 |---|---|---|---|
 | 0 | carril A | 48 | ~5.090 |
 | 1 | carril B | 50 | ~5.090 |
-| 2 | carril C | 49 | ~5.090 |
+| 2 | qui acabi primer (A o B) | 49 | ~5.090 |
 
-## Què ha de fer cada ordinador (carril B: `--shard 1`, carril C: `--shard 2`)
+## Què ha de fer cada ordinador (carril B: `--shard 1`; la 2, qui acabi primer)
 
 No cal canviar de branca: un worktree a part amb `carril-a`.
 
