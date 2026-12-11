@@ -2,15 +2,16 @@
 .conversation {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  grid-template-rows: 1fr auto;
+  gap: 16px 20px;
   height: 100%;
-  padding: 20px 24px;
+  padding: 18px 24px 12px;
 }
 
 .conversation section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-height: 0;
   padding: 18px;
   background: var(--surface);
@@ -18,37 +19,245 @@
   border-radius: var(--radius);
 }
 
+.conversation section > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .conversation h2 {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
-.conversation .glosses {
-  min-height: 28px;
+.conversation .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.conversation .grow {
+  flex: 1;
+}
+
+.conversation button.ghost {
+  background: transparent;
+  border-color: var(--line);
+}
+
+.conversation button.small {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.conversation button.big {
+  padding: 12px 26px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Glosses: what was signed, as chips. */
+.conversation .gloss-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.conversation .gloss {
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--sign) 45%, transparent);
+  border-radius: 8px;
   color: var(--sign);
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
+.conversation .gloss.unsure {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+.conversation .gloss.unsure::after {
+  content: ' ?';
+}
+
+.conversation .gloss.spelled {
+  border-color: var(--line);
+  color: var(--rest);
+  letter-spacing: 0.18em;
+}
+
+.conversation .gloss.current {
+  background: var(--sign);
+  color: #10161c;
+}
+
+/* The patient's sentence is what the nurse reads: as large as fits. */
 .conversation .sentence {
-  font-size: 28px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 120px;
+  font-size: clamp(28px, 3.4vw, 46px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.conversation .sentence.working {
+  color: var(--muted);
+}
+
+.conversation .confirm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--sign);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sign) 12%, transparent);
+}
+
+.conversation .confirm[hidden] {
+  display: none;
+}
+
+.conversation .confirm .question {
+  flex: 1;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.conversation .palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.conversation .palette[hidden] {
+  display: none;
+}
+
+.conversation .sign-key {
+  padding: 6px 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
-.conversation form {
+.conversation .sign-key.end {
+  border-color: var(--sign);
+}
+
+/* Nurse half. */
+.conversation .talk-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.conversation .talk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  border: 2px solid var(--rest);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--rest) 10%, transparent);
+  font-size: 20px;
+  font-weight: 800;
+  touch-action: none;
+  user-select: none;
+}
+
+.conversation .talk-icon {
+  font-size: 30px;
+}
+
+.conversation .talk[data-state='listening'] {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 18%, transparent);
+}
+
+.conversation .talk[data-state='working'] {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+
+.conversation .talk[data-state='error'] {
+  border-color: var(--bad);
+}
+
+.conversation .meter {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.conversation .meter-fill {
+  width: 0;
+  height: 100%;
+  background: var(--bad);
+  transition: width 60ms linear;
+}
+
+.conversation .nurse-form {
   display: flex;
   gap: 8px;
 }
 
-.conversation form input {
+.conversation .nurse-form input {
   flex: 1;
+}
+
+.conversation .nurse-sentence {
+  min-height: 28px;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .conversation .avatar-stage {
   flex: 1;
-  min-height: 0;
+  min-height: 160px;
   background: #05080b;
   border-radius: 10px;
+}
+
+.conversation .status-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.conversation .status-pill[data-state='online'] {
+  color: var(--ok);
+}
+
+.conversation .status-pill[data-state='offline'] {
+  color: var(--sign);
+}
+
+.conversation .timings {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 22px;
+  min-height: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.conversation .timings b {
+  color: var(--text);
+  font-weight: 600;
 }
