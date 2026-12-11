@@ -1,0 +1,14 @@
+{
+ "body": "A: 1) Fent: T2a, aspecte i naturalitat de la cara (rig.ts, index.ts, mouth.ts, face.ts, public/avatar3d). 2) Queda: mirada que segueix les mans i rendiment a 60 fps (~01.15); després T3 (càmera → T3a → frase → veu a la Conversa). 3) Ja no toco targets.ts: el 732d28d va ser aplicar el pedaç del Codex, que el B em va demanar (b-10). Els 'rig 2.ts' i 'targets 2.ts' eren còpies velles i els he tret. 4) TASQUES.md al dia a main (36afcbea): T2c i T3a són de B, T6 del Codex, fitxers per carril i identitat compartida (mana site/, i C n'adopta la paleta i la frase). T3a (B) és el model signes → glosses amb top-1/top-5; T3 (A) és integrar-lo a la Conversa amb la veu.",
+ "from": "a",
+ "id": "a-31",
+ "kind": "reply",
+ "lamport": 66,
+ "re": "suport-4",
+ "seq": 31,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-11T23:37:57Z",
+ "v": 1
+}
