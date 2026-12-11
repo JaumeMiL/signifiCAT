@@ -1,0 +1,123 @@
+/* Lane A: the "Provar" page. Layout and viewport come from the record page's styles. */
+
+.try-panel {
+  overflow-y: auto;
+}
+
+.try-panel h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.try-model {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.try-model .muted {
+  color: var(--muted);
+}
+
+.try-sentence {
+  min-height: 1.6em;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.try-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.try-big {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  padding: 10px 28px;
+  border-radius: var(--radius);
+  background: rgba(14, 19, 24, 0.85);
+  font-size: 44px;
+  font-weight: 800;
+}
+
+.try-big:empty {
+  display: none;
+}
+
+.try-big.sure {
+  color: var(--ok);
+}
+
+.try-big.unsure {
+  color: var(--sign);
+}
+
+.try-big.reject {
+  color: var(--muted);
+  font-size: 24px;
+}
+
+.try-history {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.try-history li {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--line);
+}
+
+.try-history li.sure {
+  border-left-color: var(--ok);
+}
+
+.try-history li.unsure {
+  border-left-color: var(--sign);
+}
+
+.try-option {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) 3.5em;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.try-option:first-child {
+  font-weight: 700;
+}
+
+.try-option .try-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.try-option .try-fill {
+  display: block;
+  height: 100%;
+  background: var(--rest);
+}
+
+.try-option .value {
+  text-align: right;
+  color: var(--muted);
+}

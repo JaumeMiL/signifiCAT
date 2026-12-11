@@ -153,6 +153,30 @@ També: preguntar als mentors l'hora de lliurament, com es trien els finalistes 
 
 > Llegeix docs/PLA.md i docs/PARALLEL.md. Ets el carril C (llengua i conversa). Treballa a la branca carril-c i toca només les carpetes del carril C. La clau de l'API és a server/.env. Comença per C1 i C2: client de l'API de la hackató i gloses → frase amb Salamandra, amb exemples i proves trets dels fitxers parquet de BSC-LT/LSC-CARE.
 
+### Estat del carril C (divendres 21.15)
+
+Branca `carril-c`, que ja inclou `carril-a` fusionat. Tot provat contra l'API real.
+
+| Tasca | Estat |
+|---|---|
+| C1 Client de l'API (`server/app/aina.py`) | Fet. Xat, CatDecide, Whisper i Matxa, amb memòria cau i reintent en 429. La clau és a `server/.env` |
+| C2 Gloses → frase (ALIA-40B) | Fet. Guió 6/6. LSC-CARE (test): vegeu `uv run python -m app.language_eval` |
+| C3 Frase → gloses | Fet i **general**: sense llista tancada. Es busca cada glossa al diccionari sencer (clips del carril B, ~4.000 noms de Commons i Mira què dic!) i el que no hi és es lletreja |
+| C4 Micròfon i veu | Fet. Prémer per parlar (botó o espai), WAV 16 kHz → Whisper; veu Matxa de la frase del pacient |
+| C5 Interfície de conversa | Primera versió: càmera i estat del reconeixedor del carril A, gloses amb confiança, «Ho he entès bé?» per sota de 0,6, paleta de signes per a la demo sense càmera, temps de cada pas |
+| C6 Mode demo | Respostes de reserva del guió a `server/prompts/demo.json`; `PONT_OFFLINE=1` fa tota la conversa sense xarxa |
+| C7 Documentació | En curs |
+
+Canvis de contracte, compatibles amb el que ja hi havia:
+
+- `POST /api/cat2gloss` torna cada glossa amb `fingerspell: true|false`. Amb `true` no hi ha signe conegut i l'avatar l'ha de lletrejar. L'`id` és el del clip del carril B si n'hi ha; si no, el de `vocab.json`; si no, l'etiqueta en majúscules sense accents. **Carril B:** perquè l'avatar trobi un signe n'hi ha prou que el clip tingui l'etiqueta (`label`) amb la paraula catalana; el servidor hi fa coincidir les gloses.
+- `POST /api/gloss2cat` i `POST /api/cat2gloss` accepten `context` opcional (text lliure: «urgències d'un hospital», «una botiga»). Sense context, la traducció és neutra.
+- `engine` val `alia-40b`, `demo` (resposta de reserva del guió) o `fallback` (paraula per paraula).
+- `GET /api/language/status`: si l'API respon, mida del diccionari i durada de les últimes crides.
+- Les proves no criden mai l'API (`server/tests/conftest.py` posa `PONT_OFFLINE=1`).
+
+**Límit de l'API: 60 peticions per minut i 20 alhora per a tot l'equip.** Si un carril crida l'API en bucle, que hi posi pausa.
+
 ## 8. Punts de control
 
 | Hora | A | B | C |

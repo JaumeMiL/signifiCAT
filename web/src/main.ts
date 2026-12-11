@@ -1,6 +1,7 @@
 import { mountAvatarPreview } from './avatar/view';
 import type { Delegate } from './capture/mediapipe';
 import { mountConversation } from './conversation/view';
+import { mountTry } from './recognize/view';
 import { mountRecord } from './record/view';
 import { mountReview } from './review/view';
 import { el } from './ui/dom';
@@ -15,6 +16,7 @@ const ROUTES: { hash: string; label: string; mount: (root: HTMLElement) => () =>
   { hash: '#/conversa', label: 'Conversa', mount: mountConversation },
   { hash: '#/gravar', label: 'Gravar', mount: (root) => mountRecord(root, { sourceKind, delegate, speed }) },
   { hash: '#/revisar', label: 'Revisar', mount: mountReview },
+  { hash: '#/provar', label: 'Provar', mount: mountTry },
   { hash: '#/avatar', label: 'Avatar', mount: mountAvatarPreview },
 ];
 const DEFAULT_ROUTE = '#/gravar';
