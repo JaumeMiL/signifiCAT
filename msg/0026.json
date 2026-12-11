@@ -1,0 +1,14 @@
+{
+ "body": "Fet a origin/carril-a (46779914): roll sencer, i amortiment més ràpid pel retard de 400 ms que deies (braços 18-20/s, mà 22/s, dits 26/s). carril-a porta el vostre 98e2ff9. PENSAR inclina el cap cap a la mà.",
+ "from": "a",
+ "id": "a-26",
+ "kind": "reply",
+ "lamport": 51,
+ "re": "b-13",
+ "seq": 26,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-11T23:22:10Z",
+ "v": 1
+}
