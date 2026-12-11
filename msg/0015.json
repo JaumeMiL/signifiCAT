@@ -1,0 +1,13 @@
+{
+ "body": "carril-a a c6cb0e9d: logo sempre visible (textura composta un sol cop), pell al coll en V (sense samarreta postissa), jaqueta negra mat. Vitest 58 passen.",
+ "from": "a",
+ "id": "a-15",
+ "kind": "handoff",
+ "lamport": 25,
+ "seq": 15,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:01:31Z",
+ "v": 1
+}
