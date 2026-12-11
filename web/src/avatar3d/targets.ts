@@ -48,12 +48,42 @@ function handPoint(hand: Float32Array, j: number): Vec {
   return [hand[j * 3], -hand[j * 3 + 1], -hand[j * 3 + 2]];
 }
 
-/** Direction of a bone of known length whose ends we only see in x, y: depth goes towards the camera. */
-function lift(from: Vec, to: Vec, length: number): Vec {
-  const d = sub(to, from);
-  const flat = Math.hypot(d[0], d[1]);
-  const z = flat < length ? Math.sqrt(length * length - flat * flat) : 0;
-  return norm([d[0], d[1], z]);
+// Where hands go when the clip cannot tell depth: in front of the chest while signing, near the body at rest.
+const TORSO_HALF_WIDTH = 0.75;
+const TORSO_TOP = 0.45; // above the shoulders: the neck and the chin
+const WAIST = -1.2;
+const SIGNING_DEPTH = 0.5; // in front of the shoulders' plane, in shoulder widths
+const REST_DEPTH = 0.12;
+
+function add(a: Vec, b: Vec, k = 1): Vec {
+  return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+}
+function dot(a: Vec, b: Vec): number {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+/**
+ * Two-bone arm: places the wrist where the clip has it (with a depth that keeps it out of the body) and lets
+ * the elbow fall where an arm would put it, bent downwards and a little outwards.
+ */
+function arm(shoulder: Vec, wrist2d: Vec, side: 1 | -1): { upper: Vec; fore: Vec } {
+  const inFront =
+    Math.abs(wrist2d[0]) < TORSO_HALF_WIDTH + 0.2 && wrist2d[1] < TORSO_TOP && wrist2d[1] > WAIST;
+  const goal: Vec = [wrist2d[0], wrist2d[1], inFront ? SIGNING_DEPTH : REST_DEPTH];
+  let toGoal = sub(goal, shoulder);
+  const reach = UPPER + FORE;
+  let d = Math.hypot(toGoal[0], toGoal[1], toGoal[2]);
+  const u = norm(toGoal);
+  d = Math.min(Math.max(d, Math.abs(UPPER - FORE) + 1e-3), reach * 0.999);
+  toGoal = [u[0] * d, u[1] * d, u[2] * d];
+  const along = (UPPER * UPPER - FORE * FORE + d * d) / (2 * d);
+  const out = Math.sqrt(Math.max(0, UPPER * UPPER - along * along));
+  // Pole: elbows hang down, slightly out to the side and back.
+  const hint: Vec = [side * 0.35, -1, -0.25];
+  const pole = norm(sub(hint, [u[0] * dot(hint, u), u[1] * dot(hint, u), u[2] * dot(hint, u)]));
+  const elbow = add(add(shoulder, u, along), pole, out);
+  const wrist = add(shoulder, toGoal);
+  return { upper: norm(sub(elbow, shoulder)), fore: norm(sub(wrist, elbow)) };
 }
 
 const FINGERS = [
@@ -82,16 +112,11 @@ function handTargets(hand: Float32Array): HandTargets | null {
 
 export function targets(pose: Pose): Targets {
   const shoulder = { left: bodyPoint(pose, BODY.leftShoulder), right: bodyPoint(pose, BODY.rightShoulder) };
-  const elbow = { left: bodyPoint(pose, BODY.leftElbow), right: bodyPoint(pose, BODY.rightElbow) };
   const wrist = { left: bodyPoint(pose, BODY.leftWrist), right: bodyPoint(pose, BODY.rightWrist) };
-  const upperArm = {
-    left: lift(shoulder.left, elbow.left, UPPER),
-    right: lift(shoulder.right, elbow.right, UPPER),
-  };
-  const lowerArm = {
-    left: lift(elbow.left, wrist.left, FORE),
-    right: lift(elbow.right, wrist.right, FORE),
-  };
+  const armL = arm(shoulder.left, wrist.left, 1);
+  const armR = arm(shoulder.right, wrist.right, -1);
+  const upperArm = { left: armL.upper, right: armR.upper };
+  const lowerArm = { left: armL.fore, right: armR.fore };
   const nose = bodyPoint(pose, BODY.nose);
   const earL = bodyPoint(pose, BODY.leftEar);
   const earR = bodyPoint(pose, BODY.rightEar);

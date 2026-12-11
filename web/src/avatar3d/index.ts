@@ -11,7 +11,8 @@ import { clipLibrary } from '../avatar';
 import { resolve, type Clip } from '../avatar/clips';
 import { letterPart, plan, poseAt, signPart, totalMs, type Part, type Step } from '../avatar/player';
 import { clonePose, restPose, type Pose } from '../avatar/pose';
-import { applyTargets, loadRig, type Rig } from './rig';
+import { mouthAt, visemes } from './mouth';
+import { applyMouth, applyTargets, loadRig, type Rig } from './rig';
 import { targets } from './targets';
 import './styles.css';
 
@@ -51,6 +52,8 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   let timer = 0;
   let finish: (() => void) | null = null;
   let destroyed = false;
+  /** The word being mouthed: its visemes, when it started and how long its sign lasts. */
+  let word: { visemes: string[]; start: number; duration: number } | null = null;
   const credits = new Set<string>(['Avatar: Microsoft Rocketbox (MIT)']);
 
   const ready = loadRig()
@@ -77,7 +80,9 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
     const middle = (top + bottom) / 2;
     const height = top - bottom;
     const distance = height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.set(0, middle + height * 0.04, distance * 1.05);
+    // A slight three-quarter view: the depth of the hands reads better than straight on.
+    const angle = THREE.MathUtils.degToRad(9);
+    camera.position.set(Math.sin(angle) * distance * 1.05, middle + height * 0.04, Math.cos(angle) * distance * 1.05);
     camera.lookAt(0, middle, 0);
   }
 
@@ -91,9 +96,23 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     }
-    if (rig) applyTargets(rig, targets(pose));
+    if (rig) {
+      const now = performance.now();
+      applyTargets(rig, targets(pose), now / 1000);
+      applyMouth(rig, word ? mouthAt(word.visemes, (now - word.start) / word.duration) : new Map());
+    }
     renderer.render(scene, camera);
   }
+
+  // One render loop for everything: the player only changes `pose`. It also keeps the person breathing and
+  // blinking while idle, and repaints when the textures arrive.
+  let loopFrame = 0;
+  const loop = () => {
+    if (destroyed) return;
+    paint();
+    loopFrame = requestAnimationFrame(loop);
+  };
+  loopFrame = requestAnimationFrame(loop);
 
   const observer = new ResizeObserver(paint);
   observer.observe(container);
@@ -105,6 +124,9 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
     finish = null;
     done?.();
   }
+
+  /** Per token: the visemes of its word and how long its sign lasts, filled by play(). */
+  let mouthing = new Map<number, { visemes: string[]; start: number; duration: number }>();
 
   function animate(steps: Step[], onToken?: (index: number) => void): Promise<void> {
     halt();
@@ -132,13 +154,14 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
         if (mine !== run) return;
         const at = poseAt(steps, performance.now() - started);
         pose = at.pose;
-        paint();
         if (at.token !== shown) {
           shown = at.token;
           if (at.token >= 0) {
             container.dataset.token = String(at.token);
             onToken?.(at.token);
           }
+          word = at.token >= 0 ? mouthing.get(at.token) ?? null : null;
+          if (word) word = { ...word, start: performance.now() };
         }
         if (at.done) end();
         else frame = requestAnimationFrame(tick);
@@ -168,7 +191,13 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
         }),
       );
       if (mine !== request) return;
+      mouthing = new Map();
       loaded.forEach((entry, index) => {
+        // Signs are mouthed; fingerspelled words are not (each letter is its own handshape).
+        if (!entry.letter && entry.clips.length > 0) {
+          const duration = entry.clips.reduce((sum, clip) => sum + (clip.count / clip.fps) * 1000, 0);
+          mouthing.set(index, { visemes: visemes(tokens[index].label || tokens[index].id), start: 0, duration: Math.max(400, duration) });
+        }
         if (entry.clips.length === 0) gaps.push(index);
         for (const clip of entry.clips) {
           parts.push(entry.letter ? letterPart(clip, index) : signPart(clip, index));
@@ -187,6 +216,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
     },
     destroy() {
       destroyed = true;
+      cancelAnimationFrame(loopFrame);
       request++;
       run++;
       halt();

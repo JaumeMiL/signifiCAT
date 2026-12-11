@@ -38,6 +38,7 @@ export interface Rig {
   rest: Map<THREE.Bone, THREE.Quaternion>;
   /** Mesh with facial blend shapes, if any. */
   face: THREE.Mesh | null;
+  chest: THREE.Bone | null;
   /** Height of the eyes and of the chest, for the camera. */
   eyeY: number;
   chestY: number;
@@ -164,6 +165,7 @@ export async function loadRig(): Promise<Rig> {
     sides: { left: sideRig(root, 'left'), right: sideRig(root, 'right') },
     rest,
     face,
+    chest,
     eyeY: headY + 0.06 * headY,
     chestY: y(chest, headY * 0.8),
   };
@@ -216,9 +218,43 @@ function orientHand(rig: SideRig, forward: Vec, across: Vec): void {
   hand.updateMatrixWorld(true);
 }
 
+/** Small movements of someone alive: breathing, blinking, the head never quite still. */
+function idle(rig: Rig, seconds: number): void {
+  const breath = Math.sin((seconds * Math.PI * 2) / 4.2);
+  if (rig.chest) rig.chest.quaternion.multiply(_q.setFromEuler(new THREE.Euler(breath * 0.012, 0, 0)));
+  if (rig.neck) {
+    const sway = new THREE.Euler(Math.sin(seconds * 0.7) * 0.01, Math.sin(seconds * 0.43) * 0.015, 0);
+    rig.neck.quaternion.multiply(_q.setFromEuler(sway));
+  }
+  const face = rig.face;
+  if (!face?.morphTargetDictionary || !face.morphTargetInfluences) return;
+  // A blink about every 3.5 s, 140 ms long, at slightly irregular times.
+  const cycle = 3.5 + Math.sin(Math.floor(seconds / 3.5) * 12.9898) * 0.8;
+  const phase = seconds % cycle;
+  const blink = phase < 0.14 ? Math.sin((phase / 0.14) * Math.PI) : 0;
+  for (const name of ['AK_09_EyeBlinkLeft', 'AK_10_EyeBlinkRight']) {
+    const i = face.morphTargetDictionary[`blendShape1.${name}`];
+    if (i !== undefined) face.morphTargetInfluences[i] = blink;
+  }
+}
+
+/** Sets the mouth blend shapes; every viseme not given goes back to 0. */
+export function applyMouth(rig: Rig, weights: Map<string, number>): void {
+  const face = rig.face;
+  if (!face?.morphTargetDictionary || !face.morphTargetInfluences) return;
+  for (const [name, i] of Object.entries(face.morphTargetDictionary)) {
+    if (!name.includes('AA_VI_')) continue;
+    const short = name.slice(name.indexOf('AA_VI_'));
+    const goal = weights.get(short) ?? 0;
+    // Ease towards the goal so the lips never jump.
+    face.morphTargetInfluences[i] += (goal - face.morphTargetInfluences[i]) * 0.35;
+  }
+}
+
 /** Points the rig: arms, then hands, then fingers, each after its parent has moved. */
-export function applyTargets(rig: Rig, t: Targets): void {
+export function applyTargets(rig: Rig, t: Targets, seconds = 0): void {
   for (const [bone, q] of rig.rest) bone.quaternion.copy(q);
+  idle(rig, seconds);
   rig.root.updateMatrixWorld(true);
   if (rig.head) {
     const e = new THREE.Euler(t.head.pitch, t.head.yaw, -t.head.roll * 0.5, 'YXZ');
