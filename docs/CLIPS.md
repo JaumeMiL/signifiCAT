@@ -89,3 +89,11 @@ Mentre `ready` no es resol, el contenidor porta `data-avatar="loading"`; si fall
 - `right`, `left`: 21 punts × (x, y, z) des del canell de cada mà. Sempre hi són totes dues: el braç que no signa penja en repòs.
 
 També hi és a les transicions i en repòs (`restPose().world`). Només falta (`undefined`) si algun clip de la frase encara no porta el bloc 3D; llavors el dibuix pot mantenir l'última postura. A les transicions els punts van en línia recta d'una postura a l'altra: qui els converteixi en rotacions d'ossos ha de mantenir la llargada dels ossos.
+
+### Per a una figura amb altres proporcions: `handAnchor` i `headTurn`
+
+`web/src/avatar/anchor.ts`. Amb direccions d'os i prou, una figura que no té les proporcions del signant deixa la mà fora de la cara en els signes que la toquen.
+
+- `handAnchor(pose.world, 'right' | 'left')` → `{ head, offset }`. `head` va de 0 a 1: com de segur és que la mà és al cap (1 fins a 3 cm, 0 a partir de 9). `offset` és el canell mesurat des de la punta del nas, en amples d'espatlla i amb els eixos de `world`. Amb `head > 0`, el canell de la figura ha d'anar a `nas + offset × ample d'espatlles de la figura`, barrejat amb `head`.
+- `headTurn(pose.world)` → `{ yaw, pitch, roll }` en radians, respecte del cos. `yaw` positiu: la cara gira cap a l'esquerra del signant (dreta de la imatge). `pitch` positiu: mira avall (un cap dret dona uns 0,2). `roll` positiu: el cap s'inclina cap a l'espatlla esquerra del signant.
+

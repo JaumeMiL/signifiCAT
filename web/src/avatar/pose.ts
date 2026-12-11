@@ -129,7 +129,7 @@ function restWorldArm(world: PoseWorld, side: 'left' | 'right'): void {
   world[side].set(REST_WORLD_HAND[side]);
 }
 
-function restWorld(): PoseWorld {
+export function restWorld(): PoseWorld {
   const body = new Float32Array(WORLD_BODY_VALUES);
   const set = (point: number, x: number, y: number, z: number) => body.set([x, y, z], point * 3);
   set(BODY.nose, 0, -0.19, -0.12);
