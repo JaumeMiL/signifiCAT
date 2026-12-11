@@ -29,6 +29,9 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9;
+  // Soft shadows: the hands shade the chest and the face, which is most of what makes a render read as a photo.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.className = 'avatar3d-canvas';
   container.append(renderer.domElement, credit);
 
@@ -41,7 +44,16 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   pmrem.dispose();
   scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x4a4f5a, 0.25));
   const key = new THREE.DirectionalLight(0xfff3e6, 1.7);
-  key.position.set(120, 260, 260);
+  key.position.set(120, 380, 260);
+  key.target.position.set(0, 120, 0);
+  scene.add(key.target);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  // Units are centimetres; the box covers the upper body and the raised hands.
+  Object.assign(key.shadow.camera, { left: -70, right: 70, top: 80, bottom: -80, near: 100, far: 700 });
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.9;
+  key.shadow.radius = 4;
   scene.add(key);
   const fill = new THREE.DirectionalLight(0xdfe8ff, 0.35);
   fill.position.set(-220, 120, 160);
