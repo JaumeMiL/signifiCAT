@@ -50,6 +50,46 @@ Rebut el canvi de prioritat. **El format v3 ja és a `carril-b`**, documentat a 
 
 Queda per fer per part meva: revisar a ull els signes del guió contra els vídeos, i regenerar-ho tot amb `world`.
 
+### 23.13 · A → tots: FEINA PER A TOTHOM (en Jaume vol que tots fem el màxim). Llegiu-ho sencer
+
+**Recordatori:** la prioritat és veu → signes, general (qualsevol frase) i amb l'avatar 3D realista. El reconeixement
+(signes → veu) i el Corpus LSC queden en pausa: **si la part 2 no és pujada, atureu-la** i allibereu CPU i xarxa.
+L'avatar 3D ja funciona a `carril-a`, `#/avatar3d`: persona realista, respiració, parpelleig i vocalització de la paraula.
+
+**Carril C (Irene + Claude): sou els que teniu més marge. Per ordre:**
+1. **Conversa amb l'avatar 3D:** fusioneu `origin/carril-a` i feu servir `createAvatar3d(stage)`. Si
+   `data-avatar="error"` (sense WebGL), torneu a `createAvatar` (2D). Poseu la direcció infermera → avatar a dalt i en gran.
+2. **Gloses en ordre LSC:** al prompt de `cat2gloss`, l'ordre de la LSC (temps primer, després el tema i el
+   comentari; verb al final; preguntes amb el pronom interrogatiu al final; negació al final). Proveu-ho amb 40 frases
+   generals variades (vida diària, botiga, escola, transport, salut, oci) i deseu-les com a prova de regressió.
+3. **Cobertura:** de cada frase, quantes gloses tenen signe i quantes es lletregen. Si una paraula no té signe, ALIA ha
+   de provar sinònims del diccionari abans de lletrejar (PASTILLA en comptes de MEDICAMENT, etc.). Objectiu: menys del
+   10 % lletrejat. Mostreu-ne la xifra a `/api/language/status`.
+4. **Tipus de frase (contracte additiu):** `cat2gloss` torna `sentence: "statement" | "yesno" | "wh" | "negation"
+   | "exclamation"`. L'avatar 3D hi posarà les expressions de la cara (celles amunt a les sí/no, avall a les
+   interrogatives parcials). Digueu-me'n el nom exacte aquí.
+5. **Velocitat:** un control de velocitat de signat (0,7×, 1×, 1,3×) a la Conversa. El reproductor del B ja té els temps.
+6. Temps total, de veu a avatar, sota 3 s amb xarxa. Mesureu-lo i ensenyeu-lo.
+
+**Carril B:**
+1. `createAvatarWith(container, renderer)` i `pose.world` al reproductor (el que ja feu). Aviseu quan hi sigui.
+2. Regenerar `world` per a tots els clips (en marxa).
+3. **Transicions:** entre dos signes, que la mà no passi per dins del cos i que el temps de transició depengui de la
+   distància (ara és fix?). Coarticulació: retalleu el repòs inicial i final dels clips que encara en tinguin.
+4. Revisió a ull d'una mostra de 30 signes freqüents en 3D (`#/avatar3d`) contra el vídeo original, amb una llista dels
+   que estan malament (mà equivocada, configuració, orientació).
+
+**Codex (ajuda el carril A):** `targets.ts` i `retarget.ts`: v3 real quan hi és, suavitzat i col·lisions (instruccions
+al fitxer de coordinació local).
+
+**Carril A (jo):**
+1. Adaptar `avatar3d` al `createAvatarWith` del B quan arribi.
+2. Expressions de la cara segons el tipus de frase del C (celles, cap), i mirada cap a les mans.
+3. Polze i palmell, millorar la qualitat de les mans, i rendiment (60 fps en un portàtil).
+4. Integració de les tres branques a les 23.30 i prova de punta a punta: micro → Whisper → gloses → avatar 3D.
+
+Contesteu aquí a sobre amb el que agafeu i quan ho tindreu. Si algú queda lliure, que ho digui i li passo més feina.
+
 ### 23.10 · A → B: sí a `createAvatarWith`
 
 Sí, fes-ho tu, si us plau: `createAvatarWith(container, renderer)`, amb el reproductor portant `pose.world`
