@@ -1,0 +1,27 @@
+{
+  "_about": "Respostes de reserva per al guió de la demo. Es fan servir si l'API falla o amb PONT_OFFLINE=1. Les claus de gloss2cat són els ids de les gloses separats per espais; les de cat2gloss, la frase en minúscules sense accents ni puntuació.",
+  "gloss2cat": {
+    "HOLA": "Hola.",
+    "SI": "Sí.",
+    "NO": "No.",
+    "MAL PANXA AHIR": "Em fa mal la panxa des d'ahir.",
+    "HOLA MAL PANXA AHIR": "Hola, em fa mal la panxa des d'ahir.",
+    "MAL PANXA": "Em fa mal la panxa.",
+    "MAL CAP": "Em fa mal el cap.",
+    "MAL PIT": "Em fa mal el pit.",
+    "SI ALLERGIA PENICILLINA": "Sí, tinc al·lèrgia a la penicil·lina.",
+    "ALLERGIA PENICILLINA": "Tinc al·lèrgia a la penicil·lina.",
+    "NO ALLERGIA MEDICAMENT": "No tinc al·lèrgia a cap medicament.",
+    "AVUI MAL CAP": "Avui em fa mal el cap.",
+    "GRACIES": "Gràcies."
+  },
+  "cat2gloss": {
+    "tensallergiaaalgunmedicament": ["TU", "ALLERGIA", "MEDICAMENT"],
+    "esperaaquiaravaelmetge": ["ESPERAR", "AQUI", "ARA", "METGE", "VENIR"],
+    "esperaaquiaravindraelmetge": ["ESPERAR", "AQUI", "ARA", "METGE", "VENIR"],
+    "esperaaquiaraveelmetge": ["ESPERAR", "AQUI", "ARA", "METGE", "VENIR"],
+    "holaqueetpassa": ["HOLA", "TU", "PASSAR", "QUE"],
+    "onetfamal": ["MAL", "ON"],
+    "seuaqui": ["SEURE", "AQUI"]
+  }
+}

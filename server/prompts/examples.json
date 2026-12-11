@@ -1,0 +1,16 @@
+{
+  "_source": "gloss2cat: frases de LSC-CARE (BSC-LT/LSC-CARE, partició train, CC BY 4.0, Barcelona Supercomputing Center). cat2gloss: escrites per l'equip.",
+  "gloss2cat": [
+    ["PERQUE IX1 DOLOR-8 PANXA-5 PANXA-5", "Perquè em fa mal la panxa."],
+    ["AHIR CAP-DOLOR AHIR COMENCAR", "El mal de cap va començar ahir."],
+    ["SI IX1 ALLERGIA FRUITA", "Sí, tinc al·lèrgia a la fruita."],
+    ["IX2 DOLOR-8 ON", "On et fa mal?"],
+    ["IX1 VENIR MOTIU ACCIDENT", "Vinc perquè he tingut un accident."],
+    ["PASTILLA PER-SEMPRE COR", "Prenc medicació crònica pel cor."]
+  ],
+  "cat2gloss": [
+    ["Hola, què et passa?", {"glosses": ["HOLA", "TU", "PASSAR", "QUE"], "spell": []}],
+    ["Des de quan et fa mal?", {"glosses": ["MAL", "QUAN"], "spell": []}],
+    ["Prens ibuprofèn?", {"glosses": ["TU", "IBUPROFEN", "PRENDRE"], "spell": ["IBUPROFEN"]}]
+  ]
+}
