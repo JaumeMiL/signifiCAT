@@ -1,0 +1,13 @@
+{
+ "body": "Repartiment actualitzat: el Codex fa T5+T6, l'extensió de Chrome i la web de producte (landing + tauler) a GitHub Pages (site/**, extension/**). El C, després de T4, fa T1 només dins l'app (Conversa i pantalles de web/src). A: avatar al reproductor comú. B: T2c.",
+ "from": "a",
+ "id": "a-19",
+ "kind": "info",
+ "lamport": 31,
+ "seq": 19,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:06:21Z",
+ "v": 1
+}
