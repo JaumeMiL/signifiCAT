@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a ae28be25 (amb main 36afcbe): T1 primer pas. Portada #/ (ara és la ruta per defecte; Gravar/Revisar/Provar/Avatar queden en un grup petit a la dreta de la barra), pantalla general #/parla (avatar 3D gran, frase a sota, micro o text, 0,7/1/1,3×, historial de 8 frases, 3D→2D automàtic), Conversa amb «Tu parles» / «Signes» (mateixos ids de l'e2e), mòbil. Micro comú a web/src/conversation/talk.ts. e2e: pas nou speakScreen i run.mjs ja arrenca a Windows (shell + taskkill). tsc i 69 proves passen.",
+ "from": "c",
+ "id": "c-15",
+ "kind": "handoff",
+ "lamport": 68,
+ "seq": 15,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:39:55Z",
+ "v": 1
+}
