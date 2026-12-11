@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app import language_api
+from app import language_api, lexicon
 from app.aina import AinaClient, AinaError
 
 
@@ -26,81 +26,114 @@ class FakeAina(AinaClient):
             raise AinaError("down")
         return self.replies.get(messages[-1]["content"], "")
 
-    def transcribe(self, audio, filename="audio.webm", content_type="audio/webm"):  # type: ignore[override]
+    def transcribe(self, audio, filename="audio.wav", content_type="audio/wav"):  # type: ignore[override]
         return "Espera aquí."
 
     def speech(self, text, voice=None, response_format="mp3"):  # type: ignore[override]
         return b"ID3fake"
 
 
-def make(client: AinaClient, clips_dir: Path) -> TestClient:
+@pytest.fixture
+def dirs(tmp_path: Path) -> tuple[Path, Path]:
+    clips = tmp_path / "clips"
+    clips.mkdir()
+    (clips / "index.json").write_text(json.dumps({"clips": [{"id": "commons-infermera", "label": "infermera", "source": "commons"}], "letters": {}}))
+    words = ["drac", "maduixa", "cinema", "agradar", "jo", "anar", "demà"]
+    lexicon.save({"signs": {lexicon.plain(w): {"label": w.upper(), "sources": [{"source": "mqdic", "ref": 1}]} for w in words}},
+                 tmp_path / "signs.json")
+    return clips, tmp_path / "signs.json"
+
+
+def make(client: AinaClient, dirs: tuple[Path, Path]) -> TestClient:
     app = FastAPI()
-    app.include_router(language_api.router(client, clips_dir))
+    app.include_router(language_api.router(client, *dirs))
     return TestClient(app)
 
 
-@pytest.fixture
-def clips(tmp_path: Path) -> Path:
-    (tmp_path / "index.json").write_text(json.dumps({"clips": [{"gloss": "INFERMERA", "label": "INFERMERA"}], "letters": {}}))
-    return tmp_path
-
-
-def test_gloss2cat_uses_alia_with_labels_and_examples(clips: Path) -> None:
+def test_gloss2cat_uses_alia_with_labels_and_examples(dirs) -> None:
     fake = FakeAina({"SÍ AL·LÈRGIA PENICIL·LINA": "«Sí, tinc al·lèrgia a la penicil·lina»"})
-    body = make(fake, clips).post("/api/gloss2cat", json={"glosses": ["SI", "ALLERGIA", "PENICILLINA"]}).json()
+    body = make(fake, dirs).post("/api/gloss2cat", json={"glosses": ["SI", "ALLERGIA", "PENICILLINA"]}).json()
     assert body == {"text": "Sí, tinc al·lèrgia a la penicil·lina.", "engine": "alia-40b"}
     messages = fake.calls[0]
     assert messages[0]["role"] == "system" and "No afegeixis" in messages[0]["content"]
+    assert "Context" not in messages[0]["content"]  # neutral by default
     assert len(messages) > 3  # few-shot examples from LSC-CARE
 
 
-def test_gloss2cat_falls_back_to_demo_then_word_by_word(clips: Path) -> None:
-    api = make(FakeAina(fail=True), clips)
+def test_context_is_optional_and_reaches_the_prompt(dirs) -> None:
+    fake = FakeAina()
+    make(fake, dirs).post("/api/gloss2cat", json={"glosses": ["HOLA"], "context": "una botiga de roba"})
+    assert "Context de la conversa: una botiga de roba." in fake.calls[0][0]["content"]
+
+
+def test_gloss2cat_falls_back_to_demo_then_word_by_word(dirs) -> None:
+    api = make(FakeAina(fail=True), dirs)
     assert api.post("/api/gloss2cat", json={"glosses": ["HOLA", "MAL", "PANXA", "AHIR"]}).json() == {
         "text": "Hola, em fa mal la panxa des d'ahir.", "engine": "demo"}
     assert api.post("/api/gloss2cat", json={"glosses": ["PIT", "AVUI", "MOLT"]}).json()["engine"] == "fallback"
 
 
-def test_gloss2cat_rejects_a_rambling_answer(clips: Path) -> None:
+def test_gloss2cat_rejects_a_rambling_answer(dirs) -> None:
     fake = FakeAina({"NO": "No. " + "bla " * 80})
-    body = make(fake, clips).post("/api/gloss2cat", json={"glosses": ["NO"]}).json()
+    body = make(fake, dirs).post("/api/gloss2cat", json={"glosses": ["NO"]}).json()
     assert body["engine"] == "demo" and body["text"] == "No."
 
 
-def test_cat2gloss_keeps_only_signs_the_avatar_has(clips: Path) -> None:
-    text = "Espera aquí, ara ve el metge i la infermera. Prens paracetamol?"
-    reply = json.dumps({"glosses": ["ESPERA", "AQUÍ", "ARA", "METGE", "INFERMERA", "VE", "TU", "PARACETAMOL", "PRENDRE", "DRAC"],
-                        "spell": ["PARACETAMOL"]})
+def test_cat2gloss_matches_any_sign_of_the_dictionary(dirs) -> None:
+    text = "Espera aquí, ara ve la infermera. Prens paracetamol? No m'agraden les maduixes ni els dracs."
+    reply = json.dumps({"glosses": ["ESPERA", "AQUÍ", "ARA", "INFERMERA", "VE", "TU", "PARACETAMOL", "PRENDRE",
+                                    "JO", "MADUIXES", "DRACS", "AGRADAR", "NO", "XERRAMECA"], "spell": ["PARACETAMOL"]})
     fake = FakeAina({text: "Aquí tens: " + reply})
-    body = make(fake, clips).post("/api/cat2gloss", json={"text": text}).json()
-    ids = [g["id"] for g in body["glosses"]]
-    assert ids == ["ESPERAR", "AQUI", "ARA", "METGE", "INFERMERA", "VENIR", "TU", "PARACETAMOL", "PRENDRE"]
-    assert body["glosses"][1]["label"] == "AQUÍ"
-    assert body["glosses"][7]["fingerspell"] is True
-    assert body["unknown"] == ["DRAC"]
+    body = make(fake, dirs).post("/api/cat2gloss", json={"text": text}).json()
+    tokens = {g["label"]: g for g in body["glosses"]}
+    assert [g["id"] for g in body["glosses"][:6]] == ["ESPERAR", "AQUI", "ARA", "commons-infermera", "VENIR", "TU"]
+    assert tokens["PARACETAMOL"]["fingerspell"] is True
+    assert tokens["MADUIXA"]["fingerspell"] is False and tokens["DRAC"]["fingerspell"] is False  # plural -> dictionary
+    assert tokens["XERRAMECA"]["fingerspell"] is True
+    assert body["unknown"] == ["PARACETAMOL", "XERRAMECA"]
     assert body["engine"] == "alia-40b"
-    # The prompt lists the avatar vocabulary, including lane B's clips.
-    assert "INFERMERA" in fake.calls[0][0]["content"] and "METGE" in fake.calls[0][0]["content"]
+    # No closed vocabulary in the prompt: the model writes glosses freely.
+    assert "Només pots fer servir" not in fake.calls[0][0]["content"]
 
 
-def test_cat2gloss_demo_answer_when_the_api_is_down(clips: Path) -> None:
-    body = make(FakeAina(fail=True), clips).post("/api/cat2gloss", json={"text": "Tens al·lèrgia a algun medicament?"}).json()
+def test_cat2gloss_demo_answer_when_the_api_is_down(dirs) -> None:
+    body = make(FakeAina(fail=True), dirs).post("/api/cat2gloss", json={"text": "Tens al·lèrgia a algun medicament?"}).json()
     assert [g["id"] for g in body["glosses"]] == ["TU", "ALLERGIA", "MEDICAMENT"]
     assert body["engine"] == "demo"
 
 
-def test_offline_mode_never_calls_the_api(clips: Path) -> None:
+def test_cat2gloss_word_by_word_uses_the_dictionary(dirs) -> None:
+    body = make(AinaClient(api_key="x", offline=True), dirs).post("/api/cat2gloss", json={"text": "Demà anar cinema"}).json()
+    assert [g["label"] for g in body["glosses"]] == ["DEMÀ", "ANAR", "CINEMA"]
+    assert body["engine"] == "fallback"
+
+
+def test_offline_mode_never_calls_the_api(dirs) -> None:
     offline = AinaClient(api_key="x", offline=True)
-    api = make(offline, clips)
+    api = make(offline, dirs)
     assert api.post("/api/gloss2cat", json={"glosses": ["SI", "ALLERGIA", "PENICILLINA"]}).json()["engine"] == "demo"
     assert api.post("/api/tts", json={"text": "Hola"}).status_code == 503
     assert offline.last == {}
+    assert api.get("/api/language/status").json()["dictionary"] == 7
 
 
-def test_speech_endpoints(clips: Path) -> None:
-    api = make(FakeAina(), clips)
-    assert api.post("/api/stt", content=b"\x1aE\xdf\xa3", headers={"Content-Type": "audio/webm"}).json() == {
+def test_speech_endpoints(dirs) -> None:
+    api = make(FakeAina(), dirs)
+    assert api.post("/api/stt", content=b"RIFF....WAVE", headers={"Content-Type": "audio/wav"}).json() == {
         "text": "Espera aquí.", "engine": "whisper-large-v3-ca"}
     response = api.post("/api/tts", json={"text": "Hola", "voice": "3"})
     assert response.status_code == 200 and response.headers["content-type"] == "audio/mpeg"
     assert api.post("/api/tts", json={"text": "Hola", "voice": "9"}).status_code == 422
+
+
+def test_cat2gloss_fixes_spelling_slips_and_joins_multiword_signs(dirs) -> None:
+    clips, signs_file = dirs
+    lexicon.save({"signs": {lexicon.plain(w): {"label": w.upper(), "sources": []} for w in ["bon dia", "al·lèrgia", "dia"]}}, signs_file)
+    text = "Bon dia, tens al·lèrgia?"
+    fake = FakeAina({text: json.dumps({"glosses": ["BON", "DIA", "TU", "ALERGIA", "TENIR"], "spell": []})})
+    body = make(fake, dirs).post("/api/cat2gloss", json={"text": text}).json()
+    assert [g["label"] for g in body["glosses"]] == ["BON DIA", "TU", "AL·LÈRGIA", "TENIR"]
+    assert [g["fingerspell"] for g in body["glosses"]] == [False, False, False, True]
+    # The prompt offers the dictionary signs close to the sentence's words.
+    system = fake.calls[0][0]["content"]
+    assert "BON DIA" in system and "AL·LÈRGIA" in system

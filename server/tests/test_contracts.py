@@ -22,8 +22,8 @@ def test_gloss_to_catalan_fallback_returns_readable_text(client: TestClient) -> 
 
 def test_catalan_to_gloss_fallback_keeps_known_words_in_order(client: TestClient) -> None:
     body = client.post("/api/cat2gloss", json={"text": "Tens al·lèrgia a algun medicament? Espera aquí."}).json()
-    assert [gloss["id"] for gloss in body["glosses"]] == ["TU", "ALLERGIA", "MEDICAMENT", "ESPERAR", "AQUI"]
-    assert body["glosses"][1]["label"] == "AL·LÈRGIA"
+    assert [gloss["id"] for gloss in body["glosses"]] == ["ALLERGIA", "MEDICAMENT", "ESPERAR", "AQUI"]
+    assert body["glosses"][0]["label"] == "AL·LÈRGIA"
     assert "algun" in body["unknown"]
     assert body["engine"] == "fallback"
 

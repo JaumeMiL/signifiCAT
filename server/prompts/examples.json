@@ -6,11 +6,19 @@
     ["SI IX1 ALLERGIA FRUITA", "Sí, tinc al·lèrgia a la fruita."],
     ["IX2 DOLOR-8 ON", "On et fa mal?"],
     ["IX1 VENIR MOTIU ACCIDENT", "Vinc perquè he tingut un accident."],
-    ["PASTILLA PER-SEMPRE COR", "Prenc medicació crònica pel cor."]
+    ["PASTILLA PER-SEMPRE COR", "Prenc medicació crònica pel cor."],
+    ["DIARREA SI-O-NO", "Tens diarrea?"],
+    ["IX1 TOCAR-COR ORINA-5 COISSOR NO", "No m'escou quan orino."],
+    ["PASSAT SI SI ARA-1 NO", "En el passat sí, ara no."],
+    ["DOLOR-8 IX-BRAC-B IX-BRAC-5", "Em fa mal el braç."],
+    ["SI FILL IX3-AUX-IX1 3AJUDAR1 SEMPRE-B", "Sí, el meu fill m'ajuda sempre."],
+    ["G NO-SAP IX1-BD SABER-NO G NO-ESTIC-SEGUR", "No ho sé."]
   ],
   "cat2gloss": [
-    ["Hola, què et passa?", {"glosses": ["HOLA", "TU", "PASSAR", "QUE"], "spell": []}],
+    ["Hola, què et passa?", {"glosses": ["HOLA", "TU", "PASSAR", "QUÈ"], "spell": []}],
     ["Des de quan et fa mal?", {"glosses": ["MAL", "QUAN"], "spell": []}],
-    ["Prens ibuprofèn?", {"glosses": ["TU", "IBUPROFEN", "PRENDRE"], "spell": ["IBUPROFEN"]}]
+    ["Prens ibuprofèn?", {"glosses": ["TU", "IBUPROFEN", "PRENDRE"], "spell": ["IBUPROFEN"]}],
+    ["Demà anirem al cinema amb la Marta.", {"glosses": ["DEMÀ", "NOSALTRES", "MARTA", "CINEMA", "ANAR"], "spell": ["MARTA"]}],
+    ["No m'agraden les maduixes.", {"glosses": ["JO", "MADUIXA", "AGRADAR", "NO"], "spell": []}]
   ]
 }
