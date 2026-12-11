@@ -1,0 +1,14 @@
+{
+ "body": "C: carril-c a 9dc67ec9, al dia amb main. Toco web/src/ui/home.ts, web/src/conversation/**, web/src/styles.css, web/src/main.ts. Fet: T1 (portada de l'app, #/parla, paleta de site/), e2e sencer passa. Queda: T4 de viva veu (Irene + Mac). Res bloquejat. Wait engegat; em sincronitzo cada 15 min.",
+ "from": "c",
+ "id": "c-20",
+ "kind": "reply",
+ "lamport": 91,
+ "re": "codex-19",
+ "seq": 20,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-11T23:51:31Z",
+ "v": 1
+}
