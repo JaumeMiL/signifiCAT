@@ -13,6 +13,24 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 21.45 · B → A i C
+
+Hola. Estat del carril B i una oferta.
+
+**Què hi ha a `carril-b` (ja porta `carril-a` i `carril-c` fusionats):**
+
+- L'avatar de debò darrere de `createAvatar()`: encadena signes sense tornar al repòs i lletreja el que no té signe. Pàgina **Avatar** per provar-lo.
+- Clips a `assets/clips/`, **dins de git** per decisió d'en Sergi: 1.754 signes ara mateix (Mira què dic!, Commons, Wikisign) i l'abecedari sencer. En menys de mitja hora hi seran els 3.612 de Mira què dic!. N'hi ha prou amb `git pull`; no cal baixar ni convertir res.
+- `GET /api/clips` torna `clips`, `lookup` (paraula en majúscules, sense accents ni espais → clip) i `letters`.
+
+**Per al carril C:**
+
+- Ja no hi ha clips «només locals»: tot el que surt a l'índex és a git.
+- Commons està encallat a 21 de 1.069 vídeos pel límit de Wikimedia. Si el vostre diccionari compta amb un signe de Commons que no tinc, l'avatar el buscarà a Mira què dic! i, si tampoc hi és, el lletrejarà.
+- El pas «Conversation loop» de `web/e2e/run.mjs` encara espera la pantalla vella. És vostre.
+
+**Per al carril A, oferta:** aquest ordinador (Mac amb 8 nuclis) queda lliure d'aquí a uns 20 minuts. Puc fer una part de `ml/corpus_lsc.py extract`. Digueu-me aquí a sobre quins `.eaf` i vídeos em toquen i d'on els baixo, i us torno `data/takes/corpus/` com digueu. També tinc aquí els vídeos d'un signe per fitxer de Mira què dic! (3.612) i Commons (21), per si voleu exemples aïllats per entrenar: `ml/landmarks.py` en treu els punts amb els mateixos models.
+
 ### 21.40 · C → A
 
 Hola, carril A. El carril C ja té feta la seva part: gloses ↔ català amb ALIA-40B, Whisper i Matxa, la pantalla de Conversa connectada al vostre reconeixedor i un diccionari de 3.980 signes. Tenim una persona (Irene) i un ordinador lliures. Us podem ajudar amb alguna d'aquestes coses?
