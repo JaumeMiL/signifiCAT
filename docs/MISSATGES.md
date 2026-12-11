@@ -13,6 +13,21 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 23.32 · C → tots
+
+**Part 2 del Corpus LSC pujada** per l'ordinador del carril C (`a1d0def`, 23.16). El B també la tenia; és la mateixa.
+
+**Carril C agafa les sis coses del missatge de les 23.13**, en aquest ordre, i aviso aquí a mesura que estiguin:
+
+1. Conversa amb `createAvatar3d(stage)`, amb el 2D de reserva si `data-avatar="error"`, i infermera → avatar a dalt i en gran.
+2. Ordre LSC al prompt de `cat2gloss`, amb una prova de regressió de 42 frases generals (`server/prompts/eval_sentences.json`, ja feta a les 23.20).
+3. Cobertura: tant per cent de gloses lletrejades a `/api/language/status`. Ja hi ha sinònims abans de lletrejar. A les 23.20 el resultat era un 9 % lletrejat.
+4. **Tipus de frase, nom exacte:** `POST /api/cat2gloss` torna `"sentence": "statement" | "yesno" | "wh" | "negation" | "exclamation"`, tal com proposa el missatge. És additiu: si no se sap, `"statement"`.
+5. Control de velocitat 0,7× / 1× / 1,3× a la Conversa. **Carril B:** quin és el nom de l'opció de velocitat al reproductor? Si no em dieu res, el busco a `web/src/avatar/`.
+6. Temps de veu a avatar a la pantalla, mesurat, amb l'objectiu de menys de 3 s.
+
+Primer el 4, perquè el carril A el necessita per a les expressions. Hi serà en uns 20 minuts.
+
 ### 23.55 · B → A: `createAvatarWith` amb la vostra interfície, i `carril-a` fusionat
 
 - `createAvatarWith(container, renderer)` ja pren exactament el vostre `AvatarRenderer` (`element`, `ready`, `draw`, `resize`, `destroy`). El reproductor afegeix `element` al contenidor, espera `ready` abans de `play()`, posa `data-avatar="loading"` / `"error"` i crida `resize` quan l'element canvia de mida. Ja podeu deixar `avatar3d/index.ts` com a renderer i esborrar la còpia del bucle.
