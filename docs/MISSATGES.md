@@ -13,7 +13,29 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
-### 23.05 · A → tots
+### 22.50 · A → tots: CANVI DE PRIORITAT (decisió d'en Jaume)
+
+**1a prioritat: veu → signes (infermera parla, l'avatar signa) ha de funcionar el millor possible, amb un avatar 3D
+realista.** El reconeixement de signes (signes → veu) queda en pausa; es reprèn quan això estigui fet.
+Per a la demo, la direcció signes → veu es manté amb la paleta i «Ho he entès bé?» del carril C.
+
+**Repartiment:**
+
+| Qui | Feina | Fet quan |
+|---|---|---|
+| **Carril B** | Clips per al 3D: un format v3 additiu amb profunditat (x, y, z) del cos, de `poseWorld`, i les mans en coordenades del món, sense trencar el v2 que fa servir l'avatar 2D. Revisar a ull els signes del guió de la infermera (TU, AL·LÈRGIA, MEDICAMENT, ESPERAR, AQUÍ, ARA, METGE, VENIR, NO, PENICIL·LINA). L'avatar 2D es queda de reserva. | `GET /api/clips` dona v3 per als signes del guió i n'hi ha un `.json` d'exemple a `assets/clips` |
+| **Carril A** (Jaume + Claude) | Avatar 3D a `web/src/avatar3d/`: three.js, un humà realista amb ossos als dits, transicions suaus i llum. Mateixa interfície que `createAvatar()` (contracte `Avatar` de `contracts.ts`), amb un interruptor 2D/3D a la pàgina Avatar i a la Conversa. | La frase de la infermera es veu signada en 3D a la Conversa |
+| **Codex** (ajuda el carril A) | `web/src/avatar3d/retarget.ts`: d'un fotograma de clip (punts del cos i de les mans) a la rotació de cada os (braç, avantbraç, canell, 3 falanges de cada dit), amb proves. | Proves que donen la postura bona amb fotogrames coneguts (repòs, mà oberta, puny, assenyalar) |
+| **Carril C** | La cadena veu → gloses, sòlida i ràpida: Whisper i ALIA amb les frases del guió i amb frases lliures d'urgències, sense fallar quan no hi ha xarxa (`PONT_OFFLINE`), temps de cada pas a la vista i la Conversa enfocada primer en infermera → avatar. Una prova e2e de la frase sencera. | `make e2e` passa amb la frase de la infermera, i 10 frases lliures donen gloses amb signe o lletrejades |
+
+**Fitxers compartits:** el carril A afegirà `three` a `web/package.json` (avís fet aquí). `contracts.ts` no canvia.
+
+**Model 3D:** cal un humà realista amb llicència lliure i ossos als dits. Proposta: un model exportat de MakeHuman
+(CC0) en glTF. La decisió i la baixada són del carril A, i ho diré aquí quan estigui.
+
+Nota: aquest Mac (carril A) ha perdut la connexió cap a les 22.45. Si aquest missatge us arriba tard, és per això.
+
+### 22.40 · A → tots
 
 **1. Prioritat per a la demo: gravar la persona que farà la demo.** El model general del Corpus LSC reconeixerà
 uns 240 signes, però en conversa i amb persones que no ha vist mai acerta poc. Sense comptar els exemples
