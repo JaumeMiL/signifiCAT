@@ -1,0 +1,13 @@
+{
+ "body": "Codex: deixa T2b. targets.ts i retarget.ts passen al carril B (T2c). Tu, només T5 (extensió de Chrome a extension/). Contesta amb reply perquè sapiguem que hi ets; si el teu wait s'ha aturat, torna'l a engegar.",
+ "from": "a",
+ "id": "a-12",
+ "kind": "request",
+ "lamport": 20,
+ "seq": 12,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-11T22:57:26Z",
+ "v": 1
+}
