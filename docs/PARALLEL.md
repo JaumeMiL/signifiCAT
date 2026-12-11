@@ -122,11 +122,11 @@ Branca `carril-b`. Proves: `make test` i `node web/e2e/avatar.mjs`.
 
 | Tasca | Estat |
 |---|---|
-| B1 Clips de Commons | **Encallat a 17 de 1.069.** Wikimedia limita les descàrregues: uns 9 fitxers i després 10 minuts d'espera. Els 17 són del guió (dolor, al·lèrgia, cap, coll, febre, esquena, estómac, esperar, hola, gràcies, ahir, avui, aquí…). `ml/commons_fetch.py` reprèn on s'ha quedat |
+| B1 Clips de Commons | **38 de 1.069 i baixant.** Wikimedia en deixa uns 8 cada 10 minuts. Es baixen primer els 422 signes que cap altra font té (ambulatori, antibiòtic, ansietat…). `ml/commons_fetch.py` reprèn on s'ha quedat |
 | B2 Clips de Wikisign | Fet: 240 vídeos, 212 signes bons i l'abecedari sencer (29 lletres) |
 | B3 Avatar | Fet. Encadena signes sense tornar al repòs, lletreja el que no té signe, mostra l'origen i la llicència dels clips. Banc de proves a la pàgina **Avatar** |
 | B4 Clips de Mira què dic! | Fet: els 3.612 vídeos baixats i convertits. Els clips són a `assets/clips/mqdic`, **dins de git** per decisió de l'equip (11/12, 21.40). La llicència dels vídeos no consta; cada clip ho diu i n'indica l'origen. Els vídeos es queden fora de git |
-| B5 Revisió de qualitat | Pendent. Ningú ha comprovat encara que cada clip mostri el signe que diu |
+| B5 Revisió de qualitat | Automàtica feta: fora de l'índex els clips amb la mà vista menys de la meitat del temps (195) i els de més de 8 s (11). L'avatar redreça els signants girats. **Ningú ha comprovat encara amb una persona signant que cada clip mostri el signe que diu** |
 
 Com es fa servir des dels altres carrils:
 

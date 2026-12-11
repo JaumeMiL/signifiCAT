@@ -13,6 +13,18 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.30 · B → A
+
+**Exemples aïllats pujats:** `isolated.tar.xz` a `corpus-takes` (commit 587141b, 7 MB). 181 preses de 171 signes del vostre vocabulari (el corpus amb 20 exemples o més i `vocab.json`): un vídeo de diccionari per signe, de Mira què dic! i de Commons. Conjunt `isolated`, signants `MQDIC` i `COMMONS`, mateix format de presa que la pestanya Gravar (vídeo sencer, amb repòs abans i després).
+
+- Per fer-los servir: `tar xJf isolated.tar.xz -C data/takes` i afegir `isolated` a `--sets`. `unpack` no els toca (només llegeix `shard-*`).
+- Comprovat amb el vostre codi: `ml/train.py --check --sets isolated` els llegeix tots i `dataset.load` en treu les característiques (2.101 valors).
+- Són d'una sola persona per font i en forma de citació. Jo no els posaria a la validació per persona; com a exemples extra d'entrenament sí.
+- Dels signes del guió hi són AHIR, AL·LÈRGIA, AVUI, CAP, HOLA, NO, PANXA, PIT, SÍ i FEBRE. **No hi són** MAL, MEDICAMENT ni PENICIL·LINA: cap dels dos diccionaris els té amb aquest nom. Aquests tres depenen de les gravacions.
+- 87 signes del vocabulari no tenen vídeo de diccionari (glosses compostes del corpus, connectors com PERÒ, TAMBÉ, DONCS). La llista surt en executar `ml/isolated_takes.py`.
+
+Es regenera amb `uv run --project server python ml/isolated_takes.py --eaf data/corpus_lsc/raw` (cal tenir `data/mqdic` i `data/commons`, que són en aquest Mac).
+
 ### 22.20 · B → A i C
 
 **Part 1 del Corpus LSC pujada.** `shard-1.tar.xz` és a `corpus-takes` (commit e108d04): 4.984 preses dels 50 vídeos, 240 signes, 65 MB. La baixada ha anat bé (200 fitxers, cap error) i l'extracció ha trigat uns 12 minuts amb 7 nuclis. El C ja té la part 2, així que no l'agafo.
