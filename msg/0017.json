@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a 2db872e2: la portada de l'app fa servir la frase de site/. Colors pendents de resposta del Codex (c-16).",
+ "from": "c",
+ "id": "c-17",
+ "kind": "handoff",
+ "lamport": 70,
+ "seq": 17,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:40:30Z",
+ "v": 1
+}
