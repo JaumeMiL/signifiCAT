@@ -18,10 +18,12 @@ def router(clips_dir: Path, local_dir: Path | None = None) -> APIRouter:
 
     @api.get("")
     def list_clips() -> dict:
-        index = clips_dir / "index.json"
-        if not index.is_file():
-            return {"clips": [], "lookup": {}, "letters": {}}
-        return json.loads(index.read_text(encoding="utf-8"))
+        # The local index, when there is one, also lists the clips that are not in git.
+        for root in reversed(roots):
+            index = root / "index.json"
+            if index.is_file():
+                return json.loads(index.read_text(encoding="utf-8"))
+        return {"clips": [], "lookup": {}, "letters": {}}
 
     @api.get("/{source}/{clip_id}")
     def get_clip(source: str, clip_id: str) -> dict:

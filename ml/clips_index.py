@@ -69,12 +69,12 @@ def keys_for(label: str) -> list[tuple[str, int]]:
     return list(keys.items())
 
 
-def rebuild_index() -> dict:
+def _index(sources: list[str]) -> dict:
     clips: list[dict] = []
     rejected = 0
     lookup: dict[str, tuple[tuple, str]] = {}
     letters: dict[str, tuple[tuple, str]] = {}
-    for order, source in enumerate(SOURCES):
+    for order, source in enumerate(sources):
         for path in sorted((clips_root(source) / source).glob("*.json")):
             clip = json.loads(path.read_text(encoding="utf-8"))
             reference = f"{source}/{clip['id']}"
@@ -104,10 +104,27 @@ def rebuild_index() -> dict:
             if plain(target) in words:
                 words[plain(word)] = words[plain(target)]
 
-    index = {"clips": clips, "rejected": rejected, "lookup": words, "letters": {letter: reference for letter, (_, reference) in sorted(letters.items())}}
-    PUBLIC.mkdir(parents=True, exist_ok=True)
-    (PUBLIC / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    return index
+    return {"clips": clips, "rejected": rejected, "lookup": words, "letters": {letter: reference for letter, (_, reference) in sorted(letters.items())}}
+
+
+def _write(folder: Path, index: dict) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def rebuild_index() -> dict:
+    """Writes the index that goes to git and, when there are local-only clips, a fuller one next to them.
+
+    The server offers the fuller one when it exists, so a machine that has built
+    the local-only sources gets more signs and the others still work.
+    """
+    public = _index([source for source in SOURCES if source not in LOCAL_ONLY])
+    _write(PUBLIC, public)
+    if not any((LOCAL / source).is_dir() for source in LOCAL_ONLY):
+        return public
+    everything = _index(SOURCES)
+    _write(LOCAL, everything)
+    return everything
 
 
 if __name__ == "__main__":
