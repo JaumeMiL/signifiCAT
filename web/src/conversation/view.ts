@@ -7,7 +7,7 @@ import { beep } from '../ui/audio';
 import { el, readStored, writeStored } from '../ui/dom';
 import { vocabSets } from '../vocab';
 import { catalanToGlosses, glossesToCatalan, languageStatus, synthesize, transcribe, type SentenceKind, type SignToken } from './api';
-import { createPushToTalk } from './mic';
+import { createPushToTalk, MIC_MESSAGES, MicError } from './mic';
 import './styles.css';
 
 /** Below this, PONT shows the glosses and asks "ho he entès bé?" instead of speaking. */
@@ -328,21 +328,29 @@ export function mountConversation(root: HTMLElement): () => void {
     else meterFill.style.width = '0%';
   }
 
+  const talkLabel = talk.lastElementChild as HTMLElement;
+  const IDLE_LABEL = 'Mantén premut per parlar';
+  function talkState(state: '' | 'listening' | 'working' | 'error', label: string): void {
+    talk.dataset.state = state;
+    talkLabel.textContent = label;
+  }
+
   async function startTalking(): Promise<void> {
     if (mic.recording) return;
-    try {
-      await mic.start();
-    } catch {
-      talk.dataset.state = 'error';
-      (talk.lastElementChild as HTMLElement).textContent = 'No hi ha permís per al micròfon';
-      return;
-    }
     avatar.stop();
     audio?.pause();
+    // start() creates the audio context right away, inside the gesture (Safari needs it).
+    const opening = mic.start();
+    talkState('listening', 'Escoltant… deixa anar per acabar');
     beep('start');
-    talk.dataset.state = 'listening';
-    (talk.lastElementChild as HTMLElement).textContent = 'Escoltant… deixa anar per acabar';
     drawMeter();
+    try {
+      await opening;
+    } catch (error) {
+      cancelAnimationFrame(meterFrame);
+      talkState('error', error instanceof MicError ? MIC_MESSAGES[error.problem] : 'No s’ha pogut obrir el micròfon');
+      beep('error');
+    }
   }
 
   async function stopTalking(): Promise<void> {
@@ -350,28 +358,26 @@ export function mountConversation(root: HTMLElement): () => void {
     const released = performance.now();
     const wav = await mic.stop();
     cancelAnimationFrame(meterFrame);
-    beep('end');
+    meterFill.style.width = '0%';
     if (!wav) {
-      talk.dataset.state = '';
-      (talk.lastElementChild as HTMLElement).textContent = 'Massa curt. Mantén premut mentre parles';
+      if (talk.dataset.state !== 'error') talkState('', 'Massa curt. Mantén premut mentre parles');
       return;
     }
-    talk.dataset.state = 'working';
-    (talk.lastElementChild as HTMLElement).textContent = 'Transcrivint…';
+    beep('end');
+    talkState('working', 'Transcrivint…');
     try {
       const { value, ms } = await transcribe(wav);
       if (!alive) return;
-      talk.dataset.state = '';
-      (talk.lastElementChild as HTMLElement).textContent = 'Mantén premut per parlar';
-      if (!value.text) {
-        nurseSentence.textContent = 'No s’ha entès res. Torna-ho a provar.';
+      if (!value.text.trim()) {
+        talkState('error', 'No s’ha entès res. Torna-ho a provar, més a prop del micròfon');
         return;
       }
+      talkState('', IDLE_LABEL);
       nurseInput.value = value.text;
       await signSentence(value.text, ms, value.engine, released);
-    } catch {
-      talk.dataset.state = 'error';
-      (talk.lastElementChild as HTMLElement).textContent = 'Transcripció no disponible: escriu la frase';
+    } catch (error) {
+      talkState('error', error instanceof Error ? error.message : 'La transcripció ha fallat. Escriu la frase');
+      beep('error');
       nurseInput.focus();
     }
   }

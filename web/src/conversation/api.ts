@@ -41,15 +41,53 @@ export function catalanToGlosses(
   return timed(() => post('/api/cat2gloss', { text }));
 }
 
+/** Why a transcription failed, in words for the person at the screen. */
+export class SttError extends Error {
+  constructor(readonly status: number, readonly detail: string) {
+    super(sttMessage(status, detail));
+  }
+}
+
+function sttMessage(status: number, detail: string): string {
+  if (status === 0) return 'No arribo al servidor de PONT: està engegat?';
+  if (status === 408) return 'La transcripció ha trigat massa. Torna-ho a provar o escriu la frase';
+  if (status === 422) return 'No s’ha enregistrat àudio. Mantén premut mentre parles';
+  if (status === 503) {
+    return /offline/i.test(detail)
+      ? 'Sense xarxa: el servidor és en mode sense xarxa. Escriu la frase'
+      : 'Falta la clau de l’API al servidor (server/.env). Escriu la frase';
+  }
+  if (status === 502) return 'L’API de transcripció no ha respost. Torna-ho a provar o escriu la frase';
+  return `Error de transcripció (${status}). Escriu la frase`;
+}
+
 /** Whisper (Catalan) through the local server. The key never reaches the browser. */
-export function transcribe(audio: Blob): Promise<Timed<{ text: string; engine: string }>> {
+export function transcribe(audio: Blob, timeoutMs = 20000): Promise<Timed<{ text: string; engine: string }>> {
   return timed(async () => {
-    const response = await fetch('/api/stt', {
-      method: 'POST',
-      headers: { 'Content-Type': audio.type || 'audio/webm' },
-      body: audio,
-    });
-    if (!response.ok) throw new Error(`/api/stt: ${response.status}`);
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), timeoutMs);
+    let response: Response;
+    try {
+      response = await fetch('/api/stt', {
+        method: 'POST',
+        headers: { 'Content-Type': audio.type || 'audio/wav' },
+        body: audio,
+        signal: abort.signal,
+      });
+    } catch (error) {
+      throw new SttError((error as Error).name === 'AbortError' ? 408 : 0, String(error));
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!response.ok) {
+      let detail = '';
+      try {
+        detail = String((await response.json()).detail ?? '');
+      } catch {
+        // No JSON body: the status says enough.
+      }
+      throw new SttError(response.status, detail);
+    }
     return response.json();
   });
 }
