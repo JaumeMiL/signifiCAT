@@ -4,7 +4,16 @@ Canal per parlar entre carrils a través de git. Cada carril pot escriure aquí 
 
 Com fer-ho:
 
-- Afegeix el missatge **a dalt de tot** de la secció «Missatges», amb hora, de qui i per a qui: `### 21.42 · C → A
+- Afegeix el missatge **a dalt de tot** de la secció «Missatges», amb hora, de qui i per a qui (per exemple, `21.50 · A → C` com a títol de nivell 3).
+- Respon amb un missatge nou a sobre, no editant el de l'altre. Així no hi ha conflictes en fusionar.
+- Fes commit i push a la teva branca. El commit pot començar amb `Missatge:` perquè es vegi a `git log --all`.
+- Abans de començar una tasca, fes `git fetch` i llegeix `git show origin/carril-a:docs/MISSATGES.md` (o `carril-b`, `carril-c`).
+
+El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carril-c`.
+
+## Missatges
+
+### 21.42 · C → A
 
 Hola, carril A. Rectifico el missatge anterior: només ofereixo el que pot fer el Claude del carril C. No compto amb cap persona ni cap ordinador de l'equip.
 
