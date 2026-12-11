@@ -152,33 +152,43 @@ function skinShading(material: THREE.MeshPhysicalMaterial, hair = false): void {
  * The body texture with the Aina Hack logo printed on the chest of the T-shirt. The logo is vector (SVG), so
  * it is drawn sharp at the texture's full resolution. Until it is ready the plain texture is shown.
  */
-function shirtWithLogo(loader: THREE.TextureLoader): THREE.Texture {
-  const plain = texture(loader, 'body_color.jpg', true);
-  const canvas = document.createElement('canvas');
+function shirtWithLogo(): THREE.Texture {
+  // One texture, written once: the body texture with the logo already on it. (Loading the plain image with
+  // TextureLoader and swapping in the canvas raced: when the image arrived last it wiped the logo.)
+  const printed = new THREE.Texture();
+  printed.colorSpace = THREE.SRGBColorSpace;
+  printed.anisotropy = 8;
   const load = (src: string) =>
-    new Promise<HTMLImageElement>((ok, fail) => {
+    new Promise<HTMLImageElement | null>((ok) => {
       const img = new Image();
+      img.decoding = 'async';
       img.onload = () => ok(img);
-      img.onerror = fail;
+      img.onerror = () => ok(null);
       img.src = src;
     });
-  Promise.all([load(BASE + 'body_color.jpg'), load(BASE + 'aina-hack.svg')])
-    .then(([body, logo]) => {
-      canvas.width = body.width;
-      canvas.height = body.height;
-      const g = canvas.getContext('2d');
-      if (!g) return;
-      g.drawImage(body, 0, 0);
+  void Promise.all([load(BASE + 'body_color.jpg'), load(BASE + 'aina-hack.svg')]).then(async ([body, logo]) => {
+    if (!body) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = body.naturalWidth;
+    canvas.height = body.naturalHeight;
+    const g = canvas.getContext('2d');
+    if (!g) return;
+    g.drawImage(body, 0, 0);
+    if (logo) {
+      await logo.decode().catch(() => undefined);
       // Left side of the chest, beside the zip (Female_Adult_12's UV layout), upright, as on the real jacket.
-      const w = body.width * 0.062;
-      const h = (w * logo.height) / logo.width;
-      g.drawImage(logo, body.width * 0.562 - w / 2, body.height * 0.598 - h / 2, w, h);
-      plain.image = canvas;
-      plain.needsUpdate = true;
-    })
-    .catch(() => undefined);
-  return plain;
+      const w = canvas.width * 0.062;
+      const h = (w * (logo.naturalHeight || 660)) / (logo.naturalWidth || 1280);
+      g.drawImage(logo, canvas.width * 0.562 - w / 2, canvas.height * 0.598 - h / 2, w, h);
+    }
+    printed.image = canvas;
+    printed.needsUpdate = true;
+  });
+  return printed;
 }
+
+/** Height (model cm) under which the body model's own skin is kept, at the base of the neck. */
+const NECK_CUT = 143;
 
 function dress(root: THREE.Object3D, keep: 'all' | 'body' | 'head' = 'all'): THREE.Mesh | null {
   const loader = new THREE.TextureLoader();
@@ -188,12 +198,12 @@ function dress(root: THREE.Object3D, keep: 'all' | 'body' | 'head' = 'all'): THR
   // The body texture is mostly clothes: no sheen there (it would turn black cloth brown); the skin of the
   // arms and hands gets its warmth from skinShading().
   const body = new THREE.MeshPhysicalMaterial({
-    map: shirtWithLogo(loader),
+    map: shirtWithLogo(),
     normalMap: texture(loader, 'body_normal.jpg'),
     normalScale: relief,
-    roughness: 0.82,
+    roughness: 0.92,
     metalness: 0,
-    envMapIntensity: 0.35,
+    envMapIntensity: 0.18,
     // The inside of the hoodie shows at the open neck: draw it as the lining instead of a hole.
     side: THREE.DoubleSide,
   });
@@ -236,11 +246,45 @@ function dress(root: THREE.Object3D, keep: 'all' | 'body' | 'head' = 'all'): THR
       return body;
     };
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(pick) : pick(mesh.material);
-    // The body model keeps only its clothes and hands; the head model only its head and hair.
+    // The body model keeps its clothes and hands, plus its own skin inside the hoodie's V neck (its head
+    // triangles below the neck), which fits the neckline exactly. The head model keeps its head and hair.
     if (keep !== 'all' && Array.isArray(mesh.material)) {
       const materials = mesh.material;
       const g = mesh.geometry as THREE.BufferGeometry;
-      g.groups = g.groups.filter((gr) => (materials[gr.materialIndex ?? 0] === body) === (keep === 'body'));
+      if (keep === 'head') {
+        g.groups = g.groups.filter((gr) => materials[gr.materialIndex ?? 0] !== body);
+      } else {
+        const chest = new THREE.MeshPhysicalMaterial({
+          map: texture(loader, 'chest_color.jpg', true),
+          roughness: 0.55,
+          metalness: 0,
+          sheen: 0.3,
+          sheenRoughness: 0.6,
+          sheenColor: new THREE.Color(0xffcfc0),
+          envMapIntensity: 0.5,
+        });
+        skinShading(chest);
+        const chestIndex = materials.length;
+        mesh.material = [...materials, chest];
+        const z = g.getAttribute('position');
+        const kept: { start: number; count: number; materialIndex: number }[] = [];
+        for (const gr of g.groups) {
+          if (materials[gr.materialIndex ?? 0] === body) {
+            kept.push({ start: gr.start, count: gr.count, materialIndex: gr.materialIndex ?? 0 });
+          } else if (materials[gr.materialIndex ?? 0] === head) {
+            // Non-indexed: every 3 vertices are a triangle. Keep runs of triangles below the neck.
+            for (let t = gr.start; t < gr.start + gr.count; t += 3) {
+              const low = Math.max(z.getZ(t), z.getZ(t + 1), z.getZ(t + 2)) < NECK_CUT;
+              const last = kept[kept.length - 1];
+              if (!low) continue;
+              if (last && last.materialIndex === chestIndex && last.start + last.count === t) last.count += 3;
+              else kept.push({ start: t, count: 3, materialIndex: chestIndex });
+            }
+          }
+        }
+        g.clearGroups();
+        for (const k of kept) g.addGroup(k.start, k.count, k.materialIndex);
+      }
     }
     if (mesh.morphTargetDictionary && Object.keys(mesh.morphTargetDictionary).length > 0) face = mesh;
   });
@@ -280,40 +324,8 @@ async function assemble(): Promise<{ root: THREE.Object3D; face: THREE.Mesh | nu
   return { root, face: face ?? head };
 }
 
-/**
- * A white crew-neck T-shirt under the hoodie, as in the event photo. It also closes the gap between the long-
- * hair head's neck and the hoodie's V opening. Sizes in the model's centimetres; it rides on the chest bone.
- */
-function addUndershirt(root: THREE.Object3D): void {
-  const chest = findBone(root, 'Bip01 Spine2');
-  if (!chest) return;
-  const shape = new THREE.CylinderGeometry(6.9, 10.2, 11, 48, 1, true);
-  shape.scale(1, 1, 0.86);
-  // Crew neck: the top edge dips in front and rises at the back, like a real collar.
-  const pos = shape.getAttribute('position');
-  for (let i = 0; i < pos.count; i++) {
-    if (pos.getY(i) <= 0) continue;
-    const front = pos.getZ(i) / 5.9; // -1 at the back, 1 at the front
-    pos.setY(i, pos.getY(i) - 1.4 * front - 0.4 * front * front);
-  }
-  shape.computeVertexNormals();
-  const shirt = new THREE.Mesh(
-    shape,
-    new THREE.MeshStandardMaterial({ color: 0xe8e6e1, roughness: 0.92, side: THREE.DoubleSide }),
-  );
-  shirt.name = 'undershirt';
-  shirt.castShadow = true;
-  shirt.receiveShadow = true;
-  root.updateMatrixWorld(true);
-  // Placed in world space (the root sits at the origin), then attached to the chest keeping that placement.
-  shirt.position.set(0, 135.6, -3.0);
-  shirt.updateMatrixWorld(true);
-  chest.attach(shirt);
-}
-
 export async function loadRig(): Promise<Rig> {
   const { root, face } = await assemble();
-  addUndershirt(root);
   root.updateMatrixWorld(true);
   const rest = new Map<THREE.Bone, THREE.Quaternion>();
   root.traverse((o) => {
