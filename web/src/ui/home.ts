@@ -5,9 +5,9 @@ export function mountHome(root: HTMLElement): () => void {
   root.replaceChildren(
     el('main', { class: 'home' },
       el('section', { class: 'hero' },
-        el('h1', {}, 'Parla en català, ', el('span', {}, 'PONT ho signa en LSC.')),
+        el('h1', {}, 'Del català a la ', el('span', {}, 'llengua de signes.')),
         el('p', { class: 'lead' },
-          'Un traductor entre el català i la llengua de signes catalana. Digues o escriu qualsevol frase i un avatar la signa al moment.'),
+          'PONT porta el català parlat i escrit a la llengua de signes catalana (LSC). Digues o escriu qualsevol frase i l’avatar la signa al moment.'),
       ),
       el('div', { class: 'directions' },
         el('a', { class: 'direction main', href: '#/parla', id: 'go-speak' },
