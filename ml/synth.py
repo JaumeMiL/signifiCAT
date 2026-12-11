@@ -139,7 +139,7 @@ def main() -> None:
     parser.add_argument("--signers", type=int, default=3)
     parser.add_argument("--reps", type=int, default=10, help="per session; there are two sessions")
     args = parser.parse_args()
-    vocab = json.loads((Path(__file__).resolve().parents[1] / "shared" / "vocab.json").read_text())
+    vocab = json.loads((Path(__file__).resolve().parents[1] / "shared" / "vocab.json").read_text(encoding="utf-8"))
     sets = {s["id"]: [g["id"] for g in s["glosses"]] for s in vocab["sets"] if s["id"] in ("rec-n1", "rec-reject")}
     names = ["ada", "bru", "cai", "dani", "eli"][: args.signers]
     n = write(args.out, sets, names, ["t1", "t2"], args.reps)

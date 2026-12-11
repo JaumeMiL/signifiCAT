@@ -108,7 +108,7 @@ def all_tokens(raw_dir: Path = CORPUS / "raw") -> list[Token]:
     import json
 
     listing = ASSETS / "files.json"
-    available = {f["path"] for f in json.loads(listing.read_text())} if listing.is_file() else None
+    available = {f["path"] for f in json.loads(listing.read_text(encoding="utf-8"))} if listing.is_file() else None
     tokens = []
     for path in sorted(raw_dir.rglob("*.eaf")):
         try:

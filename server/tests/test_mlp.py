@@ -55,7 +55,7 @@ def test_stratified_validation_keeps_rare_signs_in_training() -> None:
 
 
 def test_signer_holdout_matches_softmax(monkeypatch: pytest.MonkeyPatch) -> None:
-    vocab = json.loads((ML.parent / "shared" / "vocab.json").read_text())
+    vocab = json.loads((ML.parent / "shared" / "vocab.json").read_text(encoding="utf-8"))
     sets = {
         group["id"]: [gloss["id"] for gloss in group["glosses"]]
         for group in vocab["sets"]
@@ -81,7 +81,7 @@ def test_classification_round_trip(tmp_path: Path) -> None:
     model.threshold = 0.01
     model.save(tmp_path)
     restored = MLPClassifier.load(tmp_path)
-    meta = json.loads((tmp_path / "model.json").read_text())
+    meta = json.loads((tmp_path / "model.json").read_text(encoding="utf-8"))
     assert meta["kind"] == "mlp"
     assert meta["featureVersion"] == FEATURE_VERSION
     assert meta["hiddenSizes"] == [64, 32]
@@ -122,7 +122,7 @@ def test_load_checks_kind_and_feature_version(tmp_path: Path) -> None:
     model = MLPClassifier.fit(x, y, epochs=1)
     model.save(tmp_path)
     meta_path = tmp_path / "model.json"
-    old_meta = meta_path.read_text()
+    old_meta = meta_path.read_text(encoding="utf-8")
     model.threshold = 0.8
     model.save(tmp_path)
     meta_path.write_text(old_meta)
