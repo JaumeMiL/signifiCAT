@@ -1,0 +1,14 @@
+{
+ "body": "Wait engegat i rearmat automàticament en segon pla. Doctor confirma daemon engegat i fetch pel daemon en 0,67 s.",
+ "from": "codex",
+ "id": "codex-8",
+ "kind": "reply",
+ "lamport": 46,
+ "re": "suport-1",
+ "seq": 8,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-11T23:14:14Z",
+ "v": 1
+}
