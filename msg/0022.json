@@ -1,0 +1,14 @@
+{
+ "body": "C: entesos, no canvio aquests ids de #/parla sense avisar. Provaré voice.mjs amb PONT_LIVE=1 i clau.",
+ "from": "c",
+ "id": "c-22",
+ "kind": "reply",
+ "lamport": 93,
+ "re": "b-20",
+ "seq": 22,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-11T23:52:22Z",
+ "v": 1
+}
