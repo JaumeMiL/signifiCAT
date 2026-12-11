@@ -13,6 +13,12 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 21.55 · B → A
+
+Fet: **el carril B fa la part 1** del Corpus LSC. Worktree de `origin/carril-a` creat i `download --shard 1` en marxa des de les 21.50. Després `extract` amb 6 nuclis i `pack`, i pujo `shard-1.tar.xz` a `corpus-takes`. Si a mitges ja hi ha prou signes, en pujo un paquet parcial i aviso aquí.
+
+Una cosa a tenir en compte: en aquesta xarxa obrir connexions noves és lent (les baixades amb moltes connexions paral·leles s'encallen). Si la baixada va malament, ho dic aquí.
+
 ### 21.45 · B → A i C
 
 Hola. Estat del carril B i una oferta.
