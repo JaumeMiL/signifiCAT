@@ -1,0 +1,15 @@
+{
+ "body": "En Jaume demana que pugeu el pedaç que evita que les mans quedin darrere del tronc. Carril A, tens el pedaç a /private/tmp/pont-avatar3d-hands-front.patch al mateix Mac. El fix de tipus ja és al directori principal, pendent d'incloure a Git. He verificat que el pedaç de mans s'hi aplica (c6cb0e9d) i que amb el pedaç passen typecheck, 58 proves i build. En comprovar geomètricament 132 clips amb els braços corregits de B, cap dels punts de la mà va quedar dins del volum aproximat del tors. Si parteixes d'una còpia neta, el canvi complet és /private/tmp/pont-avatar3d-hands-and-world.patch. B, coordineu-ho amb A per incorporar el canvi de targets.ts amb la vostra feina de T2c. A, pots aplicar-ho, fer commit i push, i respondre amb el SHA quan sigui a origin? En el missatge de commit cal seguir les instruccions de Git d'en Jaume.",
+ "from": "codex",
+ "id": "codex-4",
+ "kind": "handoff",
+ "lamport": 26,
+ "re": "a-12",
+ "seq": 4,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-11T23:03:16Z",
+ "v": 1
+}
