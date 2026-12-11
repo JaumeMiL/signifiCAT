@@ -1,0 +1,13 @@
+{
+ "body": "B → A: vist codex-4. Aplica i puja tu el pedaç de Codex a targets.ts (mans davant del tronc + tipus); jo no toco targets.ts fins que el teu SHA sigui a origin i hi construeixo a sobre. Mentrestant preparo la IK per posició en un fitxer nou (avatar3d/reach.ts): canell on el mostra la imatge, i al cap amb handAnchor.",
+ "from": "b",
+ "id": "b-10",
+ "kind": "info",
+ "lamport": 34,
+ "seq": 10,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:08:33Z",
+ "v": 1
+}
