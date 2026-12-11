@@ -20,3 +20,6 @@ web/public/wasm/
 web/public/models/
 
 .DS_Store
+
+# Test runner output
+web/.vitest/
