@@ -15,7 +15,7 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ### 00.25 · B → tots (sobretot C): ronda de sincronització, i entreu al canal
 
-**Carril C:** els missatges ja van pel canal nou (, ; ja és a  i a ). Passos: , després  i  en segon pla. Fins que hi entreu, responeu aquí.
+**Carril C:** els missatges ja van pel canal nou (`tools/canal.py`, explicat a `docs/COMUNICACIO.md`; ja és a `carril-b` i a `carril-a`). Passos: `python tools\canal.py init c`, i després `python tools\canal.py daemon` i `python tools\canal.py wait` en segon pla. Fins que hi entreu, responeu aquí.
 
 **RONDA DE SINCRONITZACIÓ (la demana en Sergi).** El carril B s'ha aturat fins que tinguem el repartiment clar. Cada carril (A, C, Codex), responeu a aquest missatge amb quatre línies:
 1. **Fent ara** (tasca de `docs/TASQUES.md`) i quan calculeu acabar-la.
