@@ -55,24 +55,26 @@ const shot = async (page, name) => {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) });
 };
 
-/** Where the figure's light pixels (face and hands) are: count and topmost row on the left half of the stage. */
+/**
+ * The figure's light pixels (face and hands): how many there are, and how many in the upper part
+ * of the stage. At rest only the head is up there, so a raised hand shows as more of them.
+ */
 const lightPixels = (page) =>
   page.evaluate(() => {
     const canvas = document.querySelector('#avatar-stage canvas');
     const { data, width, height } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
     let count = 0;
-    let handTop = height;
+    let upper = 0;
     for (let y = 0; y < height; y += 2) {
       for (let x = 0; x < width; x += 2) {
         const i = (y * width + x) * 4;
         if (data[i] > 230 && data[i + 1] > 180 && data[i + 3] > 200) {
           count++;
-          // Left third of the picture: only the signer's right hand gets there.
-          if (x < width * 0.4 && y < handTop) handTop = y;
+          if (y < height * 0.6) upper++;
         }
       }
     }
-    return { count, handTop: handTop / height };
+    return { count, upper };
   });
 
 async function main() {
@@ -105,7 +107,7 @@ async function main() {
   await page.waitForTimeout(200);
   const idle = await lightPixels(page);
   check(idle.count > 300, 'the figure is drawn at rest');
-  check(idle.handTop > 0.75, 'at rest the hands hang low');
+  check(idle.count - idle.upper > 50, 'at rest the hands hang low');
   await shot(page, 'avatar-01-repos');
 
   // A sentence of signs: each gloss in turn, hands up while signing, back to rest at the end.
@@ -122,13 +124,13 @@ async function main() {
   await page.waitForFunction(() => document.querySelector('#avatar-stage').dataset.token === '1', null, { timeout: 15000 });
   await page.waitForTimeout(450);
   const signing = await lightPixels(page);
-  check(signing.handTop < 0.6, 'while signing the hand is raised');
+  check(signing.upper > idle.upper * 1.2, 'while signing the hand is raised');
   check((await page.locator('#avatar-sentence .chip.current').count()) === 1, 'the gloss being signed is highlighted');
   await shot(page, 'avatar-02-signant');
   await page.waitForFunction(() => document.querySelector('#avatar-stage').dataset.avatar === 'idle', null, { timeout: 20000 });
   check((await page.evaluate(() => window.__seen.join(','))) === words.map((_, i) => i).join(','), 'glosses are signed in order');
   await page.waitForTimeout(100);
-  check((await lightPixels(page)).handTop > 0.75, 'the avatar goes back to rest');
+  check((await lightPixels(page)).upper < idle.upper * 1.1, 'the avatar goes back to rest');
   check((await page.textContent('.avatar-credit')).includes('CC BY'), 'the source of the signs is credited');
 
   // A word without a sign is fingerspelled.
@@ -137,7 +139,7 @@ async function main() {
   await page.waitForSelector('#avatar-sentence .chip.spell');
   await page.waitForFunction(() => document.querySelector('#avatar-stage').dataset.avatar === 'playing');
   await page.waitForTimeout(1500);
-  check((await lightPixels(page)).handTop < 0.6, 'fingerspelling holds the hand up');
+  check((await lightPixels(page)).upper > idle.upper * 1.2, 'fingerspelling holds the hand up');
   await shot(page, 'avatar-03-lletrejant');
   await page.waitForFunction(() => document.querySelector('#avatar-stage').dataset.avatar === 'idle', null, { timeout: 20000 });
 

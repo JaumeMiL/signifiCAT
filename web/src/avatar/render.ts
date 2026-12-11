@@ -55,9 +55,12 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, width: number, height:
   ctx.fill();
 
   // Neck and head.
-  const headX = (lex + rex) / 2;
+  // Halfway between the ears and the nose: when the signer turns the head the ears' midpoint
+  // drifts away from the face, and the eyes would end up outside the outline.
+  const headX = ((lex + rex) / 2 + point(BODY.nose)[0]) / 2;
   const headY = (ley + rey) / 2 - 0.04;
-  const headRx = Math.max(0.2, Math.abs(lex - rex) * 0.62);
+  // Within limits: the ears come closer together when the head turns, and the head must not shrink.
+  const headRx = Math.min(0.3, Math.max(0.235, Math.abs(lex - rex) * 0.62));
   const headRy = headRx * 1.27;
   ctx.strokeStyle = COLOURS.skinShade;
   ctx.lineWidth = 0.2 * scale;
@@ -83,7 +86,11 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, width: number, height:
   ctx.lineWidth = Math.max(1.5, 0.012 * scale);
   ctx.stroke();
 
-  // Face: eyes, brows and mouth follow the signer's own.
+  // Face: eyes, brows and mouth follow the signer's own, and never leave the head.
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(X(headX), Y(headY), headRx * scale, headRy * scale, 0, 0, Math.PI * 2);
+  ctx.clip();
   ctx.fillStyle = COLOURS.face;
   ctx.strokeStyle = COLOURS.face;
   for (const eye of [BODY.leftEye, BODY.rightEye]) {
@@ -104,6 +111,7 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, width: number, height:
   ctx.moveTo(X(mlx), Y(mly));
   ctx.quadraticCurveTo(X((mlx + mrx) / 2), Y((mly + mry) / 2 + 0.035), X(mrx), Y(mry));
   ctx.stroke();
+  ctx.restore();
 
   // Arms and hands go last: they pass in front of the body and the face.
   const arms = [

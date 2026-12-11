@@ -31,6 +31,8 @@ SOURCES = ["team", "commons", "mqdic", "wikisign"]
 LOCAL_ONLY: set[str] = set()
 # A clip is offered only if its main hand was really seen in at least this share of its frames.
 MIN_SEEN = 0.5
+# Longer than this is not one sign: a video that repeats it, shows variants or explains something.
+MAX_SIGN_MS = 8000
 
 # Dictionary entries that are fingerspelling letters, by the name used in the source.
 _LETTER_LABELS = {"LletraNYcast": "Ñ", "L·L": "L·L"}
@@ -80,7 +82,7 @@ def _index(sources: list[str]) -> dict:
             clip = json.loads(path.read_text(encoding="utf-8"))
             reference = f"{source}/{clip['id']}"
             seen = clip["quality"].get("right") or 0
-            usable = seen >= MIN_SEEN
+            usable = seen >= MIN_SEEN and clip["durationMs"] <= MAX_SIGN_MS
             # A letter only needs a short stretch in which the handshape was really seen.
             match = _LETTER.match(clip["label"])
             letter = _LETTER_LABELS.get(clip["label"]) or (match.group(1) if match else None)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeClip, lettersOf, plain, resolve, type ClipIndex } from './clips';
+import { BODY_VALUES, HAND_VALUES, decodeClip, lettersOf, plain, resolve, straighten, type ClipIndex } from './clips';
 
 const index: ClipIndex = {
   clips: [],
@@ -58,5 +58,45 @@ describe('decodeClip', () => {
 
   it('rejects tracks that do not match the frame count', () => {
     expect(() => decodeClip({ ...raw, count: 3 }, 'test/X')).toThrow();
+  });
+});
+
+describe('straighten', () => {
+  // One frame: nose leaning 0.2 to the left at head height, shoulders level at ±0.5.
+  const frame = () => {
+    const body = new Float32Array(BODY_VALUES);
+    body.set([-0.2, -0.6], 0); // nose
+    body.set([0.5, 0, -0.5, 0], 14); // shoulders
+    body.set([-0.3, 0.9], 22); // a wrist hanging below the shoulders
+    return body;
+  };
+  const hand = (x: number, y: number) => {
+    const points = new Float32Array(HAND_VALUES);
+    for (let i = 0; i < HAND_VALUES; i += 3) points.set([x + i * 0.001, y, 0], i);
+    return points;
+  };
+
+  it('brings the head over the shoulders and leaves the shoulders alone', () => {
+    const body = frame();
+    straighten(body, [null, null], 1);
+    expect(body[0]).toBeCloseTo(0);
+    expect([body[14], body[16]]).toEqual([0.5, -0.5]);
+    expect(body[22]).toBeCloseTo(-0.3);
+  });
+
+  it('moves a hand at the face with the face and keeps a hand on the chest', () => {
+    const atFace = hand(-0.25, -0.6);
+    const onChest = hand(0.1, 0.3);
+    straighten(frame(), [atFace, onChest], 1);
+    expect(atFace[0]).toBeCloseTo(-0.05);
+    expect(atFace[3] - atFace[0]).toBeCloseTo(0.003); // the hand keeps its shape
+    expect(onChest[0]).toBeCloseTo(0.1);
+  });
+
+  it('does nothing to a signer who stands straight', () => {
+    const body = frame();
+    body[0] = 0.02;
+    straighten(body, [null, null], 1);
+    expect(body[0]).toBeCloseTo(0.02);
   });
 });

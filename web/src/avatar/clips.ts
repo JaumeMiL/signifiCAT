@@ -57,12 +57,61 @@ interface RawClip {
   licence?: string;
 }
 
+const NOSE = 0;
+const SHOULDERS = [7, 8];
+/** Below this the signer is taken to be standing straight. */
+const MIN_LEAN = 0.05;
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+}
+
+/**
+ * Puts the head back over the shoulders when the signer of the source video stands turned
+ * or leaning, so that every clip plays on the same upright figure.
+ *
+ * It is a shear, not a shift: a point moves by the full lean at the height of the nose and
+ * not at all at the shoulders. A hand at the face stays at the face, and a hand on the chest
+ * stays on the chest.
+ */
+export function straighten(body: Float32Array, hands: (Float32Array | null)[], count: number): void {
+  if (count === 0) return;
+  const noseX: number[] = [];
+  const noseY: number[] = [];
+  for (let frame = 0; frame < count; frame++) {
+    noseX.push(body[frame * BODY_VALUES + NOSE * 2]);
+    noseY.push(body[frame * BODY_VALUES + NOSE * 2 + 1]);
+  }
+  const lean = median(noseX);
+  const height = median(noseY);
+  if (Math.abs(lean) < MIN_LEAN || height > -0.2) return;
+  const shift = (y: number) => lean * Math.min(1, Math.max(0, y / height));
+  for (let frame = 0; frame < count; frame++) {
+    const at = frame * BODY_VALUES;
+    for (let point = 0; point < BODY_VALUES / 2; point++) {
+      if (SHOULDERS.includes(point)) continue;
+      body[at + point * 2] -= shift(body[at + point * 2 + 1]);
+    }
+    for (const hand of hands) {
+      if (!hand) continue;
+      const start = frame * HAND_VALUES;
+      const move = shift(hand[start + 1]); // one amount for the whole hand: its shape must not bend
+      for (let value = 0; value < HAND_VALUES; value += 3) hand[start + value] -= move;
+    }
+  }
+}
+
 export function decodeClip(raw: RawClip, ref: string): Clip {
   if (raw.v !== 2) throw new Error(`clip ${ref}: unsupported version ${raw.v}`);
   if (!raw.right || raw.pose.length !== raw.count * BODY_VALUES || raw.right.length !== raw.count * HAND_VALUES) {
     throw new Error(`clip ${ref}: tracks do not match its ${raw.count} frames`);
   }
   const track = (values: number[]) => Float32Array.from(values, (value) => value / raw.scale);
+  const body = track(raw.pose);
+  const right = track(raw.right);
+  const left = raw.left && raw.left.length === raw.count * HAND_VALUES ? track(raw.left) : null;
+  straighten(body, [right, left], raw.count);
   return {
     ref,
     label: raw.label,
@@ -71,9 +120,9 @@ export function decodeClip(raw: RawClip, ref: string): Clip {
     hold: raw.hold,
     steady: raw.steady,
     still: raw.still,
-    body: track(raw.pose),
-    right: track(raw.right),
-    left: raw.left && raw.left.length === raw.count * HAND_VALUES ? track(raw.left) : null,
+    body,
+    right,
+    left,
     credit: [raw.attribution, raw.licence].filter(Boolean).join(' · '),
   };
 }

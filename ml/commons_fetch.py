@@ -23,6 +23,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
+from clips_index import keys_for
 from wikisign_fetch import USER_AGENT, sign_id
 
 REPO = Path(__file__).resolve().parents[1]
@@ -163,6 +164,22 @@ def available() -> list[dict]:
     return signs
 
 
+def _known_words() -> set[str]:
+    index = REPO / "assets" / "clips" / "index.json"
+    return set(json.loads(index.read_text(encoding="utf-8"))["lookup"]) if index.is_file() else set()
+
+
+_WORDS: set[str] | None = None
+
+
+def _has_clip(label: str) -> bool:
+    """True when the avatar can already sign this label with a clip from any source."""
+    global _WORDS
+    if _WORDS is None:
+        _WORDS = _known_words()
+    return any(key in _WORDS for key, _ in keys_for(label))
+
+
 def add_licences(signs: list[dict]) -> int:
     """Reads each file's licence and author from its description page. Returns how many are still unknown.
 
@@ -236,6 +253,7 @@ def main() -> None:
     failed: list[str] = []
     waits = 0
     pending = [] if args.no_download else [sign for sign in signs if not (OUT / sign["file"]).is_file()]
+    pending.sort(key=lambda sign: _has_clip(sign["label"]))  # stable: signs no other source has go first
     on_disk = sum(1 for sign in signs if (OUT / sign["file"]).is_file())
     print(f"{on_disk} videos already on disk, {len(pending)} to download", flush=True)
     for number, sign in enumerate(pending, start=1):
@@ -250,7 +268,8 @@ def main() -> None:
                     if waits > args.max_waits:
                         break
                     print(f"[{number}/{len(pending)}] asked to wait {limit.seconds} s ({waits}/{args.max_waits})", flush=True)
-                    FILE_HOST.close()
+                    if limit.seconds > 30:  # a short wait is not worth a new connection, which is slow here
+                        FILE_HOST.close()
                     time.sleep(limit.seconds + 5)
                 except FileNotFoundError:
                     break
