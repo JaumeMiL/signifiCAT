@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "targetRepsPerSigner": 20,
+  "sets": [
+    {
+      "id": "rec-n1",
+      "label": "Reconeixement · nivell 1",
+      "purpose": "recognition",
+      "restMs": 1000,
+      "signMs": 2500,
+      "glosses": [
+        { "id": "HOLA", "label": "HOLA" },
+        { "id": "SI", "label": "SÍ" },
+        { "id": "NO", "label": "NO" },
+        { "id": "MAL", "label": "MAL" },
+        { "id": "PANXA", "label": "PANXA" },
+        { "id": "CAP", "label": "CAP" },
+        { "id": "PIT", "label": "PIT" },
+        { "id": "AHIR", "label": "AHIR" },
+        { "id": "AVUI", "label": "AVUI" },
+        { "id": "ALLERGIA", "label": "AL·LÈRGIA" },
+        { "id": "MEDICAMENT", "label": "MEDICAMENT" },
+        { "id": "PENICILLINA", "label": "PENICIL·LINA" }
+      ]
+    },
+    {
+      "id": "rec-n2",
+      "label": "Reconeixement · nivell 2",
+      "purpose": "recognition",
+      "restMs": 1000,
+      "signMs": 2500,
+      "glosses": [
+        { "id": "ESQUENA", "label": "ESQUENA" },
+        { "id": "COLL", "label": "COLL" },
+        { "id": "FEBRE", "label": "FEBRE" },
+        { "id": "MAREIG", "label": "MAREIG" },
+        { "id": "VOMITAR", "label": "VOMITAR" },
+        { "id": "MOLT", "label": "MOLT" },
+        { "id": "POC", "label": "POC" },
+        { "id": "FA_DIES", "label": "FA DIES" },
+        { "id": "NO_ENTENDRE", "label": "NO ENTENDRE" },
+        { "id": "GRACIES", "label": "GRÀCIES" }
+      ]
+    },
+    {
+      "id": "rec-reject",
+      "label": "Rebuig · no és cap signe",
+      "purpose": "reject",
+      "restMs": 1000,
+      "signMs": 2500,
+      "glosses": [
+        {
+          "id": "_REBUIG",
+          "label": "CAP SIGNE",
+          "hint": "Toca't els cabells, mou-te a la cadira, agafa alguna cosa. Qualsevol moviment que no sigui un signe."
+        }
+      ]
+    },
+    {
+      "id": "avatar-demo",
+      "label": "Avatar · guió de la demo",
+      "purpose": "avatar",
+      "restMs": 1500,
+      "signMs": 3500,
+      "glosses": [
+        { "id": "TU", "label": "TU" },
+        { "id": "ALLERGIA", "label": "AL·LÈRGIA" },
+        { "id": "MEDICAMENT", "label": "MEDICAMENT" },
+        { "id": "ESPERAR", "label": "ESPERAR" },
+        { "id": "AQUI", "label": "AQUÍ" },
+        { "id": "ARA", "label": "ARA" },
+        { "id": "METGE", "label": "METGE" },
+        { "id": "VENIR", "label": "VENIR" }
+      ]
+    },
+    {
+      "id": "avatar-ext",
+      "label": "Avatar · ampliació",
+      "purpose": "avatar",
+      "restMs": 1500,
+      "signMs": 3500,
+      "glosses": [
+        { "id": "HOLA", "label": "HOLA" },
+        { "id": "QUE", "label": "QUÈ" },
+        { "id": "PASSAR", "label": "PASSAR" },
+        { "id": "ON", "label": "ON" },
+        { "id": "MAL", "label": "MAL" },
+        { "id": "QUAN", "label": "QUAN" },
+        { "id": "PRENDRE", "label": "PRENDRE" },
+        { "id": "SEURE", "label": "SEURE" },
+        { "id": "SI", "label": "SÍ" },
+        { "id": "NO", "label": "NO" },
+        { "id": "GRACIES", "label": "GRÀCIES" },
+        { "id": "TRANQUIL", "label": "TRANQUIL" }
+      ]
+    }
+  ]
+}

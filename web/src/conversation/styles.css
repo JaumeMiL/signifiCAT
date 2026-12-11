@@ -1,0 +1,54 @@
+/* Lane C owns this file. */
+.conversation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  height: 100%;
+  padding: 20px 24px;
+}
+
+.conversation section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.conversation h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.conversation .glosses {
+  min-height: 28px;
+  color: var(--sign);
+  font-weight: 700;
+}
+
+.conversation .sentence {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.conversation form {
+  display: flex;
+  gap: 8px;
+}
+
+.conversation form input {
+  flex: 1;
+}
+
+.conversation .avatar-stage {
+  flex: 1;
+  min-height: 0;
+  background: #05080b;
+  border-radius: 10px;
+}

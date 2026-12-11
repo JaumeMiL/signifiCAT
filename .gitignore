@@ -1,0 +1,22 @@
+# Recorded landmarks and trained artefacts stay local until the team decides how to publish them
+data/
+
+# Secrets
+.env
+server/.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+web/dist/
+
+# Fetched at setup time (see web/scripts)
+web/public/wasm/
+web/public/models/
+
+.DS_Store
