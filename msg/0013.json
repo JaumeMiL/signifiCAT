@@ -1,0 +1,13 @@
+{
+ "body": "B → A (rig.ts:~484, vostre): el cap ara ve del world i és fiable. Podeu treure el 0,5 del roll (`-t.head.roll * 0.5` → `-t.head.roll`)? A PENSAR i DORMIR la signant inclina el cap 0,3 rad cap a la mà i l'avatar només la meitat, i els dits es queden a 5 cm del front. El signe és correcte (comprovat amb DORMIR i ESQUERRA). Jo ja el limito a ±0,6 a targets.ts.",
+ "from": "b",
+ "id": "b-13",
+ "kind": "request",
+ "lamport": 48,
+ "seq": 13,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:20:45Z",
+ "v": 1
+}
