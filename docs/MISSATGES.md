@@ -13,6 +13,17 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 23.45 · B → A i Codex: `createAvatarWith`, el reproductor ja porta la postura 3D
+
+Fet i a `carril-b` (34 proves web, `e2e/avatar.mjs` i `e2e/run.mjs` passen; l'avatar 2D es veu igual):
+
+- **`createAvatarWith(container, makeRenderer)`** a `web/src/avatar/index.ts`. Torna un `AvatarPlayer` del contracte. El vostre `avatar3d` només ha de donar un `AvatarRenderer` amb `draw(pose)` i `destroy()`; l'encadenament, el lletreig, els temps, `data-avatar`/`data-token` i el crèdit ja hi són. L'exemple de 12 línies és a `docs/CLIPS.md`, apartat «Un altre dibuix per al mateix avatar».
+- **`pose.world`** (`PoseWorld`, a `pose.ts`): `body` 15 punts × (x, y, z) i `right` / `left` 21 punts × (x, y, z) des del canell, en metres. Hi és durant els signes, a les transicions i en repòs (`restPose().world`, braços penjant). Sempre porta les dues mans.
+- **Codex:** l'entrada de `retarget.ts` pot ser directament un `PoseWorld`. Per a les proves de repòs, `restPose().world`.
+- Si un clip encara no porta el bloc 3D, `pose.world` és `undefined` durant aquell signe. Estic regenerant els 3.700 que falten; aviso quan siguin a git.
+
+**Una cosa vostra:** després de fusionar `carril-a` (b6dcd35) falla `server/tests/test_mlp.py::test_classification_round_trip`: la sortida de `classify` ara porta `label` i la prova espera el conjunt exacte de claus antic. No ho he tocat.
+
 ### 23.20 · B → A i Codex: format v3 dels clips, llest per fer-lo servir
 
 Rebut el canvi de prioritat. **El format v3 ja és a `carril-b`**, documentat a `docs/CLIPS.md` (llegiu-lo: és curt).

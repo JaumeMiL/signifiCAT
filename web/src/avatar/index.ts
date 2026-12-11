@@ -12,31 +12,21 @@ export function clipLibrary(): ClipLibrary {
   return shared;
 }
 
-/**
- * The signing avatar. Glosses with a sign are played from its clip, chained
- * without going back to rest; glosses without one are fingerspelled.
- *
- * The container gets data-avatar="idle" | "playing" and data-token with the
- * position of the gloss being signed, for styling and for tests.
- */
-export function createAvatar(container: HTMLElement): AvatarPlayer {
-  const library = clipLibrary();
+/** Whatever draws the avatar. It is handed every pose to show, 60 times a second while signing. */
+export interface AvatarRenderer {
+  /** Shows one pose. `pose.world` carries the same instant in 3D when the clips have it. */
+  draw(pose: Pose): void;
+  /** Removes everything the renderer added to the container. */
+  destroy(): void;
+}
+
+/** The flat figure drawn on a canvas. */
+function canvasRenderer(container: HTMLElement): AvatarRenderer {
   const canvas = document.createElement('canvas');
   canvas.className = 'avatar-figure';
-  const credit = document.createElement('div');
-  credit.className = 'avatar-credit';
-  container.classList.add('avatar-host');
-  container.append(canvas, credit);
-  container.dataset.avatar = 'idle';
-
+  container.append(canvas);
   const ctx = canvas.getContext('2d')!;
-  let pose: Pose = restPose();
-  let run = 0;
-  let request = 0;
-  let frame = 0;
-  let timer = 0;
-  let finish: (() => void) | null = null;
-  const credits = new Set<string>();
+  let last: Pose = restPose();
 
   function paint(): void {
     const ratio = window.devicePixelRatio || 1;
@@ -48,11 +38,58 @@ export function createAvatar(container: HTMLElement): AvatarPlayer {
       canvas.height = Math.round(height * ratio);
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    drawAvatar(ctx, width, height, pose);
+    drawAvatar(ctx, width, height, last);
   }
 
   const observer = new ResizeObserver(paint);
   observer.observe(canvas);
+  return {
+    draw(pose) {
+      last = pose;
+      paint();
+    },
+    destroy() {
+      observer.disconnect();
+      canvas.remove();
+    },
+  };
+}
+
+/**
+ * The signing avatar. Glosses with a sign are played from its clip, chained
+ * without going back to rest; glosses without one are fingerspelled.
+ *
+ * The container gets data-avatar="idle" | "playing" and data-token with the
+ * position of the gloss being signed, for styling and for tests.
+ */
+export function createAvatar(container: HTMLElement): AvatarPlayer {
+  return createAvatarWith(container, canvasRenderer);
+}
+
+/**
+ * The same avatar with another way of drawing it: a 3D figure, for instance.
+ * Everything else is shared: which clip each gloss uses, chaining, fingerspelling,
+ * timing, the data attributes and the credit line. `makeRenderer` adds its own
+ * element to the container and draws the poses it is given.
+ */
+export function createAvatarWith(container: HTMLElement, makeRenderer: (container: HTMLElement) => AvatarRenderer): AvatarPlayer {
+  const library = clipLibrary();
+  container.classList.add('avatar-host');
+  const renderer = makeRenderer(container);
+  const credit = document.createElement('div');
+  credit.className = 'avatar-credit';
+  container.append(credit);
+  container.dataset.avatar = 'idle';
+
+  let pose: Pose = restPose();
+  let run = 0;
+  let request = 0;
+  let frame = 0;
+  let timer = 0;
+  let finish: (() => void) | null = null;
+  const credits = new Set<string>();
+  const paint = () => renderer.draw(pose);
+  paint();
 
   function halt(): void {
     cancelAnimationFrame(frame);
@@ -148,8 +185,7 @@ export function createAvatar(container: HTMLElement): AvatarPlayer {
       request++;
       run++;
       halt();
-      observer.disconnect();
-      canvas.remove();
+      renderer.destroy();
       credit.remove();
       container.classList.remove('avatar-host');
       delete container.dataset.avatar;

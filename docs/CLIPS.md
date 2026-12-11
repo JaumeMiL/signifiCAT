@@ -50,3 +50,28 @@ La versió 3 és la 2 **més** un bloc opcional `world`. El camp `v` continua se
 ## Al navegador
 
 `web/src/avatar/clips.ts` descodifica el clip (`decodeClip`) i `ClipLibrary` els demana i els desa. `clip.world` porta el bloc 3D ja en metres, o `null`.
+
+### Un altre dibuix per al mateix avatar: `createAvatarWith`
+
+El reproductor no depèn de com es dibuixa la figura. `createAvatarWith(container, makeRenderer)` (a `web/src/avatar/index.ts`) torna un `AvatarPlayer` del contracte i fa tota la feina comuna: tria el clip de cada glossa, encadena els signes sense tornar al repòs, lletreja el que no té signe, posa `data-avatar` i `data-token` al contenidor i escriu el crèdit dels vídeos. El dibuix el posa qui el crida:
+
+```ts
+import { createAvatarWith, type AvatarRenderer } from '../avatar';
+
+function threeRenderer(container: HTMLElement): AvatarRenderer {
+  // crea l'escena i afegeix el seu canvas al contenidor
+  return {
+    draw(pose) { /* pose.world: la postura en 3D d'aquest instant */ },
+    destroy() { /* treu el canvas */ },
+  };
+}
+
+export const createAvatar3D = (container: HTMLElement) => createAvatarWith(container, threeRenderer);
+```
+
+`draw(pose)` es crida a cada fotograma mentre es signa, i un cop en repòs. `pose.world` (tipus `PoseWorld`, a `pose.ts`) porta, en metres i amb els eixos d'aquest document:
+
+- `body`: 15 punts × (x, y, z), en l'ordre de `BODY` i després els malucs (`WORLD_HIPS`);
+- `right`, `left`: 21 punts × (x, y, z) des del canell de cada mà. Sempre hi són totes dues: el braç que no signa penja en repòs.
+
+També hi és a les transicions i en repòs (`restPose().world`). Només falta (`undefined`) si algun clip de la frase encara no porta el bloc 3D; llavors el dibuix pot mantenir l'última postura. A les transicions els punts van en línia recta d'una postura a l'altra: qui els converteixi en rotacions d'ossos ha de mantenir la llargada dels ossos.

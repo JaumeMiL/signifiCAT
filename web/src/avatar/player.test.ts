@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BODY_VALUES, HAND_VALUES, type Clip } from './clips';
+import { BODY_VALUES, HAND_VALUES, WORLD_BODY_VALUES, type Clip } from './clips';
 import { letterPart, plan, poseAt, signPart, totalMs } from './player';
-import { blendPose, restPose, type Pose } from './pose';
+import { BODY, blendPose, restPose, sampleClip, type Pose } from './pose';
 
 /** A clip whose right hand sits at (x, y) pointing up, for `count` frames. */
 function clipAt(x: number, y: number, count = 11, extra: Partial<Clip> = {}): Clip {
@@ -70,5 +70,51 @@ describe('blendPose', () => {
     const halfway = blendPose(down, raised, 0.5);
     expect(fingerLength(halfway)).toBeCloseTo(fingerLength(down), 3);
     expect(up.right[0]).toBeCloseTo(down.right[0], 3);
+  });
+});
+
+describe('3D pose', () => {
+  /** A clip whose right wrist is 0.3 m in front of the chest and whose middle fingertip points up by `finger` metres. */
+  function worldClip(finger: number): Clip {
+    const base = clipAt(-0.4, -0.2, 8);
+    const rest = restPose().world!;
+    const body = new Float32Array(8 * WORLD_BODY_VALUES);
+    const right = new Float32Array(8 * HAND_VALUES);
+    for (let frame = 0; frame < 8; frame++) {
+      body.set(rest.body, frame * WORLD_BODY_VALUES);
+      body.set([-0.15, 0.1, -0.3], frame * WORLD_BODY_VALUES + BODY.rightWrist * 3);
+      right.set([0, -finger, 0], frame * HAND_VALUES + 12 * 3);
+    }
+    return { ...base, world: { body, right, left: null } };
+  }
+
+  it('rest has both arms hanging at the sides, slightly forwards', () => {
+    const world = restPose().world!;
+    expect(world.body[BODY.leftWrist * 3]).toBeGreaterThan(0.15);
+    expect(world.body[BODY.rightWrist * 3]).toBeLessThan(-0.15);
+    expect(world.body[BODY.rightWrist * 3 + 1]).toBeCloseTo(0.5);
+    expect(world.right[12 * 3 + 1]).toBeGreaterThan(0.1); // fingers point down
+  });
+
+  it('is sampled from the clip, with the unused arm at rest', () => {
+    const world = sampleClip(worldClip(0.09), 3.5).world!;
+    expect(world.body[BODY.rightWrist * 3 + 2]).toBeCloseTo(-0.3);
+    expect(world.right[12 * 3 + 1]).toBeCloseTo(-0.09);
+    expect(world.body[BODY.leftWrist * 3 + 1]).toBeCloseTo(0.5);
+  });
+
+  it('follows the whole sentence, transitions included', () => {
+    const steps = plan(restPose(), [signPart(worldClip(0.09), 0)]);
+    const halfway = poseAt(steps, steps[0].ms / 2).pose.world!;
+    expect(halfway.body[BODY.rightWrist * 3 + 2]).toBeLessThan(-0.06);
+    expect(halfway.body[BODY.rightWrist * 3 + 2]).toBeGreaterThan(-0.3);
+    expect(poseAt(steps, steps[0].ms + 50).pose.world!.body[BODY.rightWrist * 3 + 2]).toBeCloseTo(-0.3);
+    expect(poseAt(steps, totalMs(steps) + 10).pose.world).toBeDefined();
+  });
+
+  it('is left out when a clip has no 3D tracks', () => {
+    const steps = plan(restPose(), [signPart(clipAt(-0.4, -0.2, 8), 0)]);
+    expect(poseAt(steps, steps[0].ms + 50).pose.world).toBeUndefined();
+    expect(poseAt(steps, steps[0].ms / 2).pose.world).toBeUndefined();
   });
 });
