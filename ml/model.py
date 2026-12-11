@@ -86,14 +86,18 @@ class SignClassifier:
         best = self.classes[order[0]]
         confidence = float(p[order[0]])
         gloss = best if best != REJECT and confidence >= self.threshold else None
+        labels = self.meta.get("labels", {})
         return {
             "gloss": gloss,
+            # How to write the sign (BÉ for the id BE), when the training takes said so.
+            "label": labels.get(best, best),
             "confidence": round(confidence, 3),
             # Best guess even when unsure, so the conversation can ask "is this what you meant?".
             "top": best,
             "threshold": self.threshold,
             "alternatives": [
-                {"gloss": self.classes[i], "confidence": round(float(p[i]), 3)}
+                {"gloss": self.classes[i], "label": labels.get(self.classes[i], self.classes[i]),
+                 "confidence": round(float(p[i]), 3)}
                 for i in order[1 : alternatives + 1]
                 if self.classes[i] != REJECT
             ],
@@ -131,6 +135,16 @@ class SignClassifier:
             threshold=float(meta.get("threshold", DEFAULT_THRESHOLD)),
             meta=extra,
         )
+
+
+def load_model(folder: Path) -> SignClassifier:
+    """Whichever classifier was saved in folder: softmax regression or MLP (model.json "kind")."""
+    meta = json.loads((Path(folder) / "model.json").read_text(encoding="utf-8"))
+    if meta.get("kind") == "mlp":
+        from mlp import MLPClassifier
+
+        return MLPClassifier.load(Path(folder))
+    return SignClassifier.load(Path(folder))
 
 
 def _softmax(logits: np.ndarray) -> np.ndarray:

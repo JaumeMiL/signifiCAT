@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dataset import RECOGNITION_SETS, load, report  # noqa: E402
 from evaluate import confusion_matrix, cross_validate, markdown, misread, pick_threshold, summarise  # noqa: E402
 from model import SignClassifier  # noqa: E402
+from mlp import MLPClassifier  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -34,6 +35,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sets", default=",".join(RECOGNITION_SETS), help="sets to train on, comma separated")
     parser.add_argument("--only", default="", help="limit to these glosses, comma separated")
     parser.add_argument("--check", action="store_true", help="dataset report only")
+    parser.add_argument("--model", choices=["auto", "softmax", "mlp"], default="auto",
+                        help="auto: MLP above 30 signs (the Corpus LSC), softmax regression below")
+    parser.add_argument("--train-only", default="isolated",
+                        help="sets used for training but never scored (one signer per source)")
     parser.add_argument("--threshold", type=float, default=None, help="override the chosen confidence threshold")
     args = parser.parse_args(argv)
 
@@ -52,8 +57,13 @@ def main(argv: list[str] | None = None) -> int:
         print("Cal com a mínim dos signes per entrenar.")
         return 1
 
-    by_session = cross_validate(takes, "session")
-    dataset_md, dataset_json = report(takes, target, misread(cross_validate(takes, "random")))
+    n_classes = len({t.gloss for t in takes})
+    classifier = MLPClassifier if args.model == "mlp" or (args.model == "auto" and n_classes > 30) else SignClassifier
+    train_only = {s for s in args.train_only.split(",") if s}
+    cv = lambda by: cross_validate(takes, by, classifier=classifier, train_only=train_only)  # noqa: E731
+    print(f"{len(takes)} preses, {n_classes} signes, classificador {classifier.__name__}", flush=True)
+    by_session = cv("session")
+    dataset_md, dataset_json = report(takes, target, misread(cv("random")))
     print(dataset_md)
     if args.check:
         return 0
@@ -62,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     evaluation = {}
     threshold = args.threshold if args.threshold is not None else pick_threshold(by_session) if by_session else 0.6
     for name, by in (("Deixant fora una tanda", "session"), ("Deixant fora una persona", "signer")):
-        results = by_session if by == "session" else cross_validate(takes, by)
+        results = by_session if by == "session" else cv(by)
         summary = summarise(results, threshold)
         evaluation[by] = summary
         labels, m = confusion_matrix(results) if results else ([], np.zeros((0, 0)))
@@ -70,12 +80,14 @@ def main(argv: list[str] | None = None) -> int:
         sections.append(section)
         print(section)
 
-    model = SignClassifier.fit(np.stack([t.features for t in takes]), [t.gloss for t in takes])
+    model = classifier.fit(np.stack([t.features for t in takes]), [t.gloss for t in takes])
     model.threshold = threshold
     model.meta = {
         "takes": len(takes),
         "signers": sorted({t.signer for t in takes}),
         "sets": list(sets),
+        "kind": "mlp" if classifier is MLPClassifier else "softmax",
+        "labels": {t.gloss: t.label for t in takes if t.label and t.label != t.gloss},
         "accuracyLeaveSessionOut": evaluation["session"]["accuracy"],
         "accuracyLeaveSignerOut": evaluation["signer"]["accuracy"],
     }

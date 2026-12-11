@@ -19,7 +19,9 @@ from model import REJECT, SignClassifier
 MAX_GROUPS = 10
 
 
-def cross_validate(takes: list[Take], by: str, folds: int = 5) -> list[tuple[Take, np.ndarray, list[str]]]:
+def cross_validate(
+    takes: list[Take], by: str, folds: int = 5, classifier=SignClassifier, train_only: set[str] = frozenset()
+) -> list[tuple[Take, np.ndarray, list[str]]]:
     """Out-of-fold probabilities for every take.
 
     by = 'session' or 'signer' to hold out whole groups; 'random' for k random folds, where the
@@ -46,10 +48,10 @@ def cross_validate(takes: list[Take], by: str, folds: int = 5) -> list[tuple[Tak
     out = []
     for held in groups:
         train = [t for t in takes if group(t) != held]
-        test = [t for t in takes if group(t) == held]
+        test = [t for t in takes if group(t) == held and t.set not in train_only]
         if not train or not test or len({t.gloss for t in train}) < 2:
             continue
-        model = SignClassifier.fit(np.stack([t.features for t in train]), [t.gloss for t in train])
+        model = classifier.fit(np.stack([t.features for t in train]), [t.gloss for t in train])
         p = model.proba(np.stack([t.features for t in test]))
         out += [(t, row, model.classes) for t, row in zip(test, p)]
     return out
@@ -69,9 +71,10 @@ def summarise(results, threshold: float) -> dict:
     """Accuracy per sign, confusions, and what the confidence threshold does."""
     per = defaultdict(lambda: [0, 0])
     confusion: Counter = Counter()
-    accepted = accepted_right = 0
+    accepted = accepted_right = top5 = 0
     for take, p, classes in results:
         guess = classes[int(p.argmax())]
+        top5 += take.gloss in [classes[i] for i in np.argsort(-p)[:5]]
         conf = float(p.max())
         right = guess == take.gloss
         per[take.gloss][0] += right
@@ -84,6 +87,7 @@ def summarise(results, threshold: float) -> dict:
     total = sum(n for _, n in per.values())
     return {
         "accuracy": round(sum(r for r, _ in per.values()) / total, 3) if total else None,
+        "top5": round(top5 / total, 3) if total else None,
         "perGloss": {g: round(r / n, 3) for g, (r, n) in sorted(per.items())},
         "confusions": [
             {"gloss": g, "as": a, "count": n} for (g, a), n in confusion.most_common(10)
@@ -118,7 +122,7 @@ def markdown(name: str, s: dict, labels: list[str], m: np.ndarray) -> str:
     if s["accuracy"] is None:
         return "\n".join(lines + ["No hi ha prou grups per fer aquesta prova.", ""])
     lines.append(
-        f"Encert: **{s['accuracy']:.0%}** sobre {s['n']} preses. "
+        f"Encert: **{s['accuracy']:.0%}** (entre els 5 primers: {s.get('top5') or 0:.0%}) sobre {s['n']} preses. "
         f"Amb el llindar {s['threshold']}: PONT respon el {s['acceptedShare']:.0%} de les vegades "
         f"i encerta el {s['acceptedPrecision'] or 0:.0%} de les que respon."
     )

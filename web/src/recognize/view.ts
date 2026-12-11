@@ -88,9 +88,9 @@ export function mountTry(root: HTMLElement): () => void {
     const top = answer.top ?? answer.gloss ?? '_REBUIG';
     const rejected = top.startsWith('_');
     const sure = !rejected && answer.confidence >= threshold;
-    big.textContent = rejected ? 'cap signe' : labelFor(top);
+    big.textContent = rejected ? 'cap signe' : answer.label ?? labelFor(top);
     big.className = `try-big ${rejected ? 'reject' : sure ? 'sure' : 'unsure'}`;
-    const options = [{ gloss: top, confidence: answer.confidence }, ...answer.alternatives].slice(0, 3);
+    const options = [{ gloss: top, label: answer.label, confidence: answer.confidence }, ...answer.alternatives].slice(0, 3);
     history.prepend(
       el(
         'li',
@@ -99,7 +99,7 @@ export function mountTry(root: HTMLElement): () => void {
           el(
             'div',
             { class: 'try-option' },
-            el('span', { class: 'name' }, option.gloss.startsWith('_') ? 'cap signe' : labelFor(option.gloss)),
+            el('span', { class: 'name' }, option.gloss.startsWith('_') ? 'cap signe' : option.label ?? labelFor(option.gloss)),
             el('span', { class: 'try-bar' }, el('span', { class: 'try-fill', style: `width:${Math.round(option.confidence * 100)}%` })),
             el('span', { class: 'value' }, percent(option.confidence)),
           ),

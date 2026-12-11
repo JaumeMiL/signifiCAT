@@ -68,6 +68,22 @@ def to_sequence(frames: list[dict], video: dict | None = None) -> Sequence:
     return Sequence(t=t, pose=pose, hands=hands, hands_world=world)
 
 
+_POSE_PAIRS = [(1, 4), (2, 5), (3, 6), (7, 8), (9, 10), (11, 12), (13, 14), (15, 16), (17, 18), (19, 20), (21, 22), (23, 24)]
+
+
+def mirror(seq: Sequence) -> Sequence:
+    """The same signing seen in a mirror: left and right swap and x changes sign."""
+    pose = seq.pose.copy()
+    for a, b in _POSE_PAIRS:
+        pose[:, [a, b]] = pose[:, [b, a]]
+    pose[..., 0] *= -1
+    hands = {side: seq.hands[other].copy() for side, other in (("left", "right"), ("right", "left"))}
+    world = {side: seq.hands_world[other].copy() for side, other in (("left", "right"), ("right", "left"))}
+    for arr in (*hands.values(), *world.values()):
+        arr[..., 0] *= -1
+    return Sequence(t=seq.t, pose=pose, hands=hands, hands_world=world)
+
+
 def _body_frame(seq: Sequence) -> tuple[np.ndarray, float]:
     ls, rs = seq.pose[:, L_SHOULDER, :2], seq.pose[:, R_SHOULDER, :2]
     ok = ~(np.isnan(ls).any(1) | np.isnan(rs).any(1))
@@ -166,9 +182,11 @@ def per_frame(seq: Sequence, whole: bool = False) -> tuple[np.ndarray, slice]:
     return np.concatenate(parts, axis=1)[window], window
 
 
-def extract(frames: list[dict], video: dict | None = None, whole: bool = False) -> np.ndarray:
+def extract(frames: list[dict], video: dict | None = None, whole: bool = False, mirrored: bool = False) -> np.ndarray:
     """One take or one live segment -> feature vector of fixed length."""
     seq = to_sequence(frames, video)
+    if mirrored:
+        seq = mirror(seq)
     x, window = per_frame(seq, whole)
     t = seq.t[window]
     x = _fill(x)
