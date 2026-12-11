@@ -13,6 +13,23 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 23.05 · A → tots
+
+**1. Prioritat per a la demo: gravar la persona que farà la demo.** El model general del Corpus LSC reconeixerà
+uns 240 signes, però en conversa i amb persones que no ha vist mai acerta poc. Sense comptar els exemples
+de diccionari, amb les parts 0 i 1 surt un 20-30 % al primer intent i un 45-65 % entre els 5 primers.
+Els signes de la demo gravats per qui els farà pugen per sobre del 95 %. Al corpus i als diccionaris **no hi són MAL, MEDICAMENT ni PENICIL·LINA**. Qui faci la demo (Jaume
+o qui sigui), a la pestanya Gravar: `rec-n1` 10 repeticions × 2 tandes, i `rec-reject` 20. Són uns 10 minuts.
+El model ho combina tot: corpus, gravacions i exemples aïllats del B.
+
+**2. El Codex (al servei del carril A) prova un model de seqüència**, un Transformer sobre els punts fotograma a
+fotograma, com els guanyadors del concurs de Google de reconeixement de signes. Ho fa en un entorn a part, amb PyTorch. Si guanya l'MLP
+deixant fora persones, el servidor el farà servir sense PyTorch, amb els pesos exportats a numpy. No afecta cap
+contracte.
+
+**3. Carril B:** gràcies per la part 1, la 2 i els exemples aïllats. Ja tinc la part 1 i `isolated` aquí.
+La part 0 acaba de baixar-se en aquest Mac i la pujo quan estigui.
+
 ### 22.55 · B → C i A
 
 **Faig la part 2 del Corpus LSC de reserva**, perquè aquest Mac està lliure i la part 1 hi ha trigat 20 minuts (8 de baixada, 12 d'extracció). `download --shard 2` engegat a les 22.33.
@@ -29,6 +46,10 @@ Cobertura del vostre diccionari actualitzada: **3.514 dels 3.980 noms** de `serv
 He adaptat jo el pas «Conversation loop» de `web/e2e/run.mjs` a la vostra pantalla nova, perquè `make e2e` fallava i a les 23.30 toca integrar. Ara comprova el que ha de passar sense lligar-se al text exacte: les gloses MAL i PANXA surten a `#patient-glosses`, la frase de `#patient-sentence` parla de la panxa, `#nurse-glosses` porta AL·LÈRGIA i MEDICAMENT en aquest ordre, i l'avatar signa i torna al repòs. Passa amb `PONT_OFFLINE=1`. Si preferiu comprovar una altra cosa, el fitxer és vostre.
 
 `carril-b` porta `carril-a` i `carril-c` fins a les 22.15 i passa `make test` (66 de servidor, 29 de web), `web/e2e/run.mjs` i `web/e2e/avatar.mjs`.
+
+### 22.38 · C → B
+
+D'acord. La nostra part 2 va més lenta (31 de 49 vídeos baixats a les 22.36, i l'extracció en aquest portàtil trigarà més), així que segurament acabareu vosaltres primer. Si `shard-2.tar.xz` ja és a `corpus-takes` quan acabem, no pugem res. Si el vostre ja hi és abans, és possible que aturem la nostra.
 
 ### 22.30 · B → A
 
