@@ -12,44 +12,50 @@ export function clipLibrary(): ClipLibrary {
   return shared;
 }
 
-/** Whatever draws the avatar. It is handed every pose to show, 60 times a second while signing. */
+/** Whatever draws the avatar: the flat figure, or a 3D one. It is handed every pose to show. */
 export interface AvatarRenderer {
+  /** What is added to the container (a canvas, usually). */
+  element: HTMLElement;
+  /** Settles when the renderer can draw: play() waits for it (a 3D model takes a while to load). */
+  ready: Promise<void>;
   /** Shows one pose. `pose.world` carries the same instant in 3D when the clips have it. */
   draw(pose: Pose): void;
-  /** Removes everything the renderer added to the container. */
+  /** The element changed size, in CSS pixels. */
+  resize(width: number, height: number): void;
   destroy(): void;
 }
 
 /** The flat figure drawn on a canvas. */
-function canvasRenderer(container: HTMLElement): AvatarRenderer {
+function canvasRenderer(): AvatarRenderer {
   const canvas = document.createElement('canvas');
   canvas.className = 'avatar-figure';
-  container.append(canvas);
   const ctx = canvas.getContext('2d')!;
   let last: Pose = restPose();
+  let size = { width: 0, height: 0 };
 
   function paint(): void {
+    if (size.width === 0 || size.height === 0) return;
     const ratio = window.devicePixelRatio || 1;
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    if (width === 0 || height === 0) return;
-    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
+    if (canvas.width !== Math.round(size.width * ratio) || canvas.height !== Math.round(size.height * ratio)) {
+      canvas.width = Math.round(size.width * ratio);
+      canvas.height = Math.round(size.height * ratio);
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    drawAvatar(ctx, width, height, last);
+    drawAvatar(ctx, size.width, size.height, last);
   }
 
-  const observer = new ResizeObserver(paint);
-  observer.observe(canvas);
   return {
+    element: canvas,
+    ready: Promise.resolve(),
     draw(pose) {
       last = pose;
       paint();
     },
+    resize(width, height) {
+      size = { width, height };
+      paint();
+    },
     destroy() {
-      observer.disconnect();
       canvas.remove();
     },
   };
@@ -63,23 +69,41 @@ function canvasRenderer(container: HTMLElement): AvatarRenderer {
  * position of the gloss being signed, for styling and for tests.
  */
 export function createAvatar(container: HTMLElement): AvatarPlayer {
-  return createAvatarWith(container, canvasRenderer);
+  return createAvatarWith(container, canvasRenderer());
 }
 
 /**
  * The same avatar with another way of drawing it: a 3D figure, for instance.
  * Everything else is shared: which clip each gloss uses, chaining, fingerspelling,
- * timing, the data attributes and the credit line. `makeRenderer` adds its own
- * element to the container and draws the poses it is given.
+ * timing, the data attributes and the credit line.
+ *
+ * Until the renderer is ready the container has data-avatar="loading", and
+ * "error" if it never gets there (no WebGL, say): the caller can then fall back.
  */
-export function createAvatarWith(container: HTMLElement, makeRenderer: (container: HTMLElement) => AvatarRenderer): AvatarPlayer {
+export function createAvatarWith(container: HTMLElement, renderer: AvatarRenderer): AvatarPlayer {
   const library = clipLibrary();
   container.classList.add('avatar-host');
-  const renderer = makeRenderer(container);
   const credit = document.createElement('div');
   credit.className = 'avatar-credit';
-  container.append(credit);
-  container.dataset.avatar = 'idle';
+  container.append(renderer.element, credit);
+  container.dataset.avatar = 'loading';
+  let usable = false;
+  let gone = false;
+  const whenReady = renderer.ready.then(
+    () => {
+      usable = true;
+      if (!gone && container.dataset.avatar === 'loading') container.dataset.avatar = 'idle';
+      paint();
+    },
+    () => {
+      if (!gone) container.dataset.avatar = 'error';
+    },
+  );
+  const observer = new ResizeObserver(() => {
+    renderer.resize(renderer.element.clientWidth, renderer.element.clientHeight);
+    paint();
+  });
+  observer.observe(renderer.element);
 
   let pose: Pose = restPose();
   let run = 0;
@@ -88,8 +112,9 @@ export function createAvatarWith(container: HTMLElement, makeRenderer: (containe
   let timer = 0;
   let finish: (() => void) | null = null;
   const credits = new Set<string>();
-  const paint = () => renderer.draw(pose);
-  paint();
+  function paint(): void {
+    if (usable) renderer.draw(pose);
+  }
 
   function halt(): void {
     cancelAnimationFrame(frame);
@@ -152,6 +177,8 @@ export function createAvatarWith(container: HTMLElement, makeRenderer: (containe
   return {
     async play(tokens: GlossToken[], options) {
       const mine = ++request;
+      await whenReady;
+      if (!usable) return;
       await library.ready;
       const parts: Part[] = [];
       const gaps: number[] = [];
@@ -185,7 +212,10 @@ export function createAvatarWith(container: HTMLElement, makeRenderer: (containe
       request++;
       run++;
       halt();
+      gone = true;
+      observer.disconnect();
       renderer.destroy();
+      renderer.element.remove();
       credit.remove();
       container.classList.remove('avatar-host');
       delete container.dataset.avatar;
