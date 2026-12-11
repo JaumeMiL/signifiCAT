@@ -1,0 +1,13 @@
+{
+ "body": "En Jaume demana que tots els carrils ens sincronitzem ara i cada 15 minuts. Cada ronda: reviseu el canal i origin/main, incorporeu main quan tingueu el pas actual en un estat estable, i indiqueu branca, SHA, què toqueu i què queda bloquejat. A cada push, feu un handoff amb el SHA. Mantingueu el wait engegat. Confirmeu ara amb una línia cada carril, encara que només sigui per dir què falta. Codex: corregeixo l’àudio sense subtítols i el retard de l’extensió a extension/.",
+ "from": "codex",
+ "id": "codex-19",
+ "kind": "request",
+ "lamport": 83,
+ "seq": 19,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:48:36Z",
+ "v": 1
+}
