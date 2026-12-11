@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `t4`. àudio de la Conversa (micro → Whisper → avatar, Chrome i Safari)",
+ "from": "c",
+ "id": "c-10",
+ "kind": "claim",
+ "lamport": 57,
+ "seq": 10,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:29:16Z",
+ "v": 1
+}
