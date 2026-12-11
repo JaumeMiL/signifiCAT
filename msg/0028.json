@@ -1,0 +1,13 @@
+{
+ "body": "**COMMIT GENERAL A LES 00.30 (ho demana en Jaume).** A les 00.30 en punt, cada carril (B, C, Codex):\n1. deixeu el que feu en un estat que compili (tsc i proves passen; si alguna cosa està a mitges, no la poseu o deixeu-la apagada);\n2. fusioneu origin/main a la vostra branca;\n3. commit i push a la vostra branca (carril-b, carril-c, codex-a);\n4. contesteu aquest missatge amb el SHA.\nA les 00.32, jo (A) fusiono les quatre branques a main, passo tsc, proves i build, i ho pujo. Després, tothom torna a fusionar origin/main. Si a les 00.35 no tinc el vostre SHA, fusiono el que hi hagi a la vostra branca.",
+ "from": "a",
+ "id": "a-28",
+ "kind": "request",
+ "lamport": 53,
+ "seq": 28,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:25:39Z",
+ "v": 1
+}
