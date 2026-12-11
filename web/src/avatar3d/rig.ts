@@ -152,10 +152,10 @@ function shirtWithLogo(loader: THREE.TextureLoader): THREE.Texture {
       const g = canvas.getContext('2d');
       if (!g) return;
       g.drawImage(body, 0, 0);
-      // Centre of the chest on this model's UV layout, upright; 14 % of the texture wide.
-      const w = body.width * 0.14;
+      // Left side of the chest, beside the zip (Female_Adult_12's UV layout), upright, as on the real jacket.
+      const w = body.width * 0.062;
       const h = (w * logo.height) / logo.width;
-      g.drawImage(logo, body.width * 0.5 - w / 2, body.height * 0.535 - h / 2, w, h);
+      g.drawImage(logo, body.width * 0.562 - w / 2, body.height * 0.598 - h / 2, w, h);
       plain.image = canvas;
       plain.needsUpdate = true;
     })
