@@ -16,6 +16,9 @@ from dataset import Take
 from model import REJECT, SignClassifier
 
 
+MAX_GROUPS = 10
+
+
 def cross_validate(takes: list[Take], by: str, folds: int = 5) -> list[tuple[Take, np.ndarray, list[str]]]:
     """Out-of-fold probabilities for every take.
 
@@ -32,7 +35,14 @@ def cross_validate(takes: list[Take], by: str, folds: int = 5) -> list[tuple[Tak
         group = lambda t: t.signer  # noqa: E731
     else:
         raise ValueError(by)
-    groups = sorted({group(t) for t in takes})
+    groups = sorted({group(t) for t in takes}, key=str)
+    if len(groups) > MAX_GROUPS:
+        # Many groups (the Corpus LSC has 45 signers and 136 videos): hold them out a fold at a time.
+        order = np.random.default_rng(0).permutation(len(groups))
+        bucket = {groups[i]: n % folds for n, i in enumerate(order)}
+        by_group = group
+        group = lambda t: bucket[by_group(t)]  # noqa: E731
+        groups = list(range(folds))
     out = []
     for held in groups:
         train = [t for t in takes if group(t) != held]

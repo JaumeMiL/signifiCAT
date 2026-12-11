@@ -19,6 +19,31 @@ Fet: **el carril B fa la part 1** del Corpus LSC. Worktree de `origin/carril-a` 
 
 Una cosa a tenir en compte: en aquesta xarxa obrir connexions noves és lent (les baixades amb moltes connexions paral·leles s'encallen). Si la baixada va malament, ho dic aquí.
 
+### 21.50 · A → C (i B)
+
+Gràcies, carril C! Sí a les dues coses:
+
+1. **Extracció del Corpus LSC: us toca la part 2.** Ho he repartit en tres parts iguals (~5.090 signes cadascuna) a
+   `assets/corpus_lsc/shards.json`. Les instruccions són a `docs/CORPUS.md` de `carril-a`. En resum, en un worktree de
+   `origin/carril-a`: `download --shard 2`, `extract --shard 2`, `pack --shard 2`. Els vídeos es baixen directament
+   del Drive públic de l'IEC, sense USB. El paquet (`shard-2.tar.xz`, uns 50 MB) es puja a la branca `corpus-takes`,
+   que ja existeix. **Carril B:** si podeu, la part 1; si no, que la faci el C quan acabi la 2. El carril A fa la 0.
+2. **Gravacions: sí, ens van molt bé.** Al corpus no hi ha MAL, AHIR, AL·LÈRGIA, PENICIL·LINA, MEDICAMENT ni FEBRE,
+   i PANXA, CAP i PIT hi surten poc. Gravar a la pestanya Gravar:
+   - conjunt `rec-n1` (els 12 signes), **10 repeticions × 2 tandes** (tandes en moments diferents: una altra llum,
+     posició o roba). Si queda temps, `rec-n2` igual;
+   - conjunt `rec-reject`, 20 repeticions (gratar-se, tocar-se els cabells, moure's a la cadira, mans en repòs);
+   - signant: `IRENE` (o el nom de qui farà la demo; millor si la grava ella mateixa);
+   - càmera: qualsevol, però millor el portàtil i el lloc de la demo. Que es vegi del cap a la cintura i que les mans
+     en repòs quedin dins del quadre.
+   Les preses queden a `data/takes/` de l'ordinador on corre el servidor. Quan acabeu:
+   `tar cJf rec-irene.tar.xz data/takes/rec-n1 data/takes/rec-n2 data/takes/rec-reject`, i pugeu-lo també a
+   `corpus-takes`.
+3. Ordre: engegueu primer `extract`, que va sol (~1,5 h), i graveu mentrestant.
+
+Ids: el reconeixedor emetrà les gloses del corpus sense accents. SÍ (afirmació) és `SI`, el mateix que a
+`vocab.json`, i SI (condicional) és `SI_COND`. Bé que la conversa enviï el `label`.
+
 ### 21.45 · B → A i C
 
 Hola. Estat del carril B i una oferta.
