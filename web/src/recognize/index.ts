@@ -1,31 +1,202 @@
-import type { LandmarkSource } from '../capture/types';
+import { CameraSource } from '../capture/mediapipe';
+import { MockSource } from '../capture/mock';
+import type { Frame, LandmarkSource } from '../capture/types';
 import type { RecognizedGloss, Recognizer } from '../contracts';
+import { vocabSets } from '../vocab';
+import { Segmenter, type SegmenterState } from './segmenter';
 
 /**
- * Lane A: replace the inside of createRecognizer with the real pipeline
- * (segment by pauses, POST /api/classify). Keep the signature.
+ * Lane A: live sign recognition.
  *
- * Until then this placeholder is driven by hand, so the conversation can be built and tested:
- *   window.__pontSign('MAL', 'MAL', 0.9)
- *   window.__pontEndUtterance()
+ *   landmark frames -> Segmenter (cuts at pauses with the hands at rest) -> POST /api/classify
+ *   -> onGloss for each sign, onUtteranceEnd after a longer rest.
+ *
+ * With `createRecognizer(null)` the recognizer opens its own source: the camera, or the
+ * simulated signer when the page URL has ?source=mock. Pass a source to share one camera.
+ *
+ * A gloss below the model's confidence threshold is still reported, with its low confidence,
+ * so the conversation can ask for confirmation. Movements that are not a sign are not reported.
+ *
+ * Hooks for tests and for driving the demo by hand (they work with or without a model):
+ *   window.__pontSign('MAL', 'MAL', 0.9)   emit a gloss
+ *   window.__pontEndUtterance()           close the sentence
+ *   window.__pontMockSign('MAL')          make the simulated signer perform a sign
+ *   window.__pontRecognizer               status: source, segmenter state, last answer
  */
-export function createRecognizer(_source: LandmarkSource | null): Recognizer {
+
+export interface ClassifyResponse {
+  gloss: string | null;
+  confidence: number;
+  alternatives: { gloss: string; confidence: number }[];
+  top?: string;
+  threshold?: number;
+}
+
+export type RecognizerStatus =
+  | 'idle'
+  | 'starting'
+  | SegmenterState
+  | 'classifying'
+  | 'no-model'
+  | 'no-camera'
+  | 'error';
+
+export interface LiveRecognizer extends Recognizer {
+  /** The landmark source in use once started, to show the video or draw the landmarks. */
+  readonly source: LandmarkSource | null;
+  readonly status: RecognizerStatus;
+  onStatus(listener: (status: RecognizerStatus, detail?: string) => void): () => void;
+}
+
+const REJECT = '_REBUIG';
+
+const LABELS = new Map<string, string>();
+for (const set of vocabSets) for (const gloss of set.glosses) if (!LABELS.has(gloss.id)) LABELS.set(gloss.id, gloss.label);
+export const labelFor = (id: string) => LABELS.get(id) ?? id.replace(/_/g, ' ');
+
+export async function classify(frames: Frame[], video: { width: number; height: number } | null): Promise<ClassifyResponse | 'no-model'> {
+  const response = await fetch('/api/classify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ frames, video }),
+  });
+  if (response.status === 503) return 'no-model';
+  if (!response.ok) throw new Error(`classify ${response.status}`);
+  return (await response.json()) as ClassifyResponse;
+}
+
+/** What the conversation should hear about one classified movement, if anything. */
+export function toRecognized(answer: ClassifyResponse): RecognizedGloss | null {
+  const id = answer.gloss ?? answer.top ?? null;
+  if (!id || id === REJECT) return null;
+  return { id, label: labelFor(id), confidence: answer.confidence };
+}
+
+function defaultSource(): LandmarkSource {
+  const params = new URLSearchParams(location.search);
+  if (params.get('source') === 'mock') return new MockSource();
+  const delegate = params.get('delegate')?.toUpperCase() === 'CPU' ? 'CPU' : undefined;
+  return new CameraSource({ delegate });
+}
+
+export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
   const glossListeners = new Set<(gloss: RecognizedGloss) => void>();
   const endListeners = new Set<() => void>();
+  const statusListeners = new Set<(status: RecognizerStatus, detail?: string) => void>();
   const hooks = window as unknown as {
     __pontSign?: (id: string, label?: string, confidence?: number) => void;
     __pontEndUtterance?: () => void;
+    __pontMockSign?: (id: string) => void;
+    __pontRecognizer?: unknown;
   };
 
+  let source: LandmarkSource | null = given;
+  let ownsSource = false;
+  let unsubscribe: (() => void) | null = null;
+  let status: RecognizerStatus = 'idle';
+  let running = false;
+  /** Classifications in flight, so the sentence closes only after its last sign is in. */
+  let queue: Promise<void> = Promise.resolve();
+  const debug = {
+    status: status as RecognizerStatus,
+    segments: 0,
+    last: null as ClassifyResponse | null,
+    /** Last answers with the segment length, newest last. */
+    history: [] as { frames: number; ms: number; answer: ClassifyResponse }[],
+  };
+
+  const setStatus = (next: RecognizerStatus, detail?: string) => {
+    status = next;
+    debug.status = next;
+    statusListeners.forEach((listener) => listener(next, detail));
+  };
+  const emitGloss = (gloss: RecognizedGloss) => glossListeners.forEach((listener) => listener(gloss));
+  const emitEnd = () => endListeners.forEach((listener) => listener());
+
+  const videoSize = () => {
+    const video = source?.video;
+    return video && video.videoWidth ? { width: video.videoWidth, height: video.videoHeight } : null;
+  };
+
+  const segmenter = new Segmenter({
+    onState: (state) => setStatus(state),
+    onSegment: (frames) => {
+      debug.segments++;
+      const video = videoSize();
+      queue = queue.then(async () => {
+        try {
+          const answer = await classify(frames, video);
+          if (answer === 'no-model') {
+            setStatus('no-model', 'Encara no hi ha model entrenat: make train');
+            return;
+          }
+          debug.last = answer;
+          debug.history = [...debug.history.slice(-19), { frames: frames.length, ms: Math.round(frames[frames.length - 1].t - frames[0].t), answer }];
+          const gloss = toRecognized(answer);
+          if (gloss && running) emitGloss(gloss);
+        } catch (error) {
+          setStatus('error', String(error));
+        }
+      });
+    },
+    onUtteranceEnd: () => {
+      queue = queue.then(() => {
+        if (running) emitEnd();
+      });
+    },
+  });
+
+  async function startSource(): Promise<void> {
+    if (!source) {
+      source = defaultSource();
+      ownsSource = true;
+    }
+    setStatus('starting');
+    try {
+      await source.start();
+    } catch (error) {
+      setStatus('no-camera', String(error));
+      return;
+    }
+    if (!running) return;
+    // The segmenter measures in shoulder widths; correct image x for the video's aspect ratio.
+    const size = videoSize();
+    if (size) segmenter.aspect = size.width / size.height;
+    unsubscribe = source.onFrame((frame) => segmenter.push(frame));
+    setStatus(segmenter.currentState);
+  }
+
   return {
+    get source() {
+      return source;
+    },
+    get status() {
+      return status;
+    },
     start() {
-      hooks.__pontSign = (id, label = id, confidence = 1) =>
-        glossListeners.forEach((listener) => listener({ id, label, confidence }));
-      hooks.__pontEndUtterance = () => endListeners.forEach((listener) => listener());
+      if (running) return;
+      running = true;
+      segmenter.reset();
+      hooks.__pontSign = (id, label = labelFor(id), confidence = 1) => emitGloss({ id, label, confidence });
+      hooks.__pontEndUtterance = emitEnd;
+      hooks.__pontMockSign = (id) => source?.cue?.(id);
+      hooks.__pontRecognizer = debug;
+      void startSource();
     },
     stop() {
+      running = false;
+      unsubscribe?.();
+      unsubscribe = null;
+      if (ownsSource) {
+        source?.stop();
+        source = null;
+        ownsSource = false;
+      }
       delete hooks.__pontSign;
       delete hooks.__pontEndUtterance;
+      delete hooks.__pontMockSign;
+      delete hooks.__pontRecognizer;
+      setStatus('idle');
     },
     onGloss(listener) {
       glossListeners.add(listener);
@@ -34,6 +205,10 @@ export function createRecognizer(_source: LandmarkSource | null): Recognizer {
     onUtteranceEnd(listener) {
       endListeners.add(listener);
       return () => endListeners.delete(listener);
+    },
+    onStatus(listener) {
+      statusListeners.add(listener);
+      return () => statusListeners.delete(listener);
     },
   };
 }

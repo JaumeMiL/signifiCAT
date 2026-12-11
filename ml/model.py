@@ -89,6 +89,9 @@ class SignClassifier:
         return {
             "gloss": gloss,
             "confidence": round(confidence, 3),
+            # Best guess even when unsure, so the conversation can ask "is this what you meant?".
+            "top": best,
+            "threshold": self.threshold,
             "alternatives": [
                 {"gloss": self.classes[i], "confidence": round(float(p[i]), 3)}
                 for i in order[1 : alternatives + 1]

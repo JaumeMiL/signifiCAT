@@ -5,9 +5,11 @@ Contract (see docs/PARALLEL.md):
     POST /api/classify
     { "frames": [Frame, ...], "video": {"width": int, "height": int} | null }
     -> { "gloss": "MAL" | null, "confidence": 0.93,
-         "alternatives": [{"gloss": "PANXA", "confidence": 0.04}] }
+         "alternatives": [{"gloss": "PANXA", "confidence": 0.04}],
+         "top": "MAL", "threshold": 0.6 }
 
 `gloss` is null when the movement is not a known sign, or when the model is not sure enough.
+`top` is the best guess anyway ("_REBUIG" for "not a sign"); `confidence` is its probability.
 
 The model is trained by ml/train.py into model_dir (model.npz + model.json). It is reloaded
 whenever those files change, so retraining in the room needs no server restart.
