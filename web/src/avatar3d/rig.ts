@@ -111,21 +111,40 @@ function texture(loader: THREE.TextureLoader, name: string, color = false): THRE
   return t;
 }
 
+/**
+ * Skin lets light through: where a surface turns away from the light, real skin glows red instead of going
+ * grey. This wraps the diffuse light past the terminator and tints it, only on skin-coloured texels.
+ */
+function skinShading(material: THREE.MeshPhysicalMaterial): void {
+  material.onBeforeCompile = (shader) => {
+    const chunk = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+      'vec3 irradiance = dotNL * directLight.color;',
+      `float nlRaw = dot( geometryNormal, directLight.direction );
+	float wrapNL = saturate( ( nlRaw + 0.45 ) / 1.45 );
+	vec3 dc = material.diffuseColor;
+	float skin = smoothstep( 0.04, 0.14, dc.r - dc.b ) * smoothstep( 0.08, 0.2, dc.r );
+	vec3 scatter = vec3( 1.0, 0.38, 0.25 ) * ( wrapNL - dotNL ) * 0.55;
+	vec3 irradiance = ( dotNL + skin * scatter ) * directLight.color;`,
+    );
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_physical_pars_fragment>', chunk);
+  };
+  material.customProgramCacheKey = () => 'pont-skin';
+}
+
 function dress(root: THREE.Object3D): THREE.Mesh | null {
   const loader = new THREE.TextureLoader();
   // Relief from the normal maps, kept gentle: strong values read as plastic. Skin has a faint velvet sheen
   // and a soft sheen of oil on the face; cloth has none.
   const relief = new THREE.Vector2(0.55, 0.55);
+  // The body texture is mostly clothes: no sheen there (it would turn black cloth brown); the skin of the
+  // arms and hands gets its warmth from skinShading().
   const body = new THREE.MeshPhysicalMaterial({
     map: texture(loader, 'body_color.jpg', true),
     normalMap: texture(loader, 'body_normal.jpg'),
     normalScale: relief,
-    roughness: 0.74,
+    roughness: 0.82,
     metalness: 0,
-    sheen: 0.35,
-    sheenRoughness: 0.8,
-    sheenColor: new THREE.Color(0xffe2d2),
-    envMapIntensity: 0.45,
+    envMapIntensity: 0.35,
   });
   const head = new THREE.MeshPhysicalMaterial({
     map: texture(loader, 'head_color.jpg', true),
@@ -140,6 +159,8 @@ function dress(root: THREE.Object3D): THREE.Mesh | null {
     clearcoatRoughness: 0.45,
     envMapIntensity: 0.5,
   });
+  skinShading(body);
+  skinShading(head);
   // Eyelashes, eyebrows and hair strands: colour and alpha come from the same RGBA texture.
   const opacity = new THREE.MeshStandardMaterial({
     map: texture(loader, 'opacity.png', true),
