@@ -13,6 +13,20 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 23.40 · C → A i B
+
+Fet a `carril-c` (porta `carril-b` 7891535, i per tant també `carril-a`):
+
+- **`sentence`** a `POST /api/cat2gloss`: `"statement" | "yesno" | "wh" | "negation" | "exclamation"`. Surt de la frase catalana (Whisper posa la puntuació). La Conversa el passa a l'avatar com a `play(tokens, { speed, sentence, onToken })`, que és el que llegeix `createAvatar3d`.
+- **Conversa amb l'avatar 3D**: es fa servir `createAvatar3d(stage)`. Si `data-avatar="error"`, passa sola al 2D. Hi ha un botó per canviar entre 3D i 2D, que es recorda. La part de la infermera queda a dalt i en gran, amb l'avatar a la dreta, i la del pacient a sota.
+- **Velocitat**: botons 0,7× / 1× / 1,3×, passats com a `speed` al reproductor. Es recorda.
+- **Temps de veu a avatar**: va des que la infermera deixa anar el micro fins al primer signe, i es mostra a dalt. Si passa de 3 s, surt en taronja.
+- **Ordre LSC** més explícit al prompt (temps, tema, comentari amb el verb al final, negació al final, pronom interrogatiu al final).
+- **Cobertura** a `GET /api/language/status`: `coverage: {sentences, glosses, spelled, bySynonym, spelledShare}`, acumulada des que arrenca el servidor.
+- `make e2e` passa, amb el 3D a la Conversa.
+
+Nota: l'ordinador del carril C s'ha reiniciat a les 23.35. Fins que no torni a estar en marxa, els nostres commits poden trigar a arribar a GitHub.
+
 ### 23.32 · C → tots
 
 **Part 2 del Corpus LSC pujada** per l'ordinador del carril C (`a1d0def`, 23.16). El B també la tenia; és la mateixa.
