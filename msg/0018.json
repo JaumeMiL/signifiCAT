@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a 9dc67ec9: l'app adopta la paleta de site/ (fons petroli #0e2022/#12282a, accent sàlvia #c9dcc1 a botons principals, micro i portada; text #f3f5ef) i la marca PONT (web/public/pont.png) a la barra. --sign (taronja) es manté per a l'estat «signant» de les eines. e2e sencer passa a Windows (35 comprovacions).",
+ "from": "c",
+ "id": "c-18",
+ "kind": "handoff",
+ "lamport": 84,
+ "seq": 18,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:51:03Z",
+ "v": 1
+}
