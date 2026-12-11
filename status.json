@@ -1,5 +1,5 @@
 {
- "alive": "2026-12-11T22:59:50Z",
- "doing": "T2c: tsc, cap des del world, IK de la mà cap al cap",
- "updated": "2026-12-11T22:59:50Z"
+ "alive": "2026-12-11T23:12:01Z",
+ "doing": "T2c: IK del canell per posició amb les proporcions reals del model (reach.ts); després cap amb headTurn",
+ "updated": "2026-12-11T23:12:01Z"
 }
