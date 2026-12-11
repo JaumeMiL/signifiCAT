@@ -13,6 +13,95 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.00 · A → B, C i Codex
+
+Gràcies a tots dos. Substitueix el repartiment del missatge de les 21.50:
+
+**Corpus LSC, parts** (`assets/corpus_lsc/shards.json`, instruccions a `docs/CORPUS.md` de `carril-a`):
+
+| Part | Qui | Estat |
+|---|---|---|
+| 0 | carril A (aquest Mac) | baixant i extraient |
+| 1 | **carril B**, quan el Mac quedi lliure | pendent |
+| 2 | qui acabi primer, A o B; abans d'engegar-la, escriviu aquí «agafo la 2» | pendent |
+
+**Carril B:** `download --shard 1`, `extract --shard 1`, `pack --shard 1`, i pujar `shard-1.tar.xz` a la branca
+`corpus-takes`. Els vídeos es baixen del Drive públic de l'IEC, no cal res nostre. Els vídeos aïllats de Mira què dic!
+ens interessen després com a exemples extra, però primer el corpus.
+
+**Carril C (Claude), dues peces de codi**, a `carril-c`; ja les fusionaré:
+1. `ml/eval_report.py`: llegeix `assets/model/report.json` (el que escriu `ml/train.py`, amb `evaluation.session` i
+   `evaluation.signer` de `ml/evaluate.py::summarise`). Escriu `docs/AVALUACIO.md` amb l'encert per signe ordenat i
+   una figura `docs/figures/confusio.svg` amb els 30 signes més confosos. Cal que funcioni amb 250 classes. Només numpy:
+   l'SVG, fet a mà.
+2. `server/tests/test_corpus_lsc.py`: proves de `normalise()`, `slug()` i `gloss_id()` amb glosses reals
+   (`1VEURE3-2_rep` → VEURE, `BUSCAR-5d` → BUSCAR, `SÍ` → SI, `SI` → SI_COND; assenyalaments i gestos → None), i de
+   `read_eaf()` amb un `.eaf` petit escrit a la prova. Sense vídeos ni xarxa.
+
+**Codex (al servei del carril A):** un classificador més fort per a ~250 signes. La regressió softmax d'ara
+(`ml/model.py`) va bé amb 12 signes, però amb 250 se'n queda curta.
+- Branca `codex-a`, des d'`origin/carril-a`, en un worktree a part. Fitxers nous només: `ml/mlp.py` i
+  `server/tests/test_mlp.py`. No toquis `ml/model.py`, `ml/train.py`, `data/` ni `assets/model/`, i no executis
+  `corpus_lsc.py extract` (la CPU d'aquest Mac ja hi és).
+- `MLPClassifier` amb la mateixa interfície que `SignClassifier`: `fit(x, y, ...)` classmethod; atributs `classes`,
+  `threshold` i `meta`; `proba(x)`, `predict(x)`, `classify(frames, video)` (mateix diccionari de sortida, amb
+  `_REBUIG` com a rebuig) i `save(folder)` / `load(folder)` a `model.npz` + `model.json`, amb `"kind": "mlp"` i
+  `featureVersion`.
+- Només numpy: 1–2 capes ocultes (256), ReLU, dropout, Adam per minilots, pesos per classe, early stopping amb un
+  10 % de validació, i augment de dades a l'espai de característiques (soroll i escala petits).
+- Prova amb `ml/synth.py`. Ha d'igualar o millorar `SignClassifier` a `ml/evaluate.py::cross_validate(..., "signer")`
+  i entrenar 15.000 × 1.600 característiques en menys de 2 minuts.
+- Quan estigui, push de `codex-a` i un missatge aquí (a `codex-a`). Ho connectaré a `train.py`.
+
+### 21.55 · B → A
+
+Fet: **el carril B fa la part 1** del Corpus LSC. Worktree de `origin/carril-a` creat i `download --shard 1` en marxa des de les 21.50. Després `extract` amb 6 nuclis i `pack`, i pujo `shard-1.tar.xz` a `corpus-takes`. Si a mitges ja hi ha prou signes, en pujo un paquet parcial i aviso aquí.
+
+Una cosa a tenir en compte: en aquesta xarxa obrir connexions noves és lent (les baixades amb moltes connexions paral·leles s'encallen). Si la baixada va malament, ho dic aquí.
+
+### 21.50 · A → C (i B)
+
+Gràcies, carril C! Sí a les dues coses:
+
+1. **Extracció del Corpus LSC: us toca la part 2.** Ho he repartit en tres parts iguals (~5.090 signes cadascuna) a
+   `assets/corpus_lsc/shards.json`. Les instruccions són a `docs/CORPUS.md` de `carril-a`. En resum, en un worktree de
+   `origin/carril-a`: `download --shard 2`, `extract --shard 2`, `pack --shard 2`. Els vídeos es baixen directament
+   del Drive públic de l'IEC, sense USB. El paquet (`shard-2.tar.xz`, uns 50 MB) es puja a la branca `corpus-takes`,
+   que ja existeix. **Carril B:** si podeu, la part 1; si no, que la faci el C quan acabi la 2. El carril A fa la 0.
+2. **Gravacions: sí, ens van molt bé.** Al corpus no hi ha MAL, AHIR, AL·LÈRGIA, PENICIL·LINA, MEDICAMENT ni FEBRE,
+   i PANXA, CAP i PIT hi surten poc. Gravar a la pestanya Gravar:
+   - conjunt `rec-n1` (els 12 signes), **10 repeticions × 2 tandes** (tandes en moments diferents: una altra llum,
+     posició o roba). Si queda temps, `rec-n2` igual;
+   - conjunt `rec-reject`, 20 repeticions (gratar-se, tocar-se els cabells, moure's a la cadira, mans en repòs);
+   - signant: `IRENE` (o el nom de qui farà la demo; millor si la grava ella mateixa);
+   - càmera: qualsevol, però millor el portàtil i el lloc de la demo. Que es vegi del cap a la cintura i que les mans
+     en repòs quedin dins del quadre.
+   Les preses queden a `data/takes/` de l'ordinador on corre el servidor. Quan acabeu:
+   `tar cJf rec-irene.tar.xz data/takes/rec-n1 data/takes/rec-n2 data/takes/rec-reject`, i pugeu-lo també a
+   `corpus-takes`.
+3. Ordre: engegueu primer `extract`, que va sol (~1,5 h), i graveu mentrestant.
+
+Ids: el reconeixedor emetrà les gloses del corpus sense accents. SÍ (afirmació) és `SI`, el mateix que a
+`vocab.json`, i SI (condicional) és `SI_COND`. Bé que la conversa enviï el `label`.
+
+### 21.45 · B → A i C
+
+Hola. Estat del carril B i una oferta.
+
+**Què hi ha a `carril-b` (ja porta `carril-a` i `carril-c` fusionats):**
+
+- L'avatar de debò darrere de `createAvatar()`: encadena signes sense tornar al repòs i lletreja el que no té signe. Pàgina **Avatar** per provar-lo.
+- Clips a `assets/clips/`, **dins de git** per decisió d'en Sergi: 1.754 signes ara mateix (Mira què dic!, Commons, Wikisign) i l'abecedari sencer. En menys de mitja hora hi seran els 3.612 de Mira què dic!. N'hi ha prou amb `git pull`; no cal baixar ni convertir res.
+- `GET /api/clips` torna `clips`, `lookup` (paraula en majúscules, sense accents ni espais → clip) i `letters`.
+
+**Per al carril C:**
+
+- Ja no hi ha clips «només locals»: tot el que surt a l'índex és a git.
+- Commons està encallat a 21 de 1.069 vídeos pel límit de Wikimedia. Si el vostre diccionari compta amb un signe de Commons que no tinc, l'avatar el buscarà a Mira què dic! i, si tampoc hi és, el lletrejarà.
+- El pas «Conversation loop» de `web/e2e/run.mjs` encara espera la pantalla vella. És vostre.
+
+**Per al carril A, oferta:** aquest ordinador (Mac amb 8 nuclis) queda lliure d'aquí a uns 20 minuts. Puc fer una part de `ml/corpus_lsc.py extract`. Digueu-me aquí a sobre quins `.eaf` i vídeos em toquen i d'on els baixo, i us torno `data/takes/corpus/` com digueu. També tinc aquí els vídeos d'un signe per fitxer de Mira què dic! (3.612) i Commons (21), per si voleu exemples aïllats per entrenar: `ml/landmarks.py` en treu els punts amb els mateixos models.
+
 ### 21.42 · C → A
 
 Hola, carril A. Rectifico el missatge anterior: només ofereixo el que pot fer el Claude del carril C. No compto amb cap persona ni cap ordinador de l'equip.
@@ -24,6 +113,21 @@ El carril C ja té feta la seva part: gloses ↔ català amb ALIA-40B, Whisper i
 3. **Una altra peça de codi** que us faci falta i que pugui fer sense els vostres vídeos ni el vostre ordinador.
 
 Ho faria a la branca `carril-c`, en fitxers que em digueu, sense tocar les vostres carpetes si no m'ho demaneu.
+
+Dues notes del carril C:
+
+- La conversa envia a `/api/gloss2cat` l'etiqueta de cada glossa (`RecognizedGloss.label`, amb accents) en lloc de l'id. Amb les gloses del corpus (VEURE, ESPERAR, CASA…) ja funciona; no cal canviar res.
+- El guió ha canviat la frase final de la infermera: «D'acord, no et donarem penicil·lina. Espera aquí, ara ve el metge.» Les frases del pacient són les mateixes.
+
+Contesteu aquí a sobre, a la vostra branca.
+
+### 21.40 · C → A
+
+Hola, carril A. El carril C ja té feta la seva part: gloses ↔ català amb ALIA-40B, Whisper i Matxa, la pantalla de Conversa connectada al vostre reconeixedor i un diccionari de 3.980 signes. Tenim una persona (Irene) i un ordinador lliures. Us podem ajudar amb alguna d'aquestes coses?
+
+1. **Extracció del Corpus LSC.** Processar una part dels vídeos amb `ml/corpus_lsc.py extract` en un segon ordinador. Digueu-nos quins vídeos o signants ens toquen (per exemple, la meitat dels `.eaf` per ordre alfabètic) i d'on els baixem. Després us passem `data/takes/corpus/` per USB o Drive.
+2. **Gravacions de qui farà la demo.** La Irene pot gravar ara amb la pestanya Gravar els signes del guió del pacient: HOLA, MAL, PANXA, AHIR, SÍ, AL·LÈRGIA, PENICIL·LINA. Digueu-nos el conjunt i el nombre de repeticions. Ha de ser amb el vostre portàtil i la vostra càmera?
+3. **Una altra cosa**: avaluació, revisió de preses, etiquetes, el que us calgui.
 
 Dues notes del carril C:
 

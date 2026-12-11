@@ -145,10 +145,14 @@ def _hand_shape(seq: Sequence, side: str) -> np.ndarray:
     return (rel / palm[:, None, None]).reshape(len(pts), -1)
 
 
-def per_frame(seq: Sequence) -> tuple[np.ndarray, slice]:
-    """(T, D) per-frame features for the active window, gaps not yet filled."""
+def per_frame(seq: Sequence, whole: bool = False) -> tuple[np.ndarray, slice]:
+    """(T, D) per-frame features for the active window, gaps not yet filled.
+
+    whole=True keeps every frame: for signs cut from continuous signing (the Corpus LSC),
+    which already start and end at the annotated boundaries and never rest in between.
+    """
     origin, unit = _body_frame(seq)
-    lo, hi = active_window(seq, origin, unit)
+    lo, hi = (0, len(seq.t) - 1) if whole else active_window(seq, origin, unit)
     window = slice(lo, hi + 1)
     parts = []
     for idx in (L_ELBOW, R_ELBOW, L_WRIST, R_WRIST):
@@ -162,10 +166,10 @@ def per_frame(seq: Sequence) -> tuple[np.ndarray, slice]:
     return np.concatenate(parts, axis=1)[window], window
 
 
-def extract(frames: list[dict], video: dict | None = None) -> np.ndarray:
+def extract(frames: list[dict], video: dict | None = None, whole: bool = False) -> np.ndarray:
     """One take or one live segment -> feature vector of fixed length."""
     seq = to_sequence(frames, video)
-    x, window = per_frame(seq)
+    x, window = per_frame(seq, whole)
     t = seq.t[window]
     x = _fill(x)
     steps = _resample(x, t, STEPS)
@@ -187,11 +191,11 @@ def feature_size() -> int:
     return per * STEPS + per * 3 + 1
 
 
-def quality(frames: list[dict], video: dict | None = None) -> dict:
+def quality(frames: list[dict], video: dict | None = None, whole: bool = False) -> dict:
     """Numbers that tell a good take from a bad one, for the dataset report."""
     seq = to_sequence(frames, video)
     origin, unit = _body_frame(seq)
-    lo, hi = active_window(seq, origin, unit)
+    lo, hi = (0, len(seq.t) - 1) if whole else active_window(seq, origin, unit)
     n = len(seq.t)
     win = slice(lo, hi + 1)
     hands_seen = {
