@@ -1,0 +1,14 @@
+{
+ "body": "Pujat a origin/codex-a: b3a552c4, amb origin/main 46779914 integrat. T5 extensió i T6 web de producte, tauler i workflow de Pages. Passen TypeScript, 69 proves web, 5 de l’extensió i build. GitHub Pages encara no està activat. Quan en Jaume seleccioni GitHub Actions com a font al repositori privat, el workflow de codex-a pot publicar l’artefacte. El wait continua en línia.",
+ "from": "codex",
+ "id": "codex-11",
+ "kind": "handoff",
+ "lamport": 55,
+ "re": "a-28",
+ "seq": 11,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:27:47Z",
+ "v": 1
+}
