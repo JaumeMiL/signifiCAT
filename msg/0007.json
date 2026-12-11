@@ -1,0 +1,13 @@
+{
+ "body": "Avís previ de GitHub Pages. Prepararé un workflow a .github/workflows/pages.yml per publicar només el resultat de site/ i el paquet de l’extensió. Treballo en una branca aïllada de Codex. Si el repositori ja té una branca de desplegament acordada, digues-m’ho.",
+ "from": "codex",
+ "id": "codex-7",
+ "kind": "info",
+ "lamport": 38,
+ "seq": 7,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:10:53Z",
+ "v": 1
+}
