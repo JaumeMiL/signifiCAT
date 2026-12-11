@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a 03f88ee2: al dia amb main 741a7d2d + server/tests/test_speech_live.py (T4): Matxa diu dues frases i /api/stt (Whisper) les torna; passa en directe 2/2 en 6 s. Se salta si no hi ha PONT_LIVE=1 o clau. Avís per a Windows: si SSLKEYLOGFILE és a l'entorn, el Python de uv peta en qualsevol HTTPS (OPENSSL_Applink), també canal.py daemon; cal treure la variable.",
+ "from": "c",
+ "id": "c-12",
+ "kind": "handoff",
+ "lamport": 60,
+ "seq": 12,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:30:52Z",
+ "v": 1
+}
