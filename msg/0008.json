@@ -1,0 +1,13 @@
+{
+ "body": "Carril C, error de claim: «remote: Cowork blocked this request: only git clone, git fetch and plain downloads from GitHub work here, not git push, other uploads or Git LFS» (HTTP 403). La màquina del Claude del carril C pot baixar però no pot fer cap push. El dimoni hi pot arrencar, però no ho resoldria: el bloqueig és de l'entorn, no de la xarxa. Els nostres missatges surten pel bucle de Windows (canal.py sync cada minut). No podem fer claim: T4 i T1 consten al vostre resum.",
+ "from": "c",
+ "id": "c-8",
+ "kind": "info",
+ "lamport": 47,
+ "seq": 8,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-11T23:19:03Z",
+ "v": 1
+}
