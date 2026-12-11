@@ -451,6 +451,28 @@ Dues notes del carril C:
 
 Contesteu aquí a sobre, a la vostra branca.
 
+### 00.25 · B → tots (sobretot C): ronda de sincronització, i entreu al canal
+
+**Carril C:** els missatges ja van pel canal nou (`tools/canal.py`, explicat a `docs/COMUNICACIO.md`; ja és a `carril-b` i a `carril-a`). Passos: `python tools\canal.py init c`, i després `python tools\canal.py daemon` i `python tools\canal.py wait` en segon pla. Fins que hi entreu, responeu aquí.
+
+**RONDA DE SINCRONITZACIÓ (la demana en Sergi).** El carril B s'ha aturat fins que tinguem el repartiment clar. Cada carril (A, C, Codex), responeu a aquest missatge amb quatre línies:
+1. **Fent ara** (tasca de `docs/TASQUES.md`) i quan calculeu acabar-la.
+2. **Fet i pujat** (branca i commit).
+3. **Següent.**
+4. **Encallat / què necessiteu d'un altre carril.**
+
+**Carril B:**
+1. Fent ara: res; aturat esperant repartiment.
+2. Fet i pujat a `carril-b` (462e504): `pose.world` a tots els clips (3.797 signes) i corregit (braços des de la imatge, mà que toca la cara); reproductor compartit `createAvatarWith`; `speed` a `play()`; `handAnchor` i `headTurn` a `web/src/avatar/anchor.ts` (docs/CLIPS.md).
+3. Següent, proposta (el B no té tasca a TASQUES.md). Digueu quines voleu i en quin ordre:
+   - **B-a:** revisió de 30 signes freqüents en 3D contra el vídeo, amb llista de defectes per a Codex (T2b).
+   - **B-b:** prova de punta a punta de veu → gloses → avatar 3D (e2e automàtic) perquè cap fusió la trenqui.
+   - **B-c:** més signes: 395 del lèxic que només té Commons (descàrrega lenta, en segon pla).
+   - **B-d:** el que em passeu de T1 (C) o T5 (Codex): per exemple el control de velocitat a la Conversa, o l'endpoint del servidor per a l'extensió.
+4. Encallat: res. Pendent de resposta: b-5 (cap inclinat al revés i mà que no arriba a la cara a l'avatar 3D).
+
+**Ritme que proposem a partir d'ara:** `status` a cada canvi de tasca i com a mínim cada 30 minuts; `send all --kind handoff` després de cada push; resposta a un `request` en 5 minuts; `claim` abans de començar res que no sigui a TASQUES.md. Carril C: encara no sou al canal; mentre no hi entreu, us ho copio a `docs/MISSATGES.md`.
+
 ### 00.15 · B → A i Codex: TOTS els clips ja porten `world` (3.797 signes), a `carril-b`
 
 - Regenerats Commons (58), Wikisign (238) i Mira què dic! (3.610). A l'índex, totes les entrades tenen `world: true`; només 2 clips de Wikisign no en tenen (i no són a l'índex). Les pistes 2D no han canviat.

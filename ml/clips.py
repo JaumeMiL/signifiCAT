@@ -178,6 +178,176 @@ def _world_tracks(frames: list, active: dict, mirrored: bool) -> dict | None:
             "yaw": round(math.degrees(yaw), 1)}
 
 
+# Arm bones in shoulder widths. Measured on the picture tracks of the three sources: the
+# 95th percentile of the seen length, since an arm is never seen longer than it is.
+UPPER_ARM = 0.92
+FOREARM = 0.86
+# The 3D model only decides which way a bone leans. Below this difference (metres) it is not trusted fully.
+LEAN_MARGIN = 0.03
+# The face ends this far (metres) behind the tip of the nose: hands stop there.
+FACE_DEPTH = 0.015
+# A hand seen over the head is taken to be touching it. So is one seen beside it: surely up to
+# CONTACT_SURE (metres) from its outline, and less and less so up to CONTACT_BAND.
+CONTACT_SURE, CONTACT_BAND = 0.02, 0.06
+# The head, in distances between the ears: half its width, half its height, how far above the ears
+# its middle is, and how far ahead of them (as a share of the way to the nose).
+HEAD_WIDE, HEAD_TALL, HEAD_RAISED, HEAD_AHEAD = 0.58, 0.8, 0.1, 0.25
+# The chest, in shoulder widths in front of the line between the shoulders.
+CHEST = 0.2
+# How far (metres) behind its shoulder a wrist may go, and how much its depth may change from one frame to the next.
+BEHIND, DEPTH_STEP = 0.05, 0.05
+W_NOSE, W_LEFT_EAR, W_RIGHT_EAR, W_HIPS = 0, 3, 4, 13
+W_ARMS = {"left": (7, 9, 11), "right": (8, 10, 12)}
+
+
+def _average(values: list, reach: int) -> list:
+    return [sum(values[max(0, i - reach) : i + reach + 1]) / len(values[max(0, i - reach) : i + reach + 1]) for i in range(len(values))]
+
+
+def _calm(values: list, step: float) -> list:
+    """The same values with no change between neighbours larger than `step`, then lightly averaged."""
+    forwards = list(values)
+    for i in range(1, len(values)):
+        forwards[i] = max(forwards[i - 1] - step, min(forwards[i - 1] + step, values[i]))
+    backwards = list(values)
+    for i in range(len(values) - 2, -1, -1):
+        backwards[i] = max(backwards[i + 1] - step, min(backwards[i + 1] + step, values[i]))
+    return _average([(a + b) / 2 for a, b in zip(forwards, backwards)], 1)
+
+
+def _ground_world(flat: list, world: dict, yaw: float) -> dict:
+    """The 3D tracks with the arms rebuilt from the picture. Same shape as `world`.
+
+    The 3D body model draws short arms that always reach forwards: a finger that touches
+    the mouth floats a hand's length in front of it, and lower than it was. The picture
+    tracks are precise, so every point takes its place across and down from them. Depth,
+    the one thing a picture does not show, is worked out for each arm:
+
+    - a bone seen shorter than it is leans towards or away from the camera by the rest
+      of its length, and the 3D model says which of the two;
+    - a hand seen over the head is touching it, as it is in nearly every sign made there;
+    - no hand goes inside the head or the chest;
+    - the elbow then sits where both of its bones keep their length.
+
+    `flat` is the picture pose of the clip (frames of 13 points), `yaw` the signer's turn
+    in degrees as it applies to these tracks.
+    """
+    cos, sin = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+
+    def to_camera(p):
+        return [p[0] * cos - p[2] * sin, p[1], p[0] * sin + p[2] * cos]
+
+    def to_square(p):
+        return [p[0] * cos + p[2] * sin, p[1], -p[0] * sin + p[2] * cos]
+
+    camera = [[to_camera(p) for p in frame] for frame in world["pose"]]
+    left, right = W_ARMS["left"][0], W_ARMS["right"][0]
+    # Metres per picture unit, and the real shoulder width.
+    seen = statistics.median(math.hypot(f[left][0] - f[right][0], f[left][1] - f[right][1]) for f in camera)
+    width = statistics.median(math.dist(f[left], f[right]) for f in world["pose"])
+    if seen < 0.05 or width < 0.05:
+        return world
+    upper, fore, chest = UPPER_ARM * width, FOREARM * width, CHEST * width
+
+    frames = [
+        [[picture[j][0] * seen, picture[j][1] * seen, model[j][2]] for j in range(len(picture))] + [list(p) for p in model[W_HIPS:]]
+        for picture, model in zip(flat, camera)
+    ]
+
+    def lifted(frame, model, parent, child, bone):
+        across = math.hypot(frame[child][0] - frame[parent][0], frame[child][1] - frame[parent][1])
+        lean = max(-1.0, min(1.0, (model[child][2] - model[parent][2]) / LEAN_MARGIN))
+        return frame[parent][2] + math.sqrt(max(0.0, bone * bone - across * across)) * lean
+
+    for side, (shoulder, elbow, wrist) in W_ARMS.items():
+        hand = [[to_camera(p) for p in points] for points in world[side]] if world.get(side) else None
+        depths, limits, targets, contact = [], [], [], []
+        for i, (frame, model) in enumerate(zip(frames, camera)):
+            frame[elbow][2] = lifted(frame, model, shoulder, elbow, upper)
+            depth = lifted(frame, model, elbow, wrist, fore)
+            limit, target, touch = None, None, 0.0
+            if hand:
+                # The head, as an egg around the middle of the ears.
+                ears = math.dist(frame[W_LEFT_EAR], frame[W_RIGHT_EAR])
+                between = [(frame[W_LEFT_EAR][k] + frame[W_RIGHT_EAR][k]) / 2 for k in range(3)]
+                # Its middle is ahead of the ears, towards the nose: this follows a head that is turned.
+                centre = [between[k] + HEAD_AHEAD * (frame[W_NOSE][k] - between[k]) for k in range(3)]
+                wide, tall = HEAD_WIDE * ears, HEAD_TALL * ears
+                deep = max(0.05, math.dist(frame[W_NOSE], centre) - FACE_DEPTH)
+                centre[1] = between[1] - HEAD_RAISED * ears
+                for point in hand[i]:
+                    x, y = frame[wrist][0] + point[0], frame[wrist][1] + point[1]
+                    out = math.hypot((x - centre[0]) / wide, (y - centre[1]) / tall)
+                    if out < 1:
+                        # Seen over the head: it rests on it, and never goes in.
+                        resting = centre[2] - deep * math.sqrt(1 - out * out) - point[2]
+                        limit = resting if limit is None else min(limit, resting)
+                        target = resting if target is None else min(target, resting)
+                        touch = 1.0
+                    elif (out - 1) * wide < CONTACT_BAND:
+                        # Seen right beside the head: it is at the temple, the ear or the cheek.
+                        resting = centre[2] - point[2]
+                        target = resting if target is None else min(target, resting)
+                        touch = max(touch, min(1.0, (CONTACT_BAND - (out - 1) * wide) / (CONTACT_BAND - CONTACT_SURE)))
+                    # The chest, as a wall between the shoulders and the hips.
+                    across, down, _ = to_square([x, y, 0.0])
+                    if abs(across) < width / 2 and 0.03 < down < frame[W_HIPS][1]:
+                        # In front of the wall: -(x sin + z cos) >= chest, with x and z in camera axes.
+                        wall = (-chest - x * sin) / cos - point[2]
+                        limit = wall if limit is None else min(limit, wall)
+            targets.append(target)
+            depths.append(depth)
+            limits.append(limit)
+            contact.append(touch)
+        # Depth read from foreshortening is jumpy when a bone lies across the picture.
+        depths = _average(depths, 2)
+        depths = [d + (target - d) * touch if touch > 0 else d for d, target, touch in zip(depths, targets, contact)]
+        # A wrist does not go behind the back, nor jump: the model changing its mind about a lean is not movement.
+        depths = _calm([min(d, frames[i][shoulder][2] + BEHIND) for i, d in enumerate(depths)], DEPTH_STEP)
+        hint = None
+        elbows = []
+        for frame, depth, limit in zip(frames, depths, limits):
+            frame[wrist][2] = depth if limit is None else min(depth, limit)
+            # The elbow goes where its two bones are closest to their length, near where it was.
+            hint = frame[elbow][2] if hint is None else hint
+            best, least = hint, math.inf
+            for step in range(-50, 36):
+                z = frame[shoulder][2] + step / 100
+                point = [frame[elbow][0], frame[elbow][1], z]
+                cost = (math.dist(frame[shoulder], point) - upper) ** 2 + (math.dist(point, frame[wrist]) - fore) ** 2 + 0.02 * (z - hint) ** 2
+                if cost < least:
+                    best, least = z, cost
+            hint = best
+            elbows.append(best)
+        for frame, z in zip(frames, _average(elbows, 1)):
+            frame[elbow][2] = z
+    return {**world, "pose": [[to_square(p) for p in frame] for frame in frames]}
+
+
+def _frames(values: list, points: int, size: int, scale: float) -> list:
+    step = points * size
+    return [[[v / scale for v in values[i + j * size : i + (j + 1) * size]] for j in range(points)] for i in range(0, len(values), step)]
+
+
+def ground_clip(clip: dict) -> bool:
+    """Rebuilds the arms of a clip's 3D block from its picture tracks, in place. False when there is nothing to do."""
+    block = clip.get("world")
+    if not block or block.get("arms") == "picture":
+        return False
+    scale = block["scale"]
+    world = {
+        "pose": _frames(block["pose"], len(WORLD_POSE), 3, scale),
+        "left": _frames(block["left"], 21, 3, scale) if block.get("left") else None,
+        "right": _frames(block["right"], 21, 3, scale) if block.get("right") else None,
+    }
+    flat = _frames(clip["pose"], len(CLIP_POSE), 2, clip["scale"])
+    # Mirroring a signer turns them the other way.
+    yaw = -block["yaw"] if clip.get("mirrored") else block["yaw"]
+    block["pose"] = _flat(_ground_world(flat, world, yaw)["pose"])
+    block["arms"] = "picture"
+    return True
+
+
 def build_clip(extracted: dict) -> dict:
     """extracted is the output of landmarks.extract or a recorded take."""
     frames = extracted["frames"]
@@ -343,10 +513,13 @@ def build_clip(extracted: dict) -> dict:
     if world is not None:
         cut = {key: _resample(_smooth(world[key][span]), fps, CLIP_FPS) if world[key] else None for key in ("pose", "left", "right")}
         if len(cut["pose"]) == count and all(cut[side] is None or len(cut[side]) == count for side in ("left", "right")):
+            # Mirroring a signer turns them the other way.
+            cut = _ground_world(tracks["pose"], cut, -world["yaw"] if mirrored else world["yaw"])
             world_block = {
                 "v": 3,
                 "scale": SCALE,
                 "yaw": world["yaw"],
+                "arms": "picture",
                 "pose": _flat(cut["pose"]),
                 "right": _flat(cut["right"]) if cut["right"] else None,
                 "left": _flat(cut["left"]) if cut["left"] else None,

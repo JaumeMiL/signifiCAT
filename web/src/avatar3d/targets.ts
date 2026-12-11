@@ -4,7 +4,9 @@
  * Model-agnostic: directions are unit vectors in avatar space, x = the signer's left, y up, z towards the camera.
  * World tracks carry measured depth. Clips without that track use two-bone inverse kinematics.
  */
-import { BODY, type Pose } from '../avatar/pose';
+import { headTurn } from '../avatar/anchor';
+import { BODY, type Pose, type PoseWorld } from '../avatar/pose';
+import { FIGURE, reach } from './reach';
 import { boneTargets, palm, type BoneDirections, type RetargetFrame } from './retarget';
 
 export type Vec = [number, number, number];
@@ -214,20 +216,58 @@ function clearArm(pose: AvatarPose, side: Side, motion: ArmTargets, hand: HandTa
     ? solveArm(shoulder, add(wrist, [0, 0, 1], lift), motion.upper, true) : motion;
 }
 
+/** The 3D pose as lane B's player gives it: 15 body points and both hands. */
+function isFull(world: NonNullable<AvatarPose['world']>): world is PoseWorld {
+  return world.body.length === 45 && world.left?.length === 63 && world.right?.length === 63;
+}
+
+// How much of the signer's head movement the figure copies, where a level head reads, and the most it turns.
+const HEAD_SHARE = 0.8;
+const HEAD_LEVEL = 0.08;
+const HEAD_SIGN = { yaw: 1, pitch: 1, roll: 1 };
+
+/** The head from the 3D pose: relative to the body, so a signer who stands turned does not turn the figure's head. */
+function headTargets(world: PoseWorld): Targets['head'] {
+  const turn = headTurn(world);
+  const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, Number.isFinite(v) ? v : 0));
+  return {
+    yaw: clamp(turn.yaw * HEAD_SHARE * HEAD_SIGN.yaw, 0.5),
+    pitch: clamp((turn.pitch - HEAD_LEVEL) * HEAD_SHARE * HEAD_SIGN.pitch, 0.35),
+    roll: clamp(turn.roll * HEAD_SIGN.roll, 0.6),
+  };
+}
+
 export function targets(pose: AvatarPose): Targets {
   const hasWorld = pose.world?.body.length === 45 || pose.world?.body.length === 39;
   const frame = !hasWorld && pose.world ? { ...pose, world: undefined } : pose;
   const directions = boneTargets(frame);
+  const hand = { left: posedHand(frame, 'left', directions), right: posedHand(frame, 'right', directions) };
+  let upperArm: Record<Side, Vec>;
+  let lowerArm: Record<Side, Vec>;
+  let head: Targets['head'];
+  if (hasWorld && pose.world && isFull(pose.world)) {
+    // The wrist goes where the picture showed it; the clips already keep hands out of the head,
+    // and the rig keeps them out of its own chest.
+    const placed = (side: Side): ArmTargets => {
+      const { shoulder, goal, elbow } = reach(pose.world as PoseWorld, side);
+      return solveArm(shoulder, goal, elbow, false, FIGURE.upper, FIGURE.fore);
+    };
+    const armL = placed('left');
+    const armR = placed('right');
+    upperArm = { left: armL.upper, right: armR.upper };
+    lowerArm = { left: armL.fore, right: armR.fore };
+    head = headTargets(pose.world);
+    return { upperArm, lowerArm, hand, head };
+  }
   const armL = hasWorld ? { upper: directions.leftUpperArm, fore: directions.leftLowerArm }
     : arm(bodyPoint(pose, BODY.leftShoulder), bodyPoint(pose, BODY.leftWrist), 1);
   const armR = hasWorld ? { upper: directions.rightUpperArm, fore: directions.rightLowerArm }
     : arm(bodyPoint(pose, BODY.rightShoulder), bodyPoint(pose, BODY.rightWrist), -1);
-  const hand = { left: posedHand(frame, 'left', directions), right: posedHand(frame, 'right', directions) };
   const space = collisionSpace(pose);
   const clearL = clearArm(pose, 'left', armL, hand.left, space);
   const clearR = clearArm(pose, 'right', armR, hand.right, space);
-  const upperArm = { left: clearL.upper, right: clearR.upper };
-  const lowerArm = { left: clearL.fore, right: clearR.fore };
+  upperArm = { left: clearL.upper, right: clearR.upper };
+  lowerArm = { left: clearL.fore, right: clearR.fore };
   const nose = bodyPoint(pose, BODY.nose);
   const earL = bodyPoint(pose, BODY.leftEar);
   const earR = bodyPoint(pose, BODY.rightEar);

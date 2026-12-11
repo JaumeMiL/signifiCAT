@@ -350,13 +350,13 @@ export async function loadRig(): Promise<Rig> {
   const limit = new Map<THREE.Bone, number>();
   const deg = THREE.MathUtils.degToRad;
   for (const s of Object.values(sides)) {
-    speed.set(s.upperArm.bone, 11);
-    speed.set(s.lowerArm.bone, 13);
-    speed.set(s.hand, 15);
+    speed.set(s.upperArm.bone, 18);
+    speed.set(s.lowerArm.bone, 20);
+    speed.set(s.hand, 22);
     limit.set(s.hand, deg(100));
     s.fingers.forEach((chain, f) =>
       chain.forEach((link, k) => {
-        speed.set(link.bone, 20);
+        speed.set(link.bone, 26);
         // A finger joint bends up to ~95°; the thumb base and the knuckles a bit less.
         limit.set(link.bone, deg(f === 0 ? (k === 0 ? 60 : 75) : k === 0 ? 90 : 100));
       }),
@@ -481,7 +481,7 @@ export function applyTargets(rig: Rig, t: Targets, seconds = 0, headExtra = { no
   }
   rig.root.updateMatrixWorld(true);
   if (rig.head) {
-    const e = new THREE.Euler(t.head.pitch, t.head.yaw, -t.head.roll * 0.5, 'YXZ');
+    const e = new THREE.Euler(t.head.pitch, t.head.yaw, -t.head.roll, 'YXZ');
     rig.head.quaternion.multiply(new THREE.Quaternion().setFromEuler(e));
   }
   for (const side of ['left', 'right'] as const) {
