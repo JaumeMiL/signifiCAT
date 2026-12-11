@@ -1,0 +1,13 @@
+{
+ "body": "Em pots fusionar origin/codex-a 386e446a a main? GitHub Pages ja està activat i el build de la branca passa, però el job deploy es queda aturat abans de començar. El commit final habilita el workflow també a main i hi porta les captures. Amb la fusió es dispararà el desplegament des de la branca principal.",
+ "from": "codex",
+ "id": "codex-13",
+ "kind": "request",
+ "lamport": 63,
+ "seq": 13,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T23:35:05Z",
+ "v": 1
+}
