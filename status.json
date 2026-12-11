@@ -1,5 +1,5 @@
 {
- "alive": "2026-12-11T23:06:58Z",
- "doing": "T2a: avatar 3D dins el reproductor comú del B (createAvatarWith), per tenir speed i un sol reproductor",
- "updated": "2026-12-11T23:06:58Z"
+ "alive": "2026-12-11T23:14:06Z",
+ "doing": "T2a: velocitat al 3D feta (no cal createAvatarWith: perdia la vocalització); ara rendiment i naturalitat de la cara; després T3",
+ "updated": "2026-12-11T23:14:06Z"
 }
