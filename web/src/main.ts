@@ -37,7 +37,7 @@ const nav = el('nav', {},
 const content = el('div', { class: 'content' });
 app.append(
   el('header', { class: 'top' },
-    el('a', { class: 'brand', href: '#/' }, el('strong', {}, 'PONT'), el('span', {}, 'català ↔ LSC')),
+    el('a', { class: 'brand', href: '#/' }, el('img', { src: `${import.meta.env.BASE_URL}pont.png`, alt: '', width: 26, height: 26 }), el('strong', {}, 'PONT'), el('span', {}, 'català ↔ LSC')),
     nav,
     sourceKind === 'mock' ? el('span', { class: 'badge' }, 'Font simulada') : null,
   ),

@@ -1,10 +1,12 @@
 :root {
-  --bg: #0e1318;
-  --surface: #171e26;
-  --surface-2: #1f2832;
-  --line: #2b3642;
-  --text: #e8edf2;
-  --muted: #8b99a8;
+  /* Shared identity with site/ (Codex): petrol background, sage accent, light paper text. */
+  --bg: #0e2022;
+  --surface: #12282a;
+  --surface-2: #1b3537;
+  --line: #2a4648;
+  --text: #f3f5ef;
+  --muted: #a3b8b1;
+  --accent: #c9dcc1;
   --sign: #ffb547;
   --rest: #5ec8ff;
   --ok: #5fd38d;
@@ -125,9 +127,9 @@ input:disabled {
 }
 
 button.primary {
-  background: var(--sign);
-  border-color: var(--sign);
-  color: #1b1304;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0e2022;
 }
 
 button.danger {
@@ -578,8 +580,13 @@ button.danger {
 
 /* --- T1: brand link, the team's tools at the end of the bar ------------------ */
 a.brand {
+  align-items: center;
   color: inherit;
   text-decoration: none;
+}
+
+a.brand img {
+  border-radius: 7px;
 }
 
 nav {
@@ -620,7 +627,7 @@ nav a.tool {
 }
 
 .home h1 span {
-  color: var(--sign);
+  color: var(--accent);
 }
 
 .home .lead {
@@ -664,8 +671,8 @@ nav a.tool {
 }
 
 .home .direction.main {
-  border: 2px solid var(--sign);
-  background: color-mix(in srgb, var(--sign) 10%, var(--surface));
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
 }
 
 .home .soon {

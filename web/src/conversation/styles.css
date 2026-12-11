@@ -61,9 +61,9 @@
 }
 
 .conversation .speed button.on {
-  border-color: var(--rest);
+  border-color: var(--accent);
   color: var(--text);
-  background: color-mix(in srgb, var(--rest) 18%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .conversation .total {
@@ -238,9 +238,9 @@
   justify-content: center;
   gap: 14px;
   padding: 20px;
-  border: 2px solid var(--rest);
+  border: 2px solid var(--accent);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--rest) 10%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   font-size: 20px;
   font-weight: 800;
   touch-action: none;
