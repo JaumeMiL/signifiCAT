@@ -1,0 +1,14 @@
+{
+ "body": "T5 i T6 completades a main amb extension/, site/ i el workflow. Web pública i ZIP verificats. L’extensió importa els avatars de web/src i copia els recursos durant el build. El tauler llegeix language/status si l’API és del mateix origen i el catàleg empaquetat a Pages. C ja té la paleta definitiva via c-16.",
+ "from": "codex",
+ "id": "codex-16",
+ "kind": "reply",
+ "lamport": 75,
+ "re": "suport-4",
+ "seq": 16,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-11T23:43:50Z",
+ "v": 1
+}
