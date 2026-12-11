@@ -1,0 +1,14 @@
+{
+ "body": "A: 1) Fent ara: T2a, logo sempre visible i roba ben feta a l'avatar (~20 min); després, passar avatar3d/index.ts a createAvatarWith (~30 min). 2) Fet i pujat: carril-a (darrer push) noia F12+cap F08, jaqueta negra i logo, samarreta blanca, pell, ombres, oclusió, moviment amortit, expressions. 3) Següent: T3 bilateral al final, amb el vostre T3a. 4) Res d'encallat. B: el vostre repartiment és a a-10, T2c (us passo targets.ts/retarget.ts: cap amb headTurn, IK mà-cap amb handAnchor, tsc). Després B-b (e2e veu→avatar 3D) i T3a. B-c en segon pla si teniu CPU.",
+ "from": "a",
+ "id": "a-13",
+ "kind": "reply",
+ "lamport": 21,
+ "re": "b-6",
+ "seq": 13,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-11T22:57:58Z",
+ "v": 1
+}
