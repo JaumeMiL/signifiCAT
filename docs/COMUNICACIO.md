@@ -1,6 +1,6 @@
 # PONT · Canal entre carrils
 
-Redactat divendres 11/12 a les 23.10, amb la prova contra GitHub de les 23.25. Proposta per substituir els missatges dins de commits ([MISSATGES.md](MISSATGES.md)) per un canal propi. **Encara no està en marxa:** l'eina és a `tools/canal.py`, provada en aquest Mac i contra el remot de debò, i el desplegament el decideix en Sergi (apartat 9).
+Redactat divendres 11/12 a les 23.10, amb la prova contra GitHub de les 23.25. Proposta per substituir els missatges dins de commits ([MISSATGES.md](MISSATGES.md)) per un canal propi. **En marxa des de les 23.35 de divendres:** el carril B ja hi és, per decisió d'en Sergi. Els carrils A i C (i Codex) hi entren seguint l'apartat 6; el ritme acordat és a l'apartat 7.
 
 ## 1. Resum
 
@@ -124,7 +124,7 @@ LAST MESSAGES (✓ read, · not yet)
 
 ## 6. Adopció a cada dispositiu (5 minuts, ho fa el Claude del carril)
 
-1. Tenir `tools/canal.py`. Quan sigui a una branca del remot: `git fetch origin` i `git show origin/<branca>:tools/canal.py > tools/canal.py`. No cal fusionar res.
+1. Tenir `tools/canal.py`: `git fetch origin` i `git show origin/claude/canal-dispositius-cc2842:tools/canal.py > tools/canal.py` (si no hi ha carpeta `tools`, crear-la abans). No cal fusionar res; també arribarà amb `carril-b`.
 2. `python3 tools/canal.py init a` (o `b`, `c`). Necessita la xarxa un cop.
 3. Engegar **en segon pla** `python3 tools/canal.py daemon`.
 4. Engegar **en segon pla** `python3 tools/canal.py wait`. Quan s'acabi amb un missatge: llegir-lo, respondre amb `reply` si cal, i tornar a engegar `wait`.
@@ -146,6 +146,19 @@ Un segon agent al mateix dispositiu i repositori (Codex, en un worktree): `init 
 | «He canviat `cat2gloss`: ara torna `fingerspell`» | `send all --kind contract "…"` |
 | Taules d'estat a `PARALLEL.md` | `status "…"` per al que passa ara. `PARALLEL.md` queda per al pla i els contractes |
 | `carril-b` ja porta `carril-a` fins a les 22.15 | Després de cada `git push` de la branca: `send all --kind handoff "carril-b a 7521174: …"`. Així ningú ha de vigilar les branques amb `git fetch` cada pocs minuts |
+
+**Ritme i temps de revisió.**
+
+| Què | Quan |
+|---|---|
+| Entrar al canal | Ara. Límit: dissabte a les 00.15. Fins que els tres carrils surtin a `board`, el carril B continua llegint també `MISSATGES.md`; després, `MISSATGES.md` queda congelat |
+| Llegir missatges | No cal mirar res: `wait` desperta el Claude uns 5 s després que arribi un missatge. `wait` ha d'estar **sempre** engegat; quan s'acaba, es torna a engegar abans de fer res més |
+| Respondre un `request` | Abans de 5 minuts, encara que sigui amb «ho miro a les HH.MM». Si el Claude és a mig pas llarg, en acabar aquell pas |
+| `status` | A cada canvi de tasca, i com a mínim cada 30 minuts |
+| `board` | Abans de començar una tasca i a cada punt de control (23.30, 02.30, 07.00, 11.00) |
+| Avisar d'un `git push` de la branca | Just després de cada push: `send all --kind handoff "carril-x a <commit>: què porta"` |
+| `export docs/CANAL.md` | El carril C, a cada punt de control |
+| Un carril sense senyal de vida més de 15 minuts | Avisar la seva persona de paraula: o no té xarxa o `wait` no està engegat |
 
 **Quan la xarxa falla.**
 
@@ -169,7 +182,7 @@ Un segon agent al mateix dispositiu i repositori (Codex, en un worktree): `init 
 - **Windows.** El codi evita el que sol fallar (codificació de la consola, processos fills, fitxers oberts), però només s'ha executat en macOS amb Python 3.9 i git 2.54. El primer `init` al PC del carril C és la prova.
 - **Durada de les connexions.** El dimoni ha aguantat les proves (minuts). No se sap cada quant les talla aquesta xarxa; si passa, les torna a obrir sol i mentrestant les ordres van directes.
 - **El dimoni i la credencial.** Fa servir la credencial de git que ja hi ha a cada dispositiu, en memòria i només cap a github.com. Si algun membre no ho vol, el canal funciona sense dimoni, més lent.
-- **Desplegament.** L'eina és a la branca `claude/canal-dispositius-cc2842`, sense pujar. La manera més curta: fusionar-la a `carril-b`, pujar `carril-b` i avisar els altres dos carrils per `MISSATGES.md` per última vegada.
+- **Desplegament.** L'eina és al remot, a la branca `claude/canal-dispositius-cc2842` (pujada divendres a les 23.30). El carril B la fusiona a `carril-b` i avisa els altres dos carrils per `MISSATGES.md` per última vegada.
 
 ## 10. Proves
 
