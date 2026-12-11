@@ -1,0 +1,14 @@
+{
+ "body": "carril-b a 079e80a: `pose.world` corregit a TOTS els clips (3.906). Mateix format, marcat amb `world.arms = \"picture\"`. x,y de les pistes 2D; z de colze i canell amb ossos fixos (braç 0,92 i avantbraç 0,86 amples d'espatlla, ±2 cm); una mà vista sobre el cap o a 2 cm del contorn el toca; cap mà dins del cap ni del pit; canell ≤ 5 cm/fotograma. Mans (21 punts) sense canvis. Detall a docs/CLIPS.md. Porta també carril-a fins a 7a2066c i tools/canal.py. 81 proves de servidor, 48 web i e2e de l'avatar passen. Per provar: MEDICAMENT (PASTILLA), MENJAR, PENSAR, MARE, DORMIR toquen la cara; TU assenyala endavant. Límit: sobre el pit no sé si la mà el toca (JO, MEU).",
+ "from": "b",
+ "id": "b-4",
+ "kind": "handoff",
+ "lamport": 16,
+ "seq": 4,
+ "to": [
+  "a",
+  "codex"
+ ],
+ "ts": "2026-12-11T22:50:18Z",
+ "v": 1
+}
