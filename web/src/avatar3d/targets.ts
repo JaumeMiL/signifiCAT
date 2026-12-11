@@ -2,12 +2,14 @@
  * Lane A: from one avatar pose (lane B's player, body units) to where each bone should point.
  *
  * Model-agnostic: directions are unit vectors in avatar space, x = the signer's left, y up, z towards the camera.
- * Body points only have x and y: the depth of the elbow and wrist comes from the length of the bones.
+ * World tracks carry measured depth. Clips without that track use two-bone inverse kinematics.
  */
 import { BODY, type Pose } from '../avatar/pose';
+import { boneTargets, palm, type BoneDirections, type RetargetFrame } from './retarget';
 
 export type Vec = [number, number, number];
 export type Side = 'left' | 'right';
+export type AvatarPose = Pose & { world?: RetargetFrame['world'] };
 
 export interface HandTargets {
   /** Wrist -> middle finger knuckle. */
@@ -44,7 +46,7 @@ function bodyPoint(pose: Pose, i: number): Vec {
 }
 
 /** Hand point j in avatar space. MediaPipe's z grows away from the camera. */
-function handPoint(hand: Float32Array, j: number): Vec {
+function handPoint(hand: ArrayLike<number>, j: number): Vec {
   return [hand[j * 3], -hand[j * 3 + 1], -hand[j * 3 + 2]];
 }
 
@@ -62,27 +64,46 @@ function dot(a: Vec, b: Vec): number {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
-/**
- * Two-bone arm: places the wrist where the clip has it (with a depth that keeps it out of the body) and lets
- * the elbow fall where an arm would put it, bent downwards and a little outwards.
- */
-function arm(shoulder: Vec, wrist2d: Vec, side: 1 | -1): { upper: Vec; fore: Vec } {
+function cross(a: Vec, b: Vec): Vec {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+interface ArmTargets {
+  upper: Vec;
+  fore: Vec;
+}
+
+function arm(shoulder: Vec, wrist2d: Vec, side: 1 | -1): ArmTargets {
   const inFront =
     Math.abs(wrist2d[0]) < TORSO_HALF_WIDTH + 0.2 && wrist2d[1] < TORSO_TOP && wrist2d[1] > WAIST;
   const goal: Vec = [wrist2d[0], wrist2d[1], inFront ? SIGNING_DEPTH : REST_DEPTH];
+  // Elbows hang down, slightly out to the side and back.
+  return solveArm(shoulder, goal, [side * 0.35, -1, -0.25]);
+}
+
+/** A two-bone solution with an elbow pole. A collision correction keeps its forward clearance at full reach. */
+function solveArm(shoulder: Vec, goal: Vec, hint: Vec, preserveDepth = false): ArmTargets {
   let toGoal = sub(goal, shoulder);
-  const reach = UPPER + FORE;
-  let d = Math.hypot(toGoal[0], toGoal[1], toGoal[2]);
-  const u = norm(toGoal);
-  d = Math.min(Math.max(d, Math.abs(UPPER - FORE) + 1e-3), reach * 0.999);
-  toGoal = [u[0] * d, u[1] * d, u[2] * d];
+  const reach = (UPPER + FORE) * 0.999;
+  if (preserveDepth) {
+    const [x, y, z] = toGoal;
+    const depth = Math.max(-reach, Math.min(reach, z));
+    const maxPlanar = Math.sqrt(Math.max(0, reach ** 2 - depth ** 2));
+    const ratio = Math.min(1, maxPlanar / (Math.hypot(x, y) || 1));
+    toGoal = [x * ratio, y * ratio, depth];
+  }
+  const distance = Math.hypot(...toGoal);
+  const u: Vec = distance > 1e-6 ? norm(toGoal) : [0, -1, 0];
+  const d = Math.min(Math.max(distance, Math.abs(UPPER - FORE) + 1e-3), reach);
   const along = (UPPER * UPPER - FORE * FORE + d * d) / (2 * d);
   const out = Math.sqrt(Math.max(0, UPPER * UPPER - along * along));
-  // Pole: elbows hang down, slightly out to the side and back.
-  const hint: Vec = [side * 0.35, -1, -0.25];
-  const pole = norm(sub(hint, [u[0] * dot(hint, u), u[1] * dot(hint, u), u[2] * dot(hint, u)]));
+  let pole = norm(add(hint, u, -dot(hint, u)));
+  if (Math.hypot(...pole) < 1e-6) {
+    const fallback: Vec = Math.abs(u[1]) < 0.9 ? [0, -1, 0] : [1, 0, 0];
+    pole = norm(add(fallback, u, -dot(fallback, u)));
+  }
   const elbow = add(add(shoulder, u, along), pole, out);
-  const wrist = add(shoulder, toGoal);
+  const wrist = add(shoulder, u, d);
   return { upper: norm(sub(elbow, shoulder)), fore: norm(sub(wrist, elbow)) };
 }
 
@@ -94,29 +115,118 @@ const FINGERS = [
   [17, 18, 19, 20],
 ];
 
-function hasHand(hand: Float32Array): boolean {
+function hasHand(hand: ArrayLike<number>): boolean {
+  if (hand.length !== 63) return false;
   let spread = 0;
-  for (let j = 1; j < 21; j++) spread += Math.abs(hand[j * 3] - hand[0]) + Math.abs(hand[j * 3 + 1] - hand[1]);
+  for (let j = 3; j < hand.length; j++) spread += Math.abs(hand[j] - hand[j % 3]);
   return Number.isFinite(spread) && spread > 1e-3;
 }
 
-function handTargets(hand: Float32Array): HandTargets | null {
-  if (!hasHand(hand)) return null;
-  const p = (j: number) => handPoint(hand, j);
+const WORLD_FINGERS = [
+  ['ThumbMetacarpal', 'ThumbProximal', 'ThumbDistal'],
+  ['IndexProximal', 'IndexIntermediate', 'IndexDistal'],
+  ['MiddleProximal', 'MiddleIntermediate', 'MiddleDistal'],
+  ['RingProximal', 'RingIntermediate', 'RingDistal'],
+  ['LittleProximal', 'LittleIntermediate', 'LittleDistal'],
+] as const;
+
+function posedHand(pose: AvatarPose, side: Side, directions: BoneDirections): HandTargets | null {
+  const track = pose.world ? pose.world[side] : pose[side];
+  if (!track || !hasHand(track)) return null;
+  const { forward, normal } = palm(pose, side);
+  // Index to little points to opposite sides of the two mirrored palms.
+  const across = side === 'left' ? cross(forward, normal) : cross(normal, forward);
   return {
-    forward: norm(sub(p(9), p(0))),
-    across: norm(sub(p(17), p(5))),
-    fingers: FINGERS.map((chain) => [0, 1, 2].map((k) => norm(sub(p(chain[k + 1]), p(chain[k]))))),
+    forward,
+    across,
+    fingers: WORLD_FINGERS.map(chain => chain.map(bone => directions[`${side}${bone}`])),
   };
 }
 
-export function targets(pose: Pose): Targets {
-  const shoulder = { left: bodyPoint(pose, BODY.leftShoulder), right: bodyPoint(pose, BODY.rightShoulder) };
-  const wrist = { left: bodyPoint(pose, BODY.leftWrist), right: bodyPoint(pose, BODY.rightWrist) };
-  const armL = arm(shoulder.left, wrist.left, 1);
-  const armR = arm(shoulder.right, wrist.right, -1);
-  const upperArm = { left: armL.upper, right: armR.upper };
-  const lowerArm = { left: armL.fore, right: armR.fore };
+interface Capsule {
+  start: Vec;
+  end: Vec;
+  radius: number;
+  depth: number;
+}
+
+const collisionMargin = 0.025;
+
+function clearance(capsule: Capsule, point: Vec): number {
+  const [x, y] = sub(point, capsule.start);
+  const [dx, dy] = sub(capsule.end, capsule.start);
+  const t = Math.max(0, Math.min(1, (x * dx + y * dy) / (dx * dx + dy * dy || 1)));
+  const center = add(capsule.start, sub(capsule.end, capsule.start), t);
+  const planar = Math.hypot(point[0] - center[0], point[1] - center[1]) / capsule.radius;
+  if (planar >= 1) return 0;
+  const surface = center[2] + capsule.depth * Math.sqrt(1 - planar * planar);
+  return Math.max(0, surface + collisionMargin * (1 - planar) - point[2]);
+}
+
+function collisionSpace(pose: AvatarPose) {
+  const track = pose.world?.body;
+  const world = track && (track.length === 39 || track.length === 45) ? track : null;
+  const shoulderSpan = world ? Math.hypot(...sub(handPoint(world, BODY.leftShoulder), handPoint(world, BODY.rightShoulder))) : 0;
+  const hasWorld = world !== null && Number.isFinite(shoulderSpan) && shoulderSpan > 0.01;
+  const unit = hasWorld ? shoulderSpan : 1;
+  const rawPoint = (index: number) => hasWorld ? handPoint(world, index) : bodyPoint(pose, index);
+  const left = rawPoint(BODY.leftShoulder);
+  const center = add(left, sub(rawPoint(BODY.rightShoulder), left), 0.5);
+  const point = (index: number) => add([0, 0, 0], sub(rawPoint(index), center), 1 / unit);
+  const trackedHips = hasWorld && world.length === 45
+    ? add(point(13), sub(point(14), point(13)), 0.5) : null;
+  const hips: Vec = trackedHips?.every(Number.isFinite) && trackedHips[1] < -0.35
+    ? trackedHips : [0, -1.05, 0];
+  const [x, y, z] = point(BODY.nose);
+  const headDepth = hasWorld ? z - 0.17 : 0;
+  const capsules: Capsule[] = [
+    { start: [0, -0.12, 0], end: hips, radius: 0.58, depth: 0.35 },
+    { start: [x, y - 0.12, headDepth], end: [x, y + 0.16, headDepth], radius: 0.29, depth: 0.30 },
+  ];
+  return { point, unit, hasWorld, capsules };
+}
+
+function clearArm(pose: AvatarPose, side: Side, motion: ArmTargets, hand: HandTargets | null,
+  space: ReturnType<typeof collisionSpace>): ArmTargets {
+  const shoulder = space.point(side === 'left' ? BODY.leftShoulder : BODY.rightShoulder);
+  const elbow = add(shoulder, motion.upper, UPPER);
+  const wrist = add(elbow, motion.fore, FORE);
+  const points = [wrist];
+  const track = space.hasWorld ? pose.world?.[side] : pose[side];
+  if (hand && track && hasHand(track)) {
+    const root = handPoint(track, 0);
+    for (const [i, chain] of FINGERS.entries()) {
+      let tip = add(wrist, sub(handPoint(track, chain[0]), root), 1 / space.unit);
+      for (let joint = 0; joint < 3; joint++) {
+        const segment = sub(handPoint(track, chain[joint + 1]), handPoint(track, chain[joint]));
+        const length = Math.min(0.24, Math.hypot(...segment) / space.unit);
+        tip = add(tip, hand.fingers[i][joint], length);
+      }
+      points.push(tip);
+    }
+  }
+  let lift = 0;
+  for (const point of points) {
+    for (const capsule of space.capsules) lift = Math.max(lift, clearance(capsule, point));
+  }
+  return lift > 1e-6
+    ? solveArm(shoulder, add(wrist, [0, 0, 1], lift), motion.upper, true) : motion;
+}
+
+export function targets(pose: AvatarPose): Targets {
+  const hasWorld = pose.world?.body.length === 45 || pose.world?.body.length === 39;
+  const frame = !hasWorld && pose.world ? { ...pose, world: null } : pose;
+  const directions = boneTargets(frame);
+  const armL = hasWorld ? { upper: directions.leftUpperArm, fore: directions.leftLowerArm }
+    : arm(bodyPoint(pose, BODY.leftShoulder), bodyPoint(pose, BODY.leftWrist), 1);
+  const armR = hasWorld ? { upper: directions.rightUpperArm, fore: directions.rightLowerArm }
+    : arm(bodyPoint(pose, BODY.rightShoulder), bodyPoint(pose, BODY.rightWrist), -1);
+  const hand = { left: posedHand(frame, 'left', directions), right: posedHand(frame, 'right', directions) };
+  const space = collisionSpace(pose);
+  const clearL = clearArm(pose, 'left', armL, hand.left, space);
+  const clearR = clearArm(pose, 'right', armR, hand.right, space);
+  const upperArm = { left: clearL.upper, right: clearR.upper };
+  const lowerArm = { left: clearL.fore, right: clearR.fore };
   const nose = bodyPoint(pose, BODY.nose);
   const earL = bodyPoint(pose, BODY.leftEar);
   const earR = bodyPoint(pose, BODY.rightEar);
@@ -126,11 +236,108 @@ export function targets(pose: Pose): Targets {
   return {
     upperArm,
     lowerArm,
-    hand: { left: handTargets(pose.left), right: handTargets(pose.right) },
+    hand,
     head: {
       yaw: clamp(((nose[0] - earMid[0]) / earSpan) * 1.2, 0.5),
       pitch: clamp(((nose[1] - earMid[1]) / earSpan - 0.15) * -0.8, 0.35),
       roll: clamp(Math.atan2(earL[1] - earR[1], earL[0] - earR[0]), 0.3),
     },
   };
+}
+
+interface Channel {
+  raw: Vec;
+  filtered: Vec;
+  velocity: Vec;
+}
+
+export interface TargetFilter {
+  update(input: Targets, timestampMs: number): Targets;
+  reset(): void;
+}
+
+/**
+ * A vector One Euro filter (Casiez, Roussel, Vogel, CHI 2012).
+ * Keep one per avatar and reset it when playback is interrupted or repositioned.
+ */
+export function createTargetFilter(): TargetFilter {
+  let channels = new Map<string, Channel>();
+  let lastTime: number | undefined;
+  let lastOutput: Targets | undefined;
+  let possibleFlip: Partial<Record<Side, Vec>> = {};
+  const reset = () => {
+    channels.clear();
+    lastTime = undefined;
+    lastOutput = undefined;
+    possibleFlip = {};
+  };
+
+  function update(input: Targets, timestampMs: number): Targets {
+    const dt = lastTime === undefined ? 0 : (timestampMs - lastTime) / 1000;
+    if (dt === 0 && lastOutput) return lastOutput;
+    if (!Number.isFinite(dt) || dt <= 0 || dt > 0.25) reset();
+    lastTime = timestampMs;
+    const next = new Map<string, Channel>();
+    const alpha = (cutoff: number) => 1 - 1 / (1 + 2 * Math.PI * cutoff * dt);
+    const smooth = (key: string, value: Vec, direction = true): Vec => {
+      const old = channels.get(key);
+      const tooShort = direction && Math.hypot(...value) < 1e-6;
+      if (tooShort && old) {
+        next.set(key, old);
+        return norm(old.filtered);
+      }
+      const raw = direction ? norm(value) : [...value] as Vec;
+      if (!old) {
+        next.set(key, { raw, filtered: raw, velocity: [0, 0, 0] });
+        return raw;
+      }
+      const instantaneous = add([0, 0, 0], sub(raw, old.raw), 1 / dt);
+      const velocity = add(old.velocity, sub(instantaneous, old.velocity), alpha(2.5));
+      const speed = Math.hypot(...velocity);
+      const filtered = add(old.filtered, sub(raw, old.filtered), alpha(4.5 + 1.4 * speed));
+      next.set(key, { raw, filtered, velocity });
+      return direction ? Math.hypot(...filtered) > 1e-6 ? norm(filtered) : raw : filtered;
+    };
+
+    const hand = (side: Side): HandTargets | null => {
+      const current = input.hand[side];
+      const previous = lastOutput?.hand[side];
+      if (!current) {
+        delete possibleFlip[side];
+        return null;
+      }
+      let sample = current;
+      if (previous && dot(previous.forward, current.forward) > 0.85 && dot(previous.across, current.across) < -0.5) {
+        // The landmark order can briefly flip as a palm passes edge-on.
+        // Confirm abrupt near-reversals on the next sample; ordinary turns are continuous.
+        const candidate = possibleFlip[side];
+        possibleFlip[side] = current.across;
+        if (!candidate || dot(candidate, current.across) < 0.75) {
+          sample = { ...current, across: previous.across, fingers: previous.fingers };
+        }
+      } else {
+        delete possibleFlip[side];
+      }
+      const forward = smooth(`${side}.forward`, sample.forward);
+      const across = smooth(`${side}.across`, sample.across);
+      const inPlane = add(across, forward, -dot(across, forward));
+      return {
+        forward,
+        across: Math.hypot(...inPlane) > 1e-6 ? norm(inPlane) : sample.across,
+        fingers: sample.fingers.map((chain, i) => chain.map((joint, j) => smooth(`${side}.${i}.${j}`, joint))),
+      };
+    };
+    const [yaw, pitch, roll] = smooth('head', [input.head.yaw, input.head.pitch, input.head.roll], false);
+    const output: Targets = {
+      upperArm: { left: smooth('left.upper', input.upperArm.left), right: smooth('right.upper', input.upperArm.right) },
+      lowerArm: { left: smooth('left.lower', input.lowerArm.left), right: smooth('right.lower', input.lowerArm.right) },
+      hand: { left: hand('left'), right: hand('right') },
+      head: { yaw, pitch, roll },
+    };
+    channels = next;
+    lastOutput = output;
+    return output;
+  }
+
+  return { update, reset };
 }

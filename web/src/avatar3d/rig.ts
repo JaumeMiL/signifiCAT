@@ -111,21 +111,72 @@ function texture(loader: THREE.TextureLoader, name: string, color = false): THRE
   return t;
 }
 
+/**
+ * Skin lets light through: where a surface turns away from the light, real skin glows red instead of going
+ * grey. This wraps the diffuse light past the terminator and tints it, only on skin-coloured texels.
+ */
+function skinShading(material: THREE.MeshPhysicalMaterial): void {
+  material.onBeforeCompile = (shader) => {
+    const chunk = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+      'vec3 irradiance = dotNL * directLight.color;',
+      `float nlRaw = dot( geometryNormal, directLight.direction );
+	float wrapNL = saturate( ( nlRaw + 0.45 ) / 1.45 );
+	vec3 dc = material.diffuseColor;
+	float skin = smoothstep( 0.04, 0.14, dc.r - dc.b ) * smoothstep( 0.08, 0.2, dc.r );
+	vec3 scatter = vec3( 1.0, 0.38, 0.25 ) * ( wrapNL - dotNL ) * 0.55;
+	vec3 irradiance = ( dotNL + skin * scatter ) * directLight.color;`,
+    );
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_physical_pars_fragment>', chunk);
+  };
+  material.customProgramCacheKey = () => 'pont-skin';
+}
+
+/**
+ * The body texture with the Aina Hack logo printed on the chest of the T-shirt. The logo is vector (SVG), so
+ * it is drawn sharp at the texture's full resolution. Until it is ready the plain texture is shown.
+ */
+function shirtWithLogo(loader: THREE.TextureLoader): THREE.Texture {
+  const plain = texture(loader, 'body_color.jpg', true);
+  const canvas = document.createElement('canvas');
+  const load = (src: string) =>
+    new Promise<HTMLImageElement>((ok, fail) => {
+      const img = new Image();
+      img.onload = () => ok(img);
+      img.onerror = fail;
+      img.src = src;
+    });
+  Promise.all([load(BASE + 'body_color.jpg'), load(BASE + 'aina-hack.svg')])
+    .then(([body, logo]) => {
+      canvas.width = body.width;
+      canvas.height = body.height;
+      const g = canvas.getContext('2d');
+      if (!g) return;
+      g.drawImage(body, 0, 0);
+      // Left side of the chest, beside the zip (Female_Adult_12's UV layout), upright, as on the real jacket.
+      const w = body.width * 0.062;
+      const h = (w * logo.height) / logo.width;
+      g.drawImage(logo, body.width * 0.562 - w / 2, body.height * 0.598 - h / 2, w, h);
+      plain.image = canvas;
+      plain.needsUpdate = true;
+    })
+    .catch(() => undefined);
+  return plain;
+}
+
 function dress(root: THREE.Object3D): THREE.Mesh | null {
   const loader = new THREE.TextureLoader();
   // Relief from the normal maps, kept gentle: strong values read as plastic. Skin has a faint velvet sheen
   // and a soft sheen of oil on the face; cloth has none.
   const relief = new THREE.Vector2(0.55, 0.55);
+  // The body texture is mostly clothes: no sheen there (it would turn black cloth brown); the skin of the
+  // arms and hands gets its warmth from skinShading().
   const body = new THREE.MeshPhysicalMaterial({
-    map: texture(loader, 'body_color.jpg', true),
+    map: shirtWithLogo(loader),
     normalMap: texture(loader, 'body_normal.jpg'),
     normalScale: relief,
-    roughness: 0.74,
+    roughness: 0.82,
     metalness: 0,
-    sheen: 0.35,
-    sheenRoughness: 0.8,
-    sheenColor: new THREE.Color(0xffe2d2),
-    envMapIntensity: 0.45,
+    envMapIntensity: 0.35,
   });
   const head = new THREE.MeshPhysicalMaterial({
     map: texture(loader, 'head_color.jpg', true),
@@ -140,6 +191,8 @@ function dress(root: THREE.Object3D): THREE.Mesh | null {
     clearcoatRoughness: 0.45,
     envMapIntensity: 0.5,
   });
+  skinShading(body);
+  skinShading(head);
   // Eyelashes, eyebrows and hair strands: colour and alpha come from the same RGBA texture.
   const opacity = new THREE.MeshStandardMaterial({
     map: texture(loader, 'opacity.png', true),
