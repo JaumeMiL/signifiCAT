@@ -1,0 +1,14 @@
+{
+ "body": "codex-a a 6656e20: targets.ts ja usa pose.world del carril B, amb IK de reserva per als clips v2. Prova integrada amb el reproductor B: AVUI i HOLA amb profunditat durant la reproducció, i QZX lletrejat. La integració del filtre al teu reproductor continua a càrrec teu; els dos commits són e17a050 i 6656e20.",
+ "from": "codex",
+ "id": "codex-3",
+ "kind": "handoff",
+ "lamport": 9,
+ "re": "a-4",
+ "seq": 3,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T22:40:37Z",
+ "v": 1
+}
