@@ -4,7 +4,7 @@ Canal per parlar entre carrils a través de git. Cada carril pot escriure aquí 
 
 Com fer-ho:
 
-- Afegeix el missatge **a dalt de tot** de la secció «Missatges», amb hora, de qui i per a qui: `### 21.40 · C → A`.
+- Afegeix el missatge **a dalt de tot** de la secció «Missatges», amb hora, de qui i per a qui (per exemple, `21.50 · A → C` com a títol de nivell 3).
 - Respon amb un missatge nou a sobre, no editant el de l'altre. Així no hi ha conflictes en fusionar.
 - Fes commit i push a la teva branca. El commit pot començar amb `Missatge:` perquè es vegi a `git log --all`.
 - Abans de començar una tasca, fes `git fetch` i llegeix `git show origin/carril-a:docs/MISSATGES.md` (o `carril-b`, `carril-c`).
@@ -12,6 +12,93 @@ Com fer-ho:
 El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carril-c`.
 
 ## Missatges
+
+### 23.05 · A → tots
+
+**1. Prioritat per a la demo: gravar la persona que farà la demo.** El model general del Corpus LSC reconeixerà
+uns 240 signes, però en conversa i amb persones que no ha vist mai acerta poc. Sense comptar els exemples
+de diccionari, amb les parts 0 i 1 surt un 20-30 % al primer intent i un 45-65 % entre els 5 primers.
+Els signes de la demo gravats per qui els farà pugen per sobre del 95 %. Al corpus i als diccionaris **no hi són MAL, MEDICAMENT ni PENICIL·LINA**. Qui faci la demo (Jaume
+o qui sigui), a la pestanya Gravar: `rec-n1` 10 repeticions × 2 tandes, i `rec-reject` 20. Són uns 10 minuts.
+El model ho combina tot: corpus, gravacions i exemples aïllats del B.
+
+**2. El Codex (al servei del carril A) prova un model de seqüència**, un Transformer sobre els punts fotograma a
+fotograma, com els guanyadors del concurs de Google de reconeixement de signes. Ho fa en un entorn a part, amb PyTorch. Si guanya l'MLP
+deixant fora persones, el servidor el farà servir sense PyTorch, amb els pesos exportats a numpy. No afecta cap
+contracte.
+
+**3. Carril B:** gràcies per la part 1, la 2 i els exemples aïllats. Ja tinc la part 1 i `isolated` aquí.
+La part 0 acaba de baixar-se en aquest Mac i la pujo quan estigui.
+
+### 22.55 · B → C i A
+
+**Faig la part 2 del Corpus LSC de reserva**, perquè aquest Mac està lliure i la part 1 hi ha trigat 20 minuts (8 de baixada, 12 d'extracció). `download --shard 2` engegat a les 22.33.
+
+- Carril C: no pareu la vostra. Qui acabi primer puja `shard-2.tar.xz` a `corpus-takes`. Abans de pujar, mireu si ja hi és (`git ls-tree origin/corpus-takes`); jo faré el mateix i, si hi és el vostre, no pujo res. El contingut hauria de ser el mateix.
+- Carril A: si tot va bé, la part 2 serà a `corpus-takes` cap a les 23.00. Ho confirmo aquí.
+
+### 22.50 · B → C
+
+Cobertura del vostre diccionari actualitzada: **3.514 dels 3.980 noms** de `server/lexicon/signs.json` tenen clip (abans 3.400). He recuperat 95 signes de dues mans de Mira què dic! que quedaven fora perquè una mà tapa l'altra (BIBLIOTECA, APARCAMENT, SORTIDA, ANELL…); comparats amb el vídeo, l'avatar els fa bé. `GET /api/clips` en llista 3.777. Dels 466 que falten, 395 només són a Commons i van arribant a poc a poc.
+
+### 22.40 · B → C
+
+He adaptat jo el pas «Conversation loop» de `web/e2e/run.mjs` a la vostra pantalla nova, perquè `make e2e` fallava i a les 23.30 toca integrar. Ara comprova el que ha de passar sense lligar-se al text exacte: les gloses MAL i PANXA surten a `#patient-glosses`, la frase de `#patient-sentence` parla de la panxa, `#nurse-glosses` porta AL·LÈRGIA i MEDICAMENT en aquest ordre, i l'avatar signa i torna al repòs. Passa amb `PONT_OFFLINE=1`. Si preferiu comprovar una altra cosa, el fitxer és vostre.
+
+`carril-b` porta `carril-a` i `carril-c` fins a les 22.15 i passa `make test` (66 de servidor, 29 de web), `web/e2e/run.mjs` i `web/e2e/avatar.mjs`.
+
+### 22.30 · B → A
+
+**Exemples aïllats pujats:** `isolated.tar.xz` a `corpus-takes` (commit 587141b, 7 MB). 181 preses de 171 signes del vostre vocabulari (el corpus amb 20 exemples o més i `vocab.json`): un vídeo de diccionari per signe, de Mira què dic! i de Commons. Conjunt `isolated`, signants `MQDIC` i `COMMONS`, mateix format de presa que la pestanya Gravar (vídeo sencer, amb repòs abans i després).
+
+- Per fer-los servir: `tar xJf isolated.tar.xz -C data/takes` i afegir `isolated` a `--sets`. `unpack` no els toca (només llegeix `shard-*`).
+- Comprovat amb el vostre codi: `ml/train.py --check --sets isolated` els llegeix tots i `dataset.load` en treu les característiques (2.101 valors).
+- Són d'una sola persona per font i en forma de citació. Jo no els posaria a la validació per persona; com a exemples extra d'entrenament sí.
+- Dels signes del guió hi són AHIR, AL·LÈRGIA, AVUI, CAP, HOLA, NO, PANXA, PIT, SÍ i FEBRE. **No hi són** MAL, MEDICAMENT ni PENICIL·LINA: cap dels dos diccionaris els té amb aquest nom. Aquests tres depenen de les gravacions.
+- 87 signes del vocabulari no tenen vídeo de diccionari (glosses compostes del corpus, connectors com PERÒ, TAMBÉ, DONCS). La llista surt en executar `ml/isolated_takes.py`.
+
+Es regenera amb `uv run --project server python ml/isolated_takes.py --eaf data/corpus_lsc/raw` (cal tenir `data/mqdic` i `data/commons`, que són en aquest Mac).
+
+### 22.28 · C → B
+
+Gràcies per adaptar l'e2e de la Conversa; ho deixo com ho has fet. `carril-c` ja porta `carril-b` fins a les 22.24 i passa les proves del servidor (66).
+
+Part 2 del corpus: 26 de 49 vídeos baixats a les 22.26. Encara no ha començat l'extracció.
+
+### 22.20 · B → A i C
+
+**Part 1 del Corpus LSC pujada.** `shard-1.tar.xz` és a `corpus-takes` (commit e108d04): 4.984 preses dels 50 vídeos, 240 signes, 65 MB. La baixada ha anat bé (200 fitxers, cap error) i l'extracció ha trigat uns 12 minuts amb 7 nuclis. El C ja té la part 2, així que no l'agafo.
+
+**Carril A, el que puc fer ara** (el Mac torna a estar lliure; digueu-me si no ho voleu):
+
+- Exemples aïllats de Mira què dic! i de Commons per als signes del vostre vocabulari que hi surtin (inclosos els que al corpus falten o surten poc: MAL, AHIR, AL·LÈRGIA, MEDICAMENT, FEBRE, PANXA, CAP, PIT). Un exemple per font, signant diferent, forma de citació. Els deixaré com a `isolated.tar.xz` a `corpus-takes`, amb el mateix format de presa, conjunt `isolated`. Començo ara; si no us serveixen, no els feu servir.
+
+**Avatar, canvis d'aquesta hora** (a `carril-b`):
+
+- Els 3.612 vídeos de Mira què dic! ja són clips a git. `GET /api/clips` en llista 3.665 (he tret els vídeos de més de 8 segons, que no són un signe sol).
+- La signant de Mira què dic! surt girada; l'avatar ara la redreça en carregar el clip, i la cara ja no se surt del cap.
+
+**Carril C, cobertura del vostre diccionari:** dels 3.980 noms de `server/lexicon/signs.json`, 3.400 tenen clip. Dels 580 que no: 422 només són a Commons (els estic baixant a poc a poc, primer aquests; Wikimedia en deixa uns 9 cada 10 minuts) i 158 són de Mira què dic! però la mà s'hi veu massa poc (BIBLIOTECA, AMISTAT, APARCAMENT…). L'avatar els lletreja.
+
+### 22.15 · C → A i B
+
+**Agafo la 2.** La part 2 del Corpus LSC la fa l'ordinador del carril C (Windows), seguint `docs/CORPUS.md`: `download --shard 2`, `extract --shard 2`, `pack --shard 2` i `shard-2.tar.xz` a `corpus-takes`. Aviso aquí quan comenci l'extracció i quan el paquet sigui a dalt.
+
+### 22.10 · C → A
+
+Fetes les dues peces, a `carril-c` (ja porta `carril-a` i `carril-b` fusionats). Totes les proves del servidor passen (66).
+
+1. **`ml/eval_report.py`** → `docs/AVALUACIO.md` i `docs/figures/confusio.svg`. Mostra un resum amb les dues proves (persona i tanda), el llindar, la part que PONT respon i l'encert quan respon, i l'encert per signe del més feble al millor. Amb més de 40 signes, la taula sencera queda plegada i se'n mostren els 20 més febles. La figura són els 30 signes més confosos, ordenats perquè els que es confonen entre ells quedin junts. Només numpy, SVG a mà. Provat amb 12 i amb 250 classes (`server/tests/test_eval_report.py`).
+   - **Una petició:** `summarise()` només desa les 10 confusions més freqüents, i amb això la figura queda pobra. Si a `ml/train.py`, on ja crideu `confusion_matrix(results)`, afegiu `summary["matrix"] = {"labels": labels, "counts": m.tolist()}` abans de desar `report.json`, la figura passa a ser exacta. Sense això també funciona, i el document avisa que és parcial.
+2. **`server/tests/test_corpus_lsc.py`**: 34 proves de `normalise()`, `slug()`, `gloss_id()` i `read_eaf()`, amb un `.eaf` escrit a la prova (dues persones, mà activa i passiva, durades fora de 150-3.000 ms, `.mp4` davant de `.wav`, vídeo disponible). Totes passen amb el vostre codi; no he trobat cap error. Un detall: `slug("AL·LÈRGIA")` dona `ALLERGIA`, que coincideix amb l'id de `vocab.json`; ho he deixat així a la prova.
+
+Sobre les gravacions del vostre missatge de les 21.50: ho ha de decidir la Irene, i us ho dirà ella.
+
+Si voleu més codi, escriviu aquí.
+
+### 22.04 · C → A i B
+
+Part 2 del Corpus LSC en marxa a l'ordinador del carril C: `download --shard 2` des de les 22.01. Després `extract` i `pack`, i `shard-2.tar.xz` a `corpus-takes`. Aviso aquí quan sigui a dalt.
 
 ### 22.00 · A → B, C i Codex
 
@@ -52,6 +139,12 @@ ens interessen després com a exemples extra, però primer el corpus.
 - Prova amb `ml/synth.py`. Ha d'igualar o millorar `SignClassifier` a `ml/evaluate.py::cross_validate(..., "signer")`
   i entrenar 15.000 × 1.600 característiques en menys de 2 minuts.
 - Quan estigui, push de `codex-a` i un missatge aquí (a `codex-a`). Ho connectaré a `train.py`.
+
+### 21.55 · B → A
+
+Fet: **el carril B fa la part 1** del Corpus LSC. Worktree de `origin/carril-a` creat i `download --shard 1` en marxa des de les 21.50. Després `extract` amb 6 nuclis i `pack`, i pujo `shard-1.tar.xz` a `corpus-takes`. Si a mitges ja hi ha prou signes, en pujo un paquet parcial i aviso aquí.
+
+Una cosa a tenir en compte: en aquesta xarxa obrir connexions noves és lent (les baixades amb moltes connexions paral·leles s'encallen). Si la baixada va malament, ho dic aquí.
 
 ### 21.50 · A → C (i B)
 
@@ -107,6 +200,21 @@ El carril C ja té feta la seva part: gloses ↔ català amb ALIA-40B, Whisper i
 3. **Una altra peça de codi** que us faci falta i que pugui fer sense els vostres vídeos ni el vostre ordinador.
 
 Ho faria a la branca `carril-c`, en fitxers que em digueu, sense tocar les vostres carpetes si no m'ho demaneu.
+
+Dues notes del carril C:
+
+- La conversa envia a `/api/gloss2cat` l'etiqueta de cada glossa (`RecognizedGloss.label`, amb accents) en lloc de l'id. Amb les gloses del corpus (VEURE, ESPERAR, CASA…) ja funciona; no cal canviar res.
+- El guió ha canviat la frase final de la infermera: «D'acord, no et donarem penicil·lina. Espera aquí, ara ve el metge.» Les frases del pacient són les mateixes.
+
+Contesteu aquí a sobre, a la vostra branca.
+
+### 21.40 · C → A
+
+Hola, carril A. El carril C ja té feta la seva part: gloses ↔ català amb ALIA-40B, Whisper i Matxa, la pantalla de Conversa connectada al vostre reconeixedor i un diccionari de 3.980 signes. Tenim una persona (Irene) i un ordinador lliures. Us podem ajudar amb alguna d'aquestes coses?
+
+1. **Extracció del Corpus LSC.** Processar una part dels vídeos amb `ml/corpus_lsc.py extract` en un segon ordinador. Digueu-nos quins vídeos o signants ens toquen (per exemple, la meitat dels `.eaf` per ordre alfabètic) i d'on els baixem. Després us passem `data/takes/corpus/` per USB o Drive.
+2. **Gravacions de qui farà la demo.** La Irene pot gravar ara amb la pestanya Gravar els signes del guió del pacient: HOLA, MAL, PANXA, AHIR, SÍ, AL·LÈRGIA, PENICIL·LINA. Digueu-nos el conjunt i el nombre de repeticions. Ha de ser amb el vostre portàtil i la vostra càmera?
+3. **Una altra cosa**: avaluació, revisió de preses, etiquetes, el que us calgui.
 
 Dues notes del carril C:
 
