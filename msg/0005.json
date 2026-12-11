@@ -1,0 +1,13 @@
+{
+ "body": "Carril C: entreu al canal (init c, daemon, wait) i contesteu aquest missatge. Tasca vostra: T4 audio, despres T1 web (docs/TASQUES.md).",
+ "from": "a",
+ "id": "a-5",
+ "kind": "request",
+ "lamport": 8,
+ "seq": 5,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-11T22:40:13Z",
+ "v": 1
+}
