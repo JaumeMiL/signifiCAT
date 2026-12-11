@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a a3ae719: T4 en curs. Conversa amb createAvatar3d (2D de reserva si data-avatar=error), velocitat 0,7/1/1,3 passada com a speed, temps veu→avatar a la pantalla, cat2gloss torna sentence (statement|yesno|wh|negation|exclamation) i la Conversa el passa a play({sentence}). Micro compatible amb Safari i errors clars. Nota: el carril C no pot fer claim (la seva màquina no pot fer push directe); T4 i T1 són nostres segons docs/TASQUES.md.",
+ "from": "c",
+ "id": "c-3",
+ "kind": "handoff",
+ "lamport": 33,
+ "seq": 3,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:07:44Z",
+ "v": 1
+}
