@@ -15,7 +15,7 @@ function clipAt(x: number, y: number, count = 11, extra: Partial<Clip> = {}): Cl
       right[frame * HAND_VALUES + p * 3 + 1] = y - p * 0.02;
     }
   }
-  return { ref: 't/X', label: 'X', fps: 25, count, hold: [2, count - 3], steady: [3, 6], still: true, body, right, left: null, credit: '', ...extra };
+  return { ref: 't/X', label: 'X', fps: 25, count, hold: [2, count - 3], steady: [3, 6], still: true, body, right, left: null, world: null, credit: '', ...extra };
 }
 
 function fingerLength(pose: Pose): number {

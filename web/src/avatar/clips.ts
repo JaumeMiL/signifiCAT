@@ -3,10 +3,24 @@ import type { GlossToken } from '../contracts';
 /** Values per frame: 13 body points (x, y) and 21 hand points (x, y, z). */
 export const BODY_VALUES = 26;
 export const HAND_VALUES = 63;
+/** Values per frame of the 3D body: the 13 points and the two hips, (x, y, z). */
+export const WORLD_BODY_VALUES = 45;
+
+/**
+ * The 3D tracks of a clip (format version 3, see docs/CLIPS.md), in metres.
+ * Axes: x to the right of the picture (the signer's left), y down, z away from the viewer.
+ */
+export interface ClipWorld {
+  /** count x 15 points x (x, y, z); origin between the shoulders. */
+  body: Float32Array;
+  /** count x 21 points x (x, y, z), measured from that hand's wrist. */
+  right: Float32Array;
+  left: Float32Array | null;
+}
 
 export interface ClipIndex {
   /** Signs that can be played. `ref` is "source/id". */
-  clips: { id: string; label: string; ref: string; durationMs: number }[];
+  clips: { id: string; label: string; ref: string; durationMs: number; world?: boolean }[];
   /** Word (see plain) -> ref. */
   lookup: Record<string, string>;
   /** Fingerspelling letter -> ref. */
@@ -28,6 +42,8 @@ export interface Clip {
   right: Float32Array;
   /** null when the left arm rests during the sign. */
   left: Float32Array | null;
+  /** 3D tracks for the same frames, when the clip has them. */
+  world: ClipWorld | null;
   /** Who made the source video and under which licence. */
   credit: string;
 }
@@ -55,6 +71,20 @@ interface RawClip {
   left: number[] | null;
   attribution?: string;
   licence?: string;
+  world?: { v: number; scale: number; pose: number[]; right: number[] | null; left: number[] | null };
+}
+
+function decodeWorld(raw: RawClip): ClipWorld | null {
+  const world = raw.world;
+  if (!world || world.v !== 3 || !world.right) return null;
+  if (world.pose.length !== raw.count * WORLD_BODY_VALUES || world.right.length !== raw.count * HAND_VALUES) return null;
+  // Millimetres to metres.
+  const track = (values: number[]) => Float32Array.from(values, (value) => value / world.scale);
+  return {
+    body: track(world.pose),
+    right: track(world.right),
+    left: world.left && world.left.length === raw.count * HAND_VALUES ? track(world.left) : null,
+  };
 }
 
 const NOSE = 0;
@@ -123,6 +153,7 @@ export function decodeClip(raw: RawClip, ref: string): Clip {
     body,
     right,
     left,
+    world: decodeWorld(raw),
     credit: [raw.attribution, raw.licence].filter(Boolean).join(' · '),
   };
 }

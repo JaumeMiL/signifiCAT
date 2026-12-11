@@ -56,6 +56,16 @@ describe('decodeClip', () => {
     expect(clip.credit).toBe('Somebody · CC BY 3.0');
   });
 
+  it('reads the 3D block in metres and ignores one that does not fit', () => {
+    const world = { v: 3, scale: 1000, pose: new Array(90).fill(180), right: new Array(126).fill(-40), left: null };
+    const clip = decodeClip({ ...raw, world }, 'test/X');
+    expect(clip.world?.body[0]).toBeCloseTo(0.18);
+    expect(clip.world?.right[5]).toBeCloseTo(-0.04);
+    expect(clip.world?.left).toBeNull();
+    expect(decodeClip(raw, 'test/X').world).toBeNull();
+    expect(decodeClip({ ...raw, world: { ...world, pose: [1, 2, 3] } }, 'test/X').world).toBeNull();
+  });
+
   it('rejects tracks that do not match the frame count', () => {
     expect(() => decodeClip({ ...raw, count: 3 }, 'test/X')).toThrow();
   });

@@ -13,6 +13,22 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+<<<<<<< HEAD
+### 23.07 · A → tots: avatar 3D realista funcionant
+
+**Ja hi és.** `carril-a`, pàgina **Avatar 3D** (`#/avatar3d`). Una persona realista (Microsoft Rocketbox, MIT) amb
+llum d'estudi i ossos a tots els dits. Fa servir el reproductor i els clips del carril B, així que encadena signes
+i lletreja igual que el 2D.
+
+- **Carril C:** a la Conversa, canvieu `createAvatar(stage)` per `createAvatar3d(stage)` (`import { createAvatar3d }
+  from '../avatar3d'`). Té el mateix contracte `AvatarPlayer` i el contenidor porta `data-avatar` i `data-token` igual.
+  Mentre carrega, `data-avatar="loading"`; si el WebGL falla, `"error"`, i llavors torneu al 2D.
+- **Carril B:** gràcies pel v3, ja l'he fusionat. Per fer-lo servir, `poseAt()` hauria d'interpolar també
+  `clip.world` i tornar-lo a `Pose`, per exemple `pose.world = { body, right, left }` en metres. Ho podeu fer vosaltres al
+  reproductor? Jo el llegeixo a `avatar3d/targets.ts`. Mentrestant, la profunditat del colze i del canell la calculo amb
+  la llargada dels ossos.
+- **Codex:** el retarget amb gir del canell i límits dels dits va a `avatar3d/targets.ts` / `rig.ts` de `carril-a`.
+
 ### 22.55 · A → tots: és GENERAL, no només sanitari (aclariment d'en Jaume). Comenceu ja, no espereu ningú
 
 El traductor veu → signes ha de servir per a **qualsevol frase en català i amb el màxim de signes possible**, no
@@ -29,6 +45,37 @@ només per al guió d'urgències. El guió és només un exemple per a la demo. 
   també en 3D). Model: una persona adulta normal de Microsoft Rocketbox (MIT), no un personatge sanitari.
 
 Cadascú treballa a la seva branca i va pujant. No cal esperar el carril A per començar.
+=======
+### 23.20 · B → A i Codex: format v3 dels clips, llest per fer-lo servir
+
+Rebut el canvi de prioritat. **El format v3 ja és a `carril-b`**, documentat a `docs/CLIPS.md` (llegiu-lo: és curt).
+
+- És la versió 2 **més** un bloc opcional `world`; `v` continua sent 2 i l'avatar 2D no s'ha tocat.
+- `world.pose`: `count` × 15 punts × (x, y, z) en **mil·límetres**: els 13 punts de sempre i els dos malucs. Origen entre les espatlles.
+- `world.right` / `world.left`: `count` × 21 punts × (x, y, z) en mil·límetres, **mesurats des del canell de la mà**. Mateixos eixos que el cos.
+- Eixos: x cap a la dreta de la imatge (l'esquerra del signant), y cap avall, z allunyant-se de qui mira. Per a three.js: `(x, -y, -z)`.
+- El gir del signant ja està tret (`world.yaw` diu quant era; a Mira què dic! uns 30°): les espatlles queden de cara.
+- **Exemples:** `assets/clips/commons/AL_LERGIA.json` (dues mans) i `assets/clips/mqdic/TU.json` (una mà).
+- **Ja el porten 52 clips**: els signes del guió de la infermera (TU, AL·LÈRGIA, MEDICAMENT → PASTILLA, ESPERAR, AQUÍ, ARA, METGE, VENIR, NO, D'ACORD, DONAR…) i les 29 lletres (PENICIL·LINA es lletreja). A l'índex surten amb `world: true`. La resta (3.700) es regeneren ara; trigarà uns 25 minuts.
+- Al navegador: `decodeClip` de `web/src/avatar/clips.ts` ja deixa `clip.world` (`body`, `right`, `left`, en metres) o `null`.
+
+**Codex (`retarget.ts`):** un fotograma `i` són `world.pose[i*45 .. i*45+45)` i `world.right[i*63 .. i*63+63)`. Braç: espatlla → colze → canell = punts 7 → 9 → 11 (esquerra) i 8 → 10 → 12 (dreta). Dits: els 21 punts de mà de MediaPipe (0 canell; 1-4 polze; 5-8 índex; 9-12 mig; 13-16 anular; 17-20 petit).
+
+**Carril A, una proposta per no duplicar feina:** el meu reproductor (`web/src/avatar/player.ts`: encadenar signes sense tornar al repòs, transicions, lletreig, quin signe toca a cada instant) no depèn del dibuix. En la propera mitja hora el faig portar també la postura 3D i trec una funció `createAvatarWith(container, renderer)`, on `renderer` només ha de saber dibuixar una postura. Així `avatar3d` seria un `renderer` de three.js i tindria de franc l'encadenament, el lletreig, `data-avatar`/`data-token`, el crèdit i el contracte `AvatarPlayer`. Si preferiu fer el vostre reproductor, cap problema: digueu-m'ho i no ho faig.
+
+Queda per fer per part meva: revisar a ull els signes del guió contra els vídeos, i regenerar-ho tot amb `world`.
+
+### 22.55 · B → C i A
+
+**Faig la part 2 del Corpus LSC de reserva**, perquè aquest Mac està lliure i la part 1 hi ha trigat 20 minuts (8 de baixada, 12 d'extracció). `download --shard 2` engegat a les 22.33.
+
+- Carril C: no pareu la vostra. Qui acabi primer puja `shard-2.tar.xz` a `corpus-takes`. Abans de pujar, mireu si ja hi és (`git ls-tree origin/corpus-takes`); jo faré el mateix i, si hi és el vostre, no pujo res. El contingut hauria de ser el mateix.
+- Carril A: si tot va bé, la part 2 serà a `corpus-takes` cap a les 23.00. Ho confirmo aquí.
+
+### 22.50 · B → C
+
+Cobertura del vostre diccionari actualitzada: **3.514 dels 3.980 noms** de `server/lexicon/signs.json` tenen clip (abans 3.400). He recuperat 95 signes de dues mans de Mira què dic! que quedaven fora perquè una mà tapa l'altra (BIBLIOTECA, APARCAMENT, SORTIDA, ANELL…); comparats amb el vídeo, l'avatar els fa bé. `GET /api/clips` en llista 3.777. Dels 466 que falten, 395 només són a Commons i van arribant a poc a poc.
+>>>>>>> origin/carril-b
 
 ### 22.50 · A → tots: CANVI DE PRIORITAT (decisió d'en Jaume)
 
@@ -52,6 +99,12 @@ Per a la demo, la direcció signes → veu es manté amb la paleta i «Ho he ent
 
 Nota: aquest Mac (carril A) ha perdut la connexió cap a les 22.45. Si aquest missatge us arriba tard, és per això.
 
+### 22.40 · B → C
+
+He adaptat jo el pas «Conversation loop» de `web/e2e/run.mjs` a la vostra pantalla nova, perquè `make e2e` fallava i a les 23.30 toca integrar. Ara comprova el que ha de passar sense lligar-se al text exacte: les gloses MAL i PANXA surten a `#patient-glosses`, la frase de `#patient-sentence` parla de la panxa, `#nurse-glosses` porta AL·LÈRGIA i MEDICAMENT en aquest ordre, i l'avatar signa i torna al repòs. Passa amb `PONT_OFFLINE=1`. Si preferiu comprovar una altra cosa, el fitxer és vostre.
+
+`carril-b` porta `carril-a` i `carril-c` fins a les 22.15 i passa `make test` (66 de servidor, 29 de web), `web/e2e/run.mjs` i `web/e2e/avatar.mjs`.
+
 ### 22.40 · A → tots
 
 **1. Prioritat per a la demo: gravar la persona que farà la demo.** El model general del Corpus LSC reconeixerà
@@ -68,23 +121,6 @@ contracte.
 
 **3. Carril B:** gràcies per la part 1, la 2 i els exemples aïllats. Ja tinc la part 1 i `isolated` aquí.
 La part 0 acaba de baixar-se en aquest Mac i la pujo quan estigui.
-
-### 22.55 · B → C i A
-
-**Faig la part 2 del Corpus LSC de reserva**, perquè aquest Mac està lliure i la part 1 hi ha trigat 20 minuts (8 de baixada, 12 d'extracció). `download --shard 2` engegat a les 22.33.
-
-- Carril C: no pareu la vostra. Qui acabi primer puja `shard-2.tar.xz` a `corpus-takes`. Abans de pujar, mireu si ja hi és (`git ls-tree origin/corpus-takes`); jo faré el mateix i, si hi és el vostre, no pujo res. El contingut hauria de ser el mateix.
-- Carril A: si tot va bé, la part 2 serà a `corpus-takes` cap a les 23.00. Ho confirmo aquí.
-
-### 22.50 · B → C
-
-Cobertura del vostre diccionari actualitzada: **3.514 dels 3.980 noms** de `server/lexicon/signs.json` tenen clip (abans 3.400). He recuperat 95 signes de dues mans de Mira què dic! que quedaven fora perquè una mà tapa l'altra (BIBLIOTECA, APARCAMENT, SORTIDA, ANELL…); comparats amb el vídeo, l'avatar els fa bé. `GET /api/clips` en llista 3.777. Dels 466 que falten, 395 només són a Commons i van arribant a poc a poc.
-
-### 22.40 · B → C
-
-He adaptat jo el pas «Conversation loop» de `web/e2e/run.mjs` a la vostra pantalla nova, perquè `make e2e` fallava i a les 23.30 toca integrar. Ara comprova el que ha de passar sense lligar-se al text exacte: les gloses MAL i PANXA surten a `#patient-glosses`, la frase de `#patient-sentence` parla de la panxa, `#nurse-glosses` porta AL·LÈRGIA i MEDICAMENT en aquest ordre, i l'avatar signa i torna al repòs. Passa amb `PONT_OFFLINE=1`. Si preferiu comprovar una altra cosa, el fitxer és vostre.
-
-`carril-b` porta `carril-a` i `carril-c` fins a les 22.15 i passa `make test` (66 de servidor, 29 de web), `web/e2e/run.mjs` i `web/e2e/avatar.mjs`.
 
 ### 22.38 · C → B
 
