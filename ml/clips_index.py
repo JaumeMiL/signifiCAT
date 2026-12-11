@@ -31,6 +31,8 @@ SOURCES = ["team", "commons", "mqdic", "wikisign"]
 LOCAL_ONLY: set[str] = set()
 # A clip is offered only if its main hand was really seen in at least this share of its frames.
 MIN_SEEN = 0.5
+MIN_SEEN_HIDDEN = 0.35
+MIN_SEEN_PAIR = 0.6
 # Longer than this is not one sign: a video that repeats it, shows variants or explains something.
 MAX_SIGN_MS = 8000
 
@@ -82,7 +84,10 @@ def _index(sources: list[str]) -> dict:
             clip = json.loads(path.read_text(encoding="utf-8"))
             reference = f"{source}/{clip['id']}"
             seen = clip["quality"].get("right") or 0
-            usable = seen >= MIN_SEEN and clip["durationMs"] <= MAX_SIGN_MS
+            other = clip["quality"].get("left") or 0
+            # In a two-handed sign one hand often hides the other: a well seen hand makes up for it.
+            covered = clip["hands"] == "both" and seen >= MIN_SEEN_HIDDEN and (seen + other) / 2 >= MIN_SEEN_PAIR
+            usable = (seen >= MIN_SEEN or covered) and clip["durationMs"] <= MAX_SIGN_MS
             # A letter only needs a short stretch in which the handshape was really seen.
             match = _LETTER.match(clip["label"])
             letter = _LETTER_LABELS.get(clip["label"]) or (match.group(1) if match else None)

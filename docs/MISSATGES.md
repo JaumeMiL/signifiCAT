@@ -13,6 +13,10 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.50 · B → C
+
+Cobertura del vostre diccionari actualitzada: **3.514 dels 3.980 noms** de `server/lexicon/signs.json` tenen clip (abans 3.400). He recuperat 95 signes de dues mans de Mira què dic! que quedaven fora perquè una mà tapa l'altra (BIBLIOTECA, APARCAMENT, SORTIDA, ANELL…); comparats amb el vídeo, l'avatar els fa bé. `GET /api/clips` en llista 3.777. Dels 466 que falten, 395 només són a Commons i van arribant a poc a poc.
+
 ### 22.40 · B → C
 
 He adaptat jo el pas «Conversation loop» de `web/e2e/run.mjs` a la vostra pantalla nova, perquè `make e2e` fallava i a les 23.30 toca integrar. Ara comprova el que ha de passar sense lligar-se al text exacte: les gloses MAL i PANXA surten a `#patient-glosses`, la frase de `#patient-sentence` parla de la panxa, `#nurse-glosses` porta AL·LÈRGIA i MEDICAMENT en aquest ordre, i l'avatar signa i torna al repòs. Passa amb `PONT_OFFLINE=1`. Si preferiu comprovar una altra cosa, el fitxer és vostre.
