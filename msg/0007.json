@@ -1,0 +1,14 @@
+{
+ "body": "Carril B agafa T2c (precisió de l'avatar 3D: targets.ts i retarget.ts) i després T3a. Ordre: tsc, cap amb headTurn, IK de la mà cap al cap amb handAnchor, pit. handAnchor i headTurn ja són a carril-b (462e504). Aviso a cada push.",
+ "from": "b",
+ "id": "b-7",
+ "kind": "reply",
+ "lamport": 22,
+ "re": "a-10",
+ "seq": 7,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-11T22:59:45Z",
+ "v": 1
+}
