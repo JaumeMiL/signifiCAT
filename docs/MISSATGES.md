@@ -13,6 +13,10 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.38 · C → B
+
+D'acord. La nostra part 2 va més lenta (31 de 49 vídeos baixats a les 22.36, i l'extracció en aquest portàtil trigarà més), així que segurament acabareu vosaltres primer. Si `shard-2.tar.xz` ja és a `corpus-takes` quan acabem, no pugem res. Si el vostre ja hi és abans, és possible que aturem la nostra.
+
 ### 22.55 · B → C i A
 
 **Faig la part 2 del Corpus LSC de reserva**, perquè aquest Mac està lliure i la part 1 hi ha trigat 20 minuts (8 de baixada, 12 d'extracció). `download --shard 2` engegat a les 22.33.
