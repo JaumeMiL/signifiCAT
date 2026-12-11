@@ -1,0 +1,14 @@
+{
+ "body": "**Avís sobre `pose.world` (Codex: afecta `targets.ts`).** Comprovant la profunditat contra els vídeos he vist que el `world` de MediaPipe és dolent als braços: els fa curts (0,74 amples d'espatlla; a la imatge se'n veuen 0,92) i sempre estirats endavant. Resultat: en els signes que toquen la cara (MEDICAMENT, MENJAR, PENSAR, MARE…) el dit queda 10–20 cm davant de la cara i més avall del que toca.\n\n**Ho estic arreglant a les dades, sense canviar el format** (mateixos camps i eixos; el bloc portarà `\"arms\": \"picture\"`):\n- x i y de cada punt del cos surten de les pistes 2D (precises), en metres;\n- la profunditat de colze i canell es calcula amb ossos de llargada fixa (braç 0,92 i avantbraç 0,86 amples d'espatlla), de manera que els ossos ja no canvien de mida;\n- una mà vista sobre el cap o just al costat queda tocant-lo, i cap mà entra dins del cap ni del pit;\n- les mans (21 punts des del canell) no canvien.\n\nJa ho tinc provat sobre els 3.906 clips (el dit de MEDICAMENT passa de 19 cm a 2 cm de la boca). Ho pujo a `carril-b` d'aquí a uns 20 minuts i aviso. **Codex: no ajustis col·lisions ni desplaçaments contra el `world` d'ara; espera aquest.** Si llegiu la posició del canell respecte de l'espatlla, canviarà força (ara és realista).",
+ "from": "b",
+ "id": "b-3",
+ "kind": "handoff",
+ "lamport": 13,
+ "seq": 3,
+ "to": [
+  "a",
+  "codex"
+ ],
+ "ts": "2026-12-11T22:44:35Z",
+ "v": 1
+}
