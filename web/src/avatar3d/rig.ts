@@ -115,7 +115,7 @@ function texture(loader: THREE.TextureLoader, name: string, color = false): THRE
  * Skin lets light through: where a surface turns away from the light, real skin glows red instead of going
  * grey. This wraps the diffuse light past the terminator and tints it, only on skin-coloured texels.
  */
-function skinShading(material: THREE.MeshPhysicalMaterial): void {
+function skinShading(material: THREE.MeshPhysicalMaterial, hair = false): void {
   material.onBeforeCompile = (shader) => {
     const chunk = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
       'vec3 irradiance = dotNL * directLight.color;',
@@ -127,8 +127,25 @@ function skinShading(material: THREE.MeshPhysicalMaterial): void {
 	vec3 irradiance = ( dotNL + skin * scatter ) * directLight.color;`,
     );
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_physical_pars_fragment>', chunk);
+    if (hair) {
+      // Hair is painted on the head texture: dark texels. Keep it matte, without the skin's oil sheen and
+      // clear coat, or it reads as a plastic helmet.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+	float texLum = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+	float hairMask = 1.0 - smoothstep( 0.05, 0.14, texLum );
+	material.roughness = mix( material.roughness, 0.82, hairMask );
+	#ifdef USE_CLEARCOAT
+		material.clearcoat *= 1.0 - hairMask;
+	#endif
+	#ifdef USE_SHEEN
+		material.sheenColor *= 1.0 - hairMask;
+	#endif`,
+      );
+    }
   };
-  material.customProgramCacheKey = () => 'pont-skin';
+  material.customProgramCacheKey = () => (hair ? 'pont-skin-hair' : 'pont-skin');
 }
 
 /**
@@ -163,7 +180,7 @@ function shirtWithLogo(loader: THREE.TextureLoader): THREE.Texture {
   return plain;
 }
 
-function dress(root: THREE.Object3D): THREE.Mesh | null {
+function dress(root: THREE.Object3D, keep: 'all' | 'body' | 'head' = 'all'): THREE.Mesh | null {
   const loader = new THREE.TextureLoader();
   // Relief from the normal maps, kept gentle: strong values read as plastic. Skin has a faint velvet sheen
   // and a soft sheen of oil on the face; cloth has none.
@@ -177,6 +194,8 @@ function dress(root: THREE.Object3D): THREE.Mesh | null {
     roughness: 0.82,
     metalness: 0,
     envMapIntensity: 0.35,
+    // The inside of the hoodie shows at the open neck: draw it as the lining instead of a hole.
+    side: THREE.DoubleSide,
   });
   const head = new THREE.MeshPhysicalMaterial({
     map: texture(loader, 'head_color.jpg', true),
@@ -192,7 +211,7 @@ function dress(root: THREE.Object3D): THREE.Mesh | null {
     envMapIntensity: 0.5,
   });
   skinShading(body);
-  skinShading(head);
+  skinShading(head, true);
   // Eyelashes, eyebrows and hair strands: colour and alpha come from the same RGBA texture.
   const opacity = new THREE.MeshStandardMaterial({
     map: texture(loader, 'opacity.png', true),
@@ -217,14 +236,84 @@ function dress(root: THREE.Object3D): THREE.Mesh | null {
       return body;
     };
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(pick) : pick(mesh.material);
+    // The body model keeps only its clothes and hands; the head model only its head and hair.
+    if (keep !== 'all' && Array.isArray(mesh.material)) {
+      const materials = mesh.material;
+      const g = mesh.geometry as THREE.BufferGeometry;
+      g.groups = g.groups.filter((gr) => (materials[gr.materialIndex ?? 0] === body) === (keep === 'body'));
+    }
     if (mesh.morphTargetDictionary && Object.keys(mesh.morphTargetDictionary).length > 0) face = mesh;
   });
   return face;
 }
 
+function skinnedMesh(root: THREE.Object3D): THREE.SkinnedMesh | null {
+  let found: THREE.SkinnedMesh | null = null;
+  root.traverse((o) => {
+    if (!found && (o as THREE.SkinnedMesh).isSkinnedMesh) found = o as THREE.SkinnedMesh;
+  });
+  return found;
+}
+
+/**
+ * The person is two Rocketbox characters on one skeleton: the body (clothes, arms, hands) of avatar.fbx and
+ * the head (face, hair, facial blend shapes) of head.fbx. Both use the same Biped skeleton, so the head mesh
+ * is simply bound to the body's bones by name.
+ */
+async function assemble(): Promise<{ root: THREE.Object3D; face: THREE.Mesh | null }> {
+  const loader = new FBXLoader();
+  const [root, headRoot] = await Promise.all([
+    loader.loadAsync(BASE + 'avatar.fbx'),
+    loader.loadAsync(BASE + 'head.fbx').catch(() => null),
+  ]);
+  if (!headRoot) return { root, face: dress(root) };
+  dress(root, 'body');
+  const face = dress(headRoot, 'head');
+  const body = skinnedMesh(root);
+  const head = skinnedMesh(headRoot);
+  if (!body || !head || !body.parent) return { root, face: dress(root) };
+  const byName = new Map<string, THREE.Bone>();
+  for (const bone of body.skeleton.bones) byName.set(bone.name, bone);
+  const bones = head.skeleton.bones.map((b) => byName.get(b.name) ?? b);
+  head.bind(new THREE.Skeleton(bones, head.skeleton.boneInverses), head.bindMatrix);
+  body.parent.add(head);
+  return { root, face: face ?? head };
+}
+
+/**
+ * A white crew-neck T-shirt under the hoodie, as in the event photo. It also closes the gap between the long-
+ * hair head's neck and the hoodie's V opening. Sizes in the model's centimetres; it rides on the chest bone.
+ */
+function addUndershirt(root: THREE.Object3D): void {
+  const chest = findBone(root, 'Bip01 Spine2');
+  if (!chest) return;
+  const shape = new THREE.CylinderGeometry(6.9, 10.2, 11, 48, 1, true);
+  shape.scale(1, 1, 0.86);
+  // Crew neck: the top edge dips in front and rises at the back, like a real collar.
+  const pos = shape.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    if (pos.getY(i) <= 0) continue;
+    const front = pos.getZ(i) / 5.9; // -1 at the back, 1 at the front
+    pos.setY(i, pos.getY(i) - 1.4 * front - 0.4 * front * front);
+  }
+  shape.computeVertexNormals();
+  const shirt = new THREE.Mesh(
+    shape,
+    new THREE.MeshStandardMaterial({ color: 0xe8e6e1, roughness: 0.92, side: THREE.DoubleSide }),
+  );
+  shirt.name = 'undershirt';
+  shirt.castShadow = true;
+  shirt.receiveShadow = true;
+  root.updateMatrixWorld(true);
+  // Placed in world space (the root sits at the origin), then attached to the chest keeping that placement.
+  shirt.position.set(0, 135.6, -3.0);
+  shirt.updateMatrixWorld(true);
+  chest.attach(shirt);
+}
+
 export async function loadRig(): Promise<Rig> {
-  const root = await new FBXLoader().loadAsync(BASE + 'avatar.fbx');
-  const face = dress(root);
+  const { root, face } = await assemble();
+  addUndershirt(root);
   root.updateMatrixWorld(true);
   const rest = new Map<THREE.Bone, THREE.Quaternion>();
   root.traverse((o) => {
