@@ -81,11 +81,21 @@ def main():
             % (statistics.median(deliveries), min(deliveries), max(deliveries), len(deliveries), statistics.median(sends))
         )
     finally:
+        if args.remote:  # clean up through the daemon while it still holds a connection
+            sys.path.insert(0, os.path.dirname(CANAL))
+            import canal as canal_module
+
+            link = canal_module.Canal(lanes["trial-x"])
+            refs = [":refs/canal/lane/%s" % lane for lane in lanes]
+            try:
+                if not args.keep:
+                    link.net("origin", lambda target: ["push", "--quiet", target] + refs)
+                left = link.net("origin", lambda target: ["ls-remote", target, "refs/canal/*"]).strip()
+                print("refs/canal/* left on the remote: %s" % (left or "none"), flush=True)
+            except canal_module.CanalError as error:
+                print("CLEANUP PROBLEM, check the remote by hand: %s" % error, flush=True)
         for daemon in daemons:
             daemon.terminate()
-        if not args.keep and args.remote:
-            refs = [":refs/canal/lane/%s" % lane for lane in lanes]
-            subprocess.run(["git", "-C", lanes["trial-x"], "push", "--quiet", "origin"] + refs, capture_output=True)
         shutil.rmtree(root, ignore_errors=True)
 
 

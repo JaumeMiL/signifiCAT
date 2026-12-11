@@ -1215,6 +1215,16 @@ def cmd_doctor(canal, args):
     return 0
 
 
+def flush_outboxes(canal):
+    """Sends what any lane of this repository left queued while there was no connection."""
+    out = canal.git(["for-each-ref", "--format=%(refname)", REF_NS + "/lane/"], check=False)
+    for ref in out.splitlines():
+        with contextlib.suppress(CanalError):
+            lane = Canal(canal.repo, lane=ref.rsplit("/", 1)[1])
+            if lane.pending():
+                lane.push_own()
+
+
 def cmd_daemon(canal, args):
     if daemon_alive(canal.state_dir):
         print("canal daemon already running for this repository")
@@ -1223,6 +1233,7 @@ def cmd_daemon(canal, args):
     daemon.start()
     print("canal daemon on 127.0.0.1:%d → %s://%s%s (opening connections…)" % (daemon.port, daemon.scheme, daemon.host, daemon.prefix), flush=True)
     announced = 0
+    flushed = time.time()
 
     def stop(*_):
         raise KeyboardInterrupt
@@ -1236,6 +1247,9 @@ def cmd_daemon(canal, args):
                 took = daemon.pool.connects[-1] if daemon.pool.connects else 0.0
                 print("canal daemon: %s" % ("connected (last connect took %.1f s)" % took if warm else "connection lost, reopening"), flush=True)
             announced = warm
+            if warm and time.time() - flushed > 5:  # a queued message leaves even if no `wait` is running
+                flushed = time.time()
+                flush_outboxes(canal)
     except KeyboardInterrupt:
         pass
     finally:

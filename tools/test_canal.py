@@ -169,6 +169,21 @@ class Network(Base):
         self.assertEqual(a.pending(), [])
         self.assertIn("written while offline", self.run_cli(b, "read")[1])
 
+    def test_daemon_flush_sends_what_every_lane_of_the_repository_left_queued(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        codex = Canal(a.repo, lane="codex")
+        codex.use_daemon = False
+        self.run_cli(codex, "init", "codex", "--second")
+        os.rename(self.hub, self.hub + ".down")
+        self.run_cli(a, "send", "b", "queued by a")
+        self.run_cli(codex, "send", "b", "queued by codex")
+        os.rename(self.hub + ".down", self.hub)
+        canal_module.flush_outboxes(Canal(a.repo))
+        self.assertEqual(a.pending() + codex.pending(), [])
+        out = self.run_cli(b, "read")[1]
+        self.assertIn("queued by a", out)
+        self.assertIn("queued by codex", out)
+
     def test_working_tree_index_and_branches_are_untouched(self):
         a = self.clone("a", "a")
         head, branches = git(a.repo, "rev-parse", "HEAD"), git(a.repo, "branch", "-a")

@@ -1,6 +1,6 @@
 # PONT · Canal entre carrils
 
-Redactat divendres 11/12 a les 23.40. Proposta per substituir els missatges dins de commits ([MISSATGES.md](MISSATGES.md)) per un canal propi. **Encara no està en marxa:** l'eina és a `tools/canal.py`, provada en aquest Mac, i el desplegament el decideix en Sergi (apartat 9).
+Redactat divendres 11/12 a les 23.10, amb la prova contra GitHub de les 23.25. Proposta per substituir els missatges dins de commits ([MISSATGES.md](MISSATGES.md)) per un canal propi. **Encara no està en marxa:** l'eina és a `tools/canal.py`, provada en aquest Mac i contra el remot de debò, i el desplegament el decideix en Sergi (apartat 9).
 
 ## 1. Resum
 
@@ -10,7 +10,7 @@ Redactat divendres 11/12 a les 23.40. Proposta per substituir els missatges dins
 - El coll d'ampolla d'aquesta xarxa és **obrir connexions**, no enviar dades. Un petit dimoni local (`daemon`) manté dues connexions obertes amb GitHub i les deixa a git. Amb ell, cada consulta triga mig segon; sense ell, entre 8 segons i no arribar.
 - Només Python (biblioteca estàndard, 3.8 o més) i git. Cap compte ni servei nou: fa servir el mateix remot i les mateixes credencials que `git push`.
 
-## 2. Què s'ha mesurat en aquest Mac (carril B, divendres 23.00–23.30)
+## 2. Què s'ha mesurat en aquest Mac (carril B, divendres 22.45–23.30)
 
 | Mesura | Resultat |
 |---|---|
@@ -20,8 +20,11 @@ Redactat divendres 11/12 a les 23.40. Proposta per substituir els missatges dins
 | 8 peticions seguides **per una connexió ja oberta** (30 kB cadascuna) | entre 0,04 i 0,08 s cadascuna |
 | `git fetch` de `refs/canal/*` **a través del dimoni**, 6 vegades, contra el remot de debò | 0,85 · 0,53 · 0,51 · 0,48 · 0,54 · 0,49 s |
 | Prova sencera amb dos carrils en local (remot en una carpeta, sense xarxa), 5 voltes | enviar: 0,2 s · lliurat i despertat: 8,4 s cada vegada (és l'interval de 10 s de `wait` sense dimoni) |
+| **Prova sencera contra GitHub**, dos carrils, cadascun amb el seu dimoni, 4 voltes bones | enviar: 1,4–1,6 s · **lliurat i despertat: 4,1 · 4,3 · 4,5 · 4,8 s** |
 
-El que **no** s'ha mesurat: el temps de lliurament sencer contra GitHub, perquè cal crear-hi referències i no ho he fet sense permís. Amb el dimoni, enviar és un `push` per una connexió oberta (dues o tres peticions, com el `fetch` de la taula) i `wait` consulta cada 3 s: s'espera un lliurament d'entre 1 i 5 s. És una estimació fins que es faci la prova de l'apartat 9.
+La prova contra GitHub (amb el vistiplau d'en Sergi) va crear dues referències de prova, `refs/canal/lane/trial-x` i `trial-y`, i les va esborrar en acabar; al remot no n'ha quedat cap. GitHub accepta `refs/canal/*`.
+
+**La primera volta d'aquella prova va fallar, i cal saber-ho.** Durant uns dos minuts la xarxa no va deixar obrir cap connexió: un dels dimonis va trigar 122 s a connectar i l'altre va perdre les seves. El missatge enviat en aquell moment va esgotar els 45 s i va quedar en cua. A la prova el carril que enviava no tenia cap `wait` engegat, i el missatge no va sortir fins que es va fer `sync` a mà (2,2 s). Conclusions: en aquesta xarxa hi ha estones en què res arriba i cap disseny ho arregla; el que s'envia llavors no es perd, però arriba quan torna la connexió. Des d'aquella prova el dimoni també buida la cua cada 5 s, de manera que un missatge en cua surt encara que no hi hagi cap `wait`.
 
 ## 3. Opcions comparades
 
@@ -146,7 +149,7 @@ Un segon agent al mateix dispositiu i repositori (Codex, en un worktree): `init 
 
 **Quan la xarxa falla.**
 
-- Sense xarxa, `send` i `status` desen el canvi al dispositiu i diuen `QUEUED`. `wait` (o `sync`) l'envia quan torna la xarxa. No es perd res.
+- Sense xarxa, `send` i `status` desen el canvi al dispositiu i diuen `QUEUED`. El dimoni i `wait` (o `sync` a mà) l'envien quan torna la xarxa. No es perd res.
 - `claim` necessita el servidor i falla amb un missatge clar. Es torna a provar.
 - Si el dimoni no pot obrir connexions, les ordres van directes, amb un límit de 45 s per intent.
 - Si GitHub no és accessible durant molta estona: compartir la connexió d'un mòbil entre els tres dispositius. Si a més es veuen entre ells, es pot afegir un segon remot per la xarxa local (`git config canal.remote "origin lan"`): l'eina envia i llegeix de tots dos i tria el que vagi més avançat. Això està provat amb dos remots en local, **no** entre dispositius.
@@ -161,7 +164,8 @@ Un segon agent al mateix dispositiu i repositori (Codex, en un worktree): `init 
 
 ## 9. Què falta comprovar i què ha de decidir en Sergi
 
-- **GitHub i `refs/canal/*`.** No he creat res al remot. GitHub accepta referències fora de `refs/heads` (ho fan servir eines com git-bug i `git notes`), però amb aquest repositori no està provat. La prova és `python3 tools/canal_trial.py --remote https://github.com/JaumeMiL/ainahack2026.git --daemon`: crea dues referències de prova (`refs/canal/lane/trial-x` i `trial-y`), mesura cinc lliuraments i les esborra. Cal el vistiplau d'en Sergi.
+- **GitHub i `refs/canal/*`.** Comprovat a les 23.25 amb `python3 tools/canal_trial.py --remote https://github.com/JaumeMiL/ainahack2026.git --daemon` (resultats a l'apartat 2). Cada dispositiu pot repetir-la per veure com li va la xarxa.
+- **Estones sense connexió.** Quan la xarxa no deixa obrir connexions (s'han vist dos minuts seguits), els missatges queden en cua. Per al que no pot esperar, de paraula.
 - **Windows.** El codi evita el que sol fallar (codificació de la consola, processos fills, fitxers oberts), però només s'ha executat en macOS amb Python 3.9 i git 2.54. El primer `init` al PC del carril C és la prova.
 - **Durada de les connexions.** El dimoni ha aguantat les proves (minuts). No se sap cada quant les talla aquesta xarxa; si passa, les torna a obrir sol i mentrestant les ordres van directes.
 - **El dimoni i la credencial.** Fa servir la credencial de git que ja hi ha a cada dispositiu, en memòria i només cap a github.com. Si algun membre no ho vol, el canal funciona sense dimoni, més lent.
@@ -173,7 +177,7 @@ Un segon agent al mateix dispositiu i repositori (Codex, en un worktree): `init 
 python3 tools/test_canal.py
 ```
 
-24 proves, sense xarxa (el «remot» és una carpeta; el dimoni es prova contra un servidor git HTTP local): lliurament i lectura única, carrils que escriuen alhora sense conflicte, ordre amb rellotges desquadrats, justificants de lectura, peticions obertes, `wait`, cua sense xarxa, segon remot, tasques (inclosa la cursa entre dos carrils), dos carrils en un mateix repositori, i que el dimoni fa passar-ho tot per dues connexions que no es tornen a obrir.
+25 proves, sense xarxa (el «remot» és una carpeta; el dimoni es prova contra un servidor git HTTP local): lliurament i lectura única, carrils que escriuen alhora sense conflicte, ordre amb rellotges desquadrats, justificants de lectura, peticions obertes, `wait`, cua sense xarxa, segon remot, tasques (inclosa la cursa entre dos carrils), dos carrils en un mateix repositori, i que el dimoni fa passar-ho tot per dues connexions que no es tornen a obrir.
 
 ```bash
 python3 tools/canal_trial.py
