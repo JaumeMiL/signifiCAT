@@ -1,11 +1,28 @@
-import { BODY_VALUES, HAND_VALUES, type Clip } from './clips';
+import { BODY_VALUES, HAND_VALUES, WORLD_BODY_VALUES, type Clip } from './clips';
+
+/**
+ * The same instant in 3D, in metres, for avatars with depth (clip format version 3, docs/CLIPS.md).
+ * Axes: x to the right of the picture (the signer's left), y down, z away from the viewer.
+ */
+export interface PoseWorld {
+  /** 15 points x (x, y, z): the 13 of BODY, then leftHip and rightHip. Origin between the shoulders. */
+  body: Float32Array;
+  /** 21 points x (x, y, z), measured from that hand's wrist. */
+  right: Float32Array;
+  left: Float32Array;
+}
 
 /** One instant of the avatar, in body units: origin between the shoulders, one unit = shoulder width, y down. */
 export interface Pose {
   body: Float32Array;
   right: Float32Array;
   left: Float32Array;
+  /** Present when every clip involved carries 3D tracks. */
+  world?: PoseWorld;
 }
+
+/** Position of the hips inside PoseWorld.body, after the 13 points of BODY. */
+export const WORLD_HIPS = { left: 13, right: 14 } as const;
 
 /** Position of each body point inside Pose.body (two values each). Left and right are the signer's own. */
 export const BODY = {
@@ -73,6 +90,65 @@ function restArm(pose: Pose, side: 'left' | 'right'): void {
   placeHand(REST_HAND[side], body[wrist], body[wrist + 1], pose[side]);
 }
 
+// The arm at rest in 3D, in metres from its shoulder, for the signer's left side (x is mirrored for the right).
+const REST_WORLD_ELBOW = [0.03, 0.27, 0.02];
+const REST_WORLD_WRIST = [0.02, 0.5, -0.06];
+/** Size of the 2D rest hand, drawn in body units, when laid out in metres. */
+const HAND_METRES = 0.42;
+
+/** How far forwards (metres) a wrist swings halfway through a long transition, and what counts as long. */
+const SWING_FORWARD = 0.07;
+const SWING_FULL_TRAVEL = 0.35;
+
+/** A relaxed hand in 3D hanging from its wrist: fingers down, palm towards the leg, thumb forwards. */
+function restWorldHand(side: 1 | -1): Float32Array {
+  const flat = restHandShape(side);
+  const hand = new Float32Array(HAND_VALUES);
+  for (let i = 3; i < HAND_VALUES; i += 3) {
+    hand[i] = side * 0.004;
+    hand[i + 1] = flat[i + 1] * HAND_METRES;
+    hand[i + 2] = side * flat[i] * HAND_METRES; // the spread of the fingers goes front to back
+  }
+  return hand;
+}
+
+const REST_WORLD_HAND = { left: restWorldHand(1), right: restWorldHand(-1) };
+
+/** Lets one arm hang from its shoulder in the 3D pose. */
+function restWorldArm(world: PoseWorld, side: 'left' | 'right'): void {
+  const sign = side === 'left' ? 1 : -1;
+  const shoulder = (side === 'left' ? BODY.leftShoulder : BODY.rightShoulder) * 3;
+  const elbow = (side === 'left' ? BODY.leftElbow : BODY.rightElbow) * 3;
+  const wrist = (side === 'left' ? BODY.leftWrist : BODY.rightWrist) * 3;
+  const body = world.body;
+  for (let axis = 0; axis < 3; axis++) {
+    const mirror = axis === 0 ? sign : 1;
+    body[elbow + axis] = body[shoulder + axis] + mirror * REST_WORLD_ELBOW[axis];
+    body[wrist + axis] = body[shoulder + axis] + mirror * REST_WORLD_WRIST[axis];
+  }
+  world[side].set(REST_WORLD_HAND[side]);
+}
+
+function restWorld(): PoseWorld {
+  const body = new Float32Array(WORLD_BODY_VALUES);
+  const set = (point: number, x: number, y: number, z: number) => body.set([x, y, z], point * 3);
+  set(BODY.nose, 0, -0.19, -0.12);
+  set(BODY.leftEye, 0.032, -0.23, -0.1);
+  set(BODY.rightEye, -0.032, -0.23, -0.1);
+  set(BODY.leftEar, 0.075, -0.21, -0.02);
+  set(BODY.rightEar, -0.075, -0.21, -0.02);
+  set(BODY.mouthLeft, 0.025, -0.15, -0.11);
+  set(BODY.mouthRight, -0.025, -0.15, -0.11);
+  set(BODY.leftShoulder, 0.18, 0, 0);
+  set(BODY.rightShoulder, -0.18, 0, 0);
+  set(WORLD_HIPS.left, 0.11, 0.48, 0.02);
+  set(WORLD_HIPS.right, -0.11, 0.48, 0.02);
+  const world: PoseWorld = { body, right: new Float32Array(HAND_VALUES), left: new Float32Array(HAND_VALUES) };
+  restWorldArm(world, 'left');
+  restWorldArm(world, 'right');
+  return world;
+}
+
 export function restPose(): Pose {
   const body = new Float32Array(BODY_VALUES);
   const set = (point: number, x: number, y: number) => {
@@ -88,14 +164,15 @@ export function restPose(): Pose {
   set(BODY.mouthRight, -0.08, -0.52);
   set(BODY.leftShoulder, 0.5, 0);
   set(BODY.rightShoulder, -0.5, 0);
-  const pose: Pose = { body, right: new Float32Array(HAND_VALUES), left: new Float32Array(HAND_VALUES) };
+  const pose: Pose = { body, right: new Float32Array(HAND_VALUES), left: new Float32Array(HAND_VALUES), world: restWorld() };
   restArm(pose, 'left');
   restArm(pose, 'right');
   return pose;
 }
 
 export function clonePose(pose: Pose): Pose {
-  return { body: pose.body.slice(), right: pose.right.slice(), left: pose.left.slice() };
+  const world = pose.world && { body: pose.world.body.slice(), right: pose.world.right.slice(), left: pose.world.left.slice() };
+  return { body: pose.body.slice(), right: pose.right.slice(), left: pose.left.slice(), ...(world ? { world } : {}) };
 }
 
 function mix(a: Float32Array, b: Float32Array, k: number, out: Float32Array, offsetA = 0, offsetB = 0): void {
@@ -113,6 +190,14 @@ export function sampleClip(clip: Clip, frame: number): Pose {
   mix(clip.right, clip.right, k, pose.right, low * HAND_VALUES, high * HAND_VALUES);
   if (clip.left) mix(clip.left, clip.left, k, pose.left, low * HAND_VALUES, high * HAND_VALUES);
   else restArm(pose, 'left');
+  if (clip.world) {
+    const world: PoseWorld = { body: new Float32Array(WORLD_BODY_VALUES), right: new Float32Array(HAND_VALUES), left: new Float32Array(HAND_VALUES) };
+    mix(clip.world.body, clip.world.body, k, world.body, low * WORLD_BODY_VALUES, high * WORLD_BODY_VALUES);
+    mix(clip.world.right, clip.world.right, k, world.right, low * HAND_VALUES, high * HAND_VALUES);
+    if (clip.world.left) mix(clip.world.left, clip.world.left, k, world.left, low * HAND_VALUES, high * HAND_VALUES);
+    else restWorldArm(world, 'left');
+    pose.world = world;
+  }
   return pose;
 }
 
@@ -156,6 +241,27 @@ export function blendPose(a: Pose, b: Pose, k: number): Pose {
   pose.body[BODY.rightWrist * 2 + 1] = pose.right[1];
   pose.body[BODY.leftWrist * 2] = pose.left[0];
   pose.body[BODY.leftWrist * 2 + 1] = pose.left[1];
+  if (a.world && b.world) {
+    // Straight lines between the two: whoever turns these points into bone rotations keeps the bone lengths.
+    const world: PoseWorld = { body: new Float32Array(WORLD_BODY_VALUES), right: new Float32Array(HAND_VALUES), left: new Float32Array(HAND_VALUES) };
+    mix(a.world.body, b.world.body, k, world.body);
+    mix(a.world.right, b.world.right, k, world.right);
+    mix(a.world.left, b.world.left, k, world.left);
+    // On its way the hand swings out in front of the body, as an arm does, instead of
+    // cutting through the chest or the hip. The further it travels, the wider the arc.
+    const swing = Math.sin(Math.PI * k);
+    for (const [wrist, elbow] of [[BODY.leftWrist, BODY.leftElbow], [BODY.rightWrist, BODY.rightElbow]]) {
+      const travel = Math.hypot(
+        b.world.body[wrist * 3] - a.world.body[wrist * 3],
+        b.world.body[wrist * 3 + 1] - a.world.body[wrist * 3 + 1],
+        b.world.body[wrist * 3 + 2] - a.world.body[wrist * 3 + 2],
+      );
+      const forward = SWING_FORWARD * Math.min(1, travel / SWING_FULL_TRAVEL) * swing;
+      world.body[wrist * 3 + 2] -= forward;
+      world.body[elbow * 3 + 2] -= forward * 0.4;
+    }
+    pose.world = world;
+  }
   return pose;
 }
 

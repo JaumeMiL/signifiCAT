@@ -29,7 +29,14 @@ export interface AvatarPlayer {
    * Signs the tokens in order and resolves when the avatar is back at rest.
    * A gloss without a sign is fingerspelled from its label, or skipped if that is not possible either.
    */
-  play(tokens: GlossToken[], options?: { onToken?(index: number): void }): Promise<void>;
+  play(
+    tokens: GlossToken[],
+    options?: {
+      onToken?(index: number): void;
+      /** Signing speed: 1 is the signer's own pace, 0.7 slower, 1.3 faster. */
+      speed?: number;
+    },
+  ): Promise<void>;
   stop(): void;
   /** True when this gloss has its own sign, as opposed to being fingerspelled. */
   has(glossId: string): boolean;
