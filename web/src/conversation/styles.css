@@ -261,3 +261,50 @@
   color: var(--text);
   font-weight: 600;
 }
+
+/* Patient camera (lane A's source), mirrored. */
+.conversation .cam {
+  position: relative;
+  flex: 0 0 auto;
+  height: 32%;
+  min-height: 140px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #05080b;
+}
+
+.conversation .cam[hidden] {
+  display: none;
+}
+
+.conversation .cam video,
+.conversation .cam .cam-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.conversation .cam video {
+  transform: scaleX(-1);
+  opacity: 0.55;
+}
+
+.conversation .rec-status {
+  flex: 1;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.conversation .rec-status[data-state='classifying'],
+.conversation .rec-status[data-state='signing'] {
+  color: var(--sign);
+}
+
+.conversation .rec-status[data-state='no-model'],
+.conversation .rec-status[data-state='no-camera'],
+.conversation .rec-status[data-state='error'] {
+  color: var(--bad);
+}

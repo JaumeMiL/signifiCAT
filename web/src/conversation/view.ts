@@ -1,6 +1,7 @@
 import { createAvatar } from '../avatar/index';
+import { drawFrame } from '../capture/draw';
 import type { RecognizedGloss } from '../contracts';
-import { createRecognizer } from '../recognize/index';
+import { createRecognizer, type RecognizerStatus } from '../recognize/index';
 import { beep } from '../ui/audio';
 import { el } from '../ui/dom';
 import { vocabSets } from '../vocab';
@@ -35,6 +36,9 @@ export function mountConversation(root: HTMLElement): () => void {
   const sendButton = el('button', { type: 'button', class: 'primary' }, 'Tradueix');
   const palette = el('div', { class: 'palette', hidden: !showPalette });
   const paletteToggle = el('button', { type: 'button', class: 'ghost small' }, 'Signes');
+  const camCanvas = el('canvas', { class: 'cam-overlay' });
+  const cam = el('div', { class: 'cam', id: 'patient-camera' }, camCanvas);
+  const recStatus = el('span', { class: 'rec-status', id: 'recognizer-status' }, '');
 
   // --- Nurse half --------------------------------------------------------------------------
   const talk = el('button', { type: 'button', class: 'talk', id: 'talk' }, el('span', { class: 'talk-icon' }, '🎙'), el('span', { class: 'talk-label' }, 'Mantén premut per parlar'));
@@ -49,7 +53,8 @@ export function mountConversation(root: HTMLElement): () => void {
   root.replaceChildren(
     el('main', { class: 'conversation' },
       el('section', { class: 'patient' },
-        el('header', {}, el('h2', {}, 'Pacient · LSC → català'), paletteToggle),
+        el('header', {}, el('h2', {}, 'Pacient · LSC → català'), recStatus, paletteToggle),
+        cam,
         patientGlosses,
         confirmBox,
         sentence,
@@ -161,6 +166,35 @@ export function mountConversation(root: HTMLElement): () => void {
 
   const offGloss = recognizer.onGloss(addGloss);
   const offEnd = recognizer.onUtteranceEnd(endUtterance);
+
+  // Camera and landmarks from lane A's recognizer, with what it is doing right now.
+  const STATUS_TEXT: Partial<Record<RecognizerStatus, string>> = {
+    starting: 'Engegant càmera…', 'no-camera': 'Sense càmera', 'no-model': 'Sense model', error: 'Error de reconeixement',
+    classifying: 'Reconeixent…', calibrating: 'Calibrant: mans en repòs', signing: 'Signant…', rest: 'Mans en repòs',
+  };
+  let offFrame: (() => void) | null = null;
+  function attachCamera(): void {
+    const source = recognizer.source;
+    if (!source || offFrame) return;
+    if (source.video && !cam.contains(source.video)) cam.prepend(source.video);
+    const ctx = camCanvas.getContext('2d');
+    offFrame = source.onFrame((frame) => {
+      if (!ctx) return;
+      const video = source.video;
+      if (video?.videoWidth && camCanvas.width !== video.videoWidth) {
+        camCanvas.width = video.videoWidth;
+        camCanvas.height = video.videoHeight;
+      }
+      drawFrame(ctx, frame, { mirror: true });
+    });
+  }
+  const offStatus = recognizer.onStatus((state, detail) => {
+    recStatus.textContent = STATUS_TEXT[state] ?? (state === 'idle' ? '' : 'Signa quan vulguis');
+    recStatus.title = detail ?? state;
+    recStatus.dataset.state = state;
+    cam.hidden = state === 'no-camera';
+    if (state !== 'starting' && state !== 'no-camera') attachCamera();
+  });
   recognizer.start();
 
   undoButton.addEventListener('click', () => { pending.pop(); renderPending(); confirmBox.hidden = true; });
@@ -289,6 +323,8 @@ export function mountConversation(root: HTMLElement): () => void {
     alive = false;
     offGloss();
     offEnd();
+    offStatus();
+    offFrame?.();
     recognizer.stop();
     avatar.destroy();
     mic.destroy();
