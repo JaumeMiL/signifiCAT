@@ -94,6 +94,6 @@ També hi és a les transicions i en repòs (`restPose().world`). Només falta (
 
 `web/src/avatar/anchor.ts`. Amb direccions d'os i prou, una figura que no té les proporcions del signant deixa la mà fora de la cara en els signes que la toquen.
 
-- `handAnchor(pose.world, 'right' | 'left')` → `{ head, offset }`. `head` va de 0 a 1: com de segur és que la mà és al cap (1 fins a 3 cm, 0 a partir de 9). `offset` és el canell mesurat des de la punta del nas, en amples d'espatlla i amb els eixos de `world`. Amb `head > 0`, el canell de la figura ha d'anar a `nas + offset × ample d'espatlles de la figura`, barrejat amb `head`.
+- `handAnchor(pose.world, 'right' | 'left')` → `{ head, offset }`. `head` va de 0 a 1: com de prop del cap és la mà (1 fins a 6 cm, 0 a partir de 25). La franja és ampla a propòsit: una signant decanta i desplaça el cap cap a la mà i la figura només el gira, de manera que a prop del cap el que compta és on és la mà respecte del nas. `offset` és el canell mesurat des de la punta del nas, en amples d'espatlla i amb els eixos de `world`. Amb `head > 0`, el canell de la figura ha d'anar a `nas + offset × ample d'espatlles de la figura`, barrejat amb `head`.
 - `headTurn(pose.world)` → `{ yaw, pitch, roll }` en radians, respecte del cos. `yaw` positiu: la cara gira cap a l'esquerra del signant (dreta de la imatge). `pitch` positiu: mira avall (un cap dret dona uns 0,2). `roll` positiu: el cap s'inclina cap a l'espatlla esquerra del signant.
 

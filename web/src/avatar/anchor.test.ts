@@ -44,9 +44,9 @@ describe('handAnchor', () => {
       return handAnchor(world, 'right').head;
     };
     expect(at(0.01)).toBe(1);
-    expect(at(0.06)).toBeGreaterThan(0);
-    expect(at(0.06)).toBeLessThan(1);
-    expect(at(0.2)).toBe(0);
+    expect(at(0.15)).toBeGreaterThan(0);
+    expect(at(0.15)).toBeLessThan(1);
+    expect(at(0.4)).toBe(0);
   });
 });
 
