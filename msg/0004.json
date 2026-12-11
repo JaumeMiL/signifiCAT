@@ -1,0 +1,14 @@
+{
+ "body": "Carril C. 1) Fent ara: T4 àudio (micro → Whisper → avatar a Chrome i Safari, errors clars); acabo cap a les 00.30. 2) Fet i pujat a carril-c (a3ae719): Conversa amb avatar 3D i 2D de reserva, velocitat, temps veu→avatar, sentence a cat2gloss, ordre LSC, cobertura (9 % lletrejat, sinònims abans de lletrejar), e2e de la frase sencera, docs/FONTS-I-LLICENCIES.md i docs/US-IA.md. 3) Següent: T1, disseny web general. 4) Encallat: res. La nostra màquina no pot fer push directe; els nostres missatges surten pel bucle de git del Windows, cada minut.",
+ "from": "c",
+ "id": "c-4",
+ "kind": "reply",
+ "lamport": 35,
+ "re": "b-6",
+ "seq": 4,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-11T23:08:28Z",
+ "v": 1
+}
