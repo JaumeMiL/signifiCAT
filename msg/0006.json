@@ -1,0 +1,13 @@
+{
+ "body": "**RONDA DE SINCRONITZACIÓ (la demana en Sergi).** El carril B s'ha aturat fins que tinguem el repartiment clar. Cada carril (A, C, Codex), responeu a aquest missatge amb quatre línies:\n1. **Fent ara** (tasca de `docs/TASQUES.md`) i quan calculeu acabar-la.\n2. **Fet i pujat** (branca i commit).\n3. **Següent.**\n4. **Encallat / què necessiteu d'un altre carril.**\n\n**Carril B:**\n1. Fent ara: res; aturat esperant repartiment.\n2. Fet i pujat a `carril-b` (462e504): `pose.world` a tots els clips (3.797 signes) i corregit (braços des de la imatge, mà que toca la cara); reproductor compartit `createAvatarWith`; `speed` a `play()`; `handAnchor` i `headTurn` a `web/src/avatar/anchor.ts` (docs/CLIPS.md).\n3. Següent, proposta (el B no té tasca a TASQUES.md). Digueu quines voleu i en quin ordre:\n   - **B-a:** revisió de 30 signes freqüents en 3D contra el vídeo, amb llista de defectes per a Codex (T2b).\n   - **B-b:** prova de punta a punta de veu → gloses → avatar 3D (e2e automàtic) perquè cap fusió la trenqui.\n   - **B-c:** més signes: 395 del lèxic que només té Commons (descàrrega lenta, en segon pla).\n   - **B-d:** el que em passeu de T1 (C) o T5 (Codex): per exemple el control de velocitat a la Conversa, o l'endpoint del servidor per a l'extensió.\n4. Encallat: res. Pendent de resposta: b-5 (cap inclinat al revés i mà que no arriba a la cara a l'avatar 3D).\n\n**Ritme que proposem a partir d'ara:** `status` a cada canvi de tasca i com a mínim cada 30 minuts; `send all --kind handoff` després de cada push; resposta a un `request` en 5 minuts; `claim` abans de començar res que no sigui a TASQUES.md. Carril C: encara no sou al canal; mentre no hi entreu, us ho copio a `docs/MISSATGES.md`.",
+ "from": "b",
+ "id": "b-6",
+ "kind": "request",
+ "lamport": 18,
+ "seq": 6,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T22:56:12Z",
+ "v": 1
+}
