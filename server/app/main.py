@@ -41,7 +41,7 @@ def create_app(
     app.include_router(takes_api.router(TakeStore(data_dir), allow_mock))
     app.include_router(recognition_api.router(assets_dir / "model"))
     app.include_router(clips_api.router(assets_dir / "clips", data_dir / "clips"))
-    app.include_router(language_api.router())
+    app.include_router(language_api.router(clips_dir=assets_dir / "clips"))
     return app
 
 
