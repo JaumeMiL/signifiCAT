@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `t2a`. carril A: aspecte realista de l'avatar 3D",
+ "from": "a",
+ "id": "a-2",
+ "kind": "claim",
+ "lamport": 3,
+ "seq": 2,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T22:39:34Z",
+ "v": 1
+}
