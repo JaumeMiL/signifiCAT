@@ -7,6 +7,11 @@
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import type { AvatarPlayer, GlossToken } from '../contracts';
 import { clipLibrary } from '../avatar';
 import { resolve, type Clip } from '../avatar/clips';
@@ -25,15 +30,20 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   const credit = document.createElement('div');
   credit.className = 'avatar-credit';
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9;
+  // Soft shadows: the hands shade the chest and the face, which is most of what makes a render read as a photo.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.className = 'avatar3d-canvas';
   container.append(renderer.domElement, credit);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(24, 1, 1, 2000);
+  // A portrait lens, as a camera filming an interpreter would use: flatters and flattens like a photo.
+  const camera = new THREE.PerspectiveCamera(16, 1, 1, 4000);
+  scene.background = studioBackdrop();
   // Soft studio light: a warm key, a cool fill, a rim to separate the hands from the background.
   // A soft studio around her: reflections and light from every side, as in a photo studio.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -41,7 +51,16 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   pmrem.dispose();
   scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x4a4f5a, 0.25));
   const key = new THREE.DirectionalLight(0xfff3e6, 1.7);
-  key.position.set(120, 260, 260);
+  key.position.set(120, 380, 260);
+  key.target.position.set(0, 120, 0);
+  scene.add(key.target);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  // Units are centimetres; the box covers the upper body and the raised hands.
+  Object.assign(key.shadow.camera, { left: -70, right: 70, top: 80, bottom: -80, near: 100, far: 700 });
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.9;
+  key.shadow.radius = 4;
   scene.add(key);
   const fill = new THREE.DirectionalLight(0xdfe8ff, 0.35);
   fill.position.set(-220, 120, 160);
@@ -50,6 +69,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   rim.position.set(0, 220, -260);
   scene.add(rim);
 
+  const finishing = cameraFinish(renderer, scene, camera);
   let rig: Rig | null = null;
   let pose: Pose = restPose();
   let run = 0;
@@ -83,8 +103,8 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   function frameCamera(): void {
     if (!rig) return;
     // Head to waist, as sign language needs: the signing space in front of the chest.
-    const top = rig.eyeY * 1.07;
-    const bottom = rig.chestY - (rig.eyeY - rig.chestY) * 0.95;
+    const top = rig.eyeY * 1.09;
+    const bottom = rig.chestY - (rig.eyeY - rig.chestY) * 0.7;
     const middle = (top + bottom) / 2;
     const height = top - bottom;
     const distance = height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -101,6 +121,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
     const canvas = renderer.domElement;
     if (canvas.width !== Math.round(width * renderer.getPixelRatio()) || canvas.height !== Math.round(height * renderer.getPixelRatio())) {
       renderer.setSize(width, height, false);
+      finishing?.setSize(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     }
@@ -113,7 +134,8 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
       applyExpression(rig, face.shapes, on);
       applyMouth(rig, word ? mouthAt(word.visemes, (now - word.start) / word.duration) : new Map());
     }
-    renderer.render(scene, camera);
+    if (finishing) finishing.render();
+    else renderer.render(scene, camera);
   }
 
   // One render loop for everything: the player only changes `pose`. It also keeps the person breathing and
@@ -140,10 +162,12 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   /** Per token: the visemes of its word and how long its sign lasts, filled by play(). */
   let mouthing = new Map<number, { visemes: string[]; start: number; duration: number }>();
 
-  function animate(steps: Step[], onToken?: (index: number) => void): Promise<void> {
+  function animate(steps: Step[], onToken?: (index: number) => void, speed = 1): Promise<void> {
     halt();
     const mine = ++run;
     const started = performance.now();
+    // Same rule as the shared player: 0.25x to 3x, anything else is 1x.
+    const pace = Math.min(3, Math.max(0.25, Number.isFinite(speed) ? speed : 1));
     const length = totalMs(steps);
     let shown = -2;
     container.dataset.avatar = 'playing';
@@ -164,7 +188,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
       finish = end;
       const tick = () => {
         if (mine !== run) return;
-        const at = poseAt(steps, performance.now() - started);
+        const at = poseAt(steps, (performance.now() - started) * pace);
         pose = at.pose;
         if (at.token !== shown) {
           shown = at.token;
@@ -173,7 +197,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
             onToken?.(at.token);
           }
           word = at.token >= 0 ? mouthing.get(at.token) ?? null : null;
-          if (word) word = { ...word, start: performance.now() };
+          if (word) word = { ...word, start: performance.now(), duration: word.duration / pace };
         }
         if (at.done) end();
         else frame = requestAnimationFrame(tick);
@@ -184,7 +208,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
         pose = restPose();
         paint();
         end();
-      }, length + 400);
+      }, length / pace + 400);
     });
   }
 
@@ -220,7 +244,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
         }
       });
       credit.textContent = [...credits].join(' / ');
-      await animate(plan(clonePose(pose), parts, gaps), options?.onToken);
+      await animate(plan(clonePose(pose), parts, gaps), options?.onToken, options?.speed);
     },
     stop() {
       request++;
@@ -244,4 +268,66 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
       delete container.dataset.token;
     },
   };
+}
+
+/** A photographer's backdrop: dark grey-blue, lighter behind the head, so the hands stand out. */
+function studioBackdrop(): THREE.Texture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const g = canvas.getContext('2d');
+  if (g) {
+    const r = g.createRadialGradient(256, 170, 20, 256, 230, 380);
+    r.addColorStop(0, '#5a6270');
+    r.addColorStop(0.55, '#333a46');
+    r.addColorStop(1, '#1b1f27');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 512, 512);
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const GRAIN = {
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float time; varying vec2 vUv;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + time) * 43758.5453); }
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv);
+      vec2 d = vUv - 0.5;
+      c.rgb *= 1.0 - dot(d, d) * 0.55;            // lens vignette
+      c.rgb += (hash(vUv * 1000.0) - 0.5) * 0.022; // film grain: kills the clean CG look
+      gl_FragColor = c;
+    }`,
+};
+
+/**
+ * Ambient occlusion (the dark where fingers touch, under the arms, at the neck), then tone mapping, then
+ * vignette and grain. Null when the GPU cannot do it: the plain render still works.
+ */
+function cameraFinish(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+  try {
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    const composer = new EffectComposer(renderer, target);
+    composer.addPass(new RenderPass(scene, camera));
+    const ao = new GTAOPass(scene, camera, 1, 1);
+    ao.updateGtaoMaterial({ radius: 6, distanceExponent: 1.5, thickness: 4, scale: 1.2, samples: 12 });
+    ao.blendIntensity = 0.85;
+    composer.addPass(ao);
+    composer.addPass(new OutputPass());
+    const grain = new ShaderPass(GRAIN);
+    composer.addPass(grain);
+    return {
+      setSize: (w: number, h: number) => composer.setSize(w, h),
+      render: () => {
+        grain.uniforms.time.value = (performance.now() / 1000) % 100;
+        composer.render();
+      },
+    };
+  } catch {
+    return null;
+  }
 }

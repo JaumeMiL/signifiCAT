@@ -93,6 +93,24 @@ describe('retargetFrame', () => {
     expect(apply(pose.leftRingProximal, leftOut)[1]).toBeLessThan(0);
   });
 
+  it('prevents reverse finger hinges and keeps lateral movement at the base within 20 degrees', () => {
+    const extension = retargetFrame({ body: pack(straight, 2), right: pack(hand('right', [-35, -45, -40]), 3) });
+    rest(extension.rightIndexProximal);
+    rest(extension.rightIndexIntermediate);
+    rest(extension.rightIndexDistal);
+
+    const spread = hand('left');
+    const base = spread[5];
+    for (let i = 6; i <= 8; i++) {
+      const along = spread[i][0] - base[0];
+      spread[i] = [base[0] + along * 0.5, 0, base[2] + along * Math.sqrt(0.75)];
+    }
+    const abducted = retargetFrame({ body: pack(straight, 2), left: pack(spread, 3) });
+    expect(angleOf(abducted.leftIndexProximal)).toBeCloseTo(20, 5);
+    rest(abducted.leftIndexIntermediate);
+    rest(abducted.leftIndexDistal);
+  });
+
   it('rotates the palm plane towards the viewer without curling an open hand', () => {
     const right = hand('right').map(([x, y, z]): Point => [x, z, -y]);
     const pose = retargetFrame({ body: pack(straight, 2), right: pack(right, 3) });
