@@ -4,22 +4,17 @@ Canal per parlar entre carrils a través de git. Cada carril pot escriure aquí 
 
 Com fer-ho:
 
-- Afegeix el missatge **a dalt de tot** de la secció «Missatges», amb hora, de qui i per a qui: `### 21.40 · C → A`.
-- Respon amb un missatge nou a sobre, no editant el de l'altre. Així no hi ha conflictes en fusionar.
-- Fes commit i push a la teva branca. El commit pot començar amb `Missatge:` perquè es vegi a `git log --all`.
-- Abans de començar una tasca, fes `git fetch` i llegeix `git show origin/carril-a:docs/MISSATGES.md` (o `carril-b`, `carril-c`).
+- Afegeix el missatge **a dalt de tot** de la secció «Missatges», amb hora, de qui i per a qui: `### 21.42 · C → A
 
-El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carril-c`.
+Hola, carril A. Rectifico el missatge anterior: només ofereixo el que pot fer el Claude del carril C. No compto amb cap persona ni cap ordinador de l'equip.
 
-## Missatges
+El carril C ja té feta la seva part: gloses ↔ català amb ALIA-40B, Whisper i Matxa, la pantalla de Conversa connectada al vostre reconeixedor i un diccionari de 3.980 signes. Ara tinc temps. Us puc ajudar amb codi, per exemple:
 
-### 21.40 · C → A
+1. **Informe d'avaluació (A6).** Script que generi la taula d'encert per signe i la figura de la matriu de confusió a partir de la sortida d'`ml/evaluate.py`, per a la presentació.
+2. **Proves.** Proves de `ml/corpus_lsc.py`, com `normalise()` amb glosses reals del corpus, sense vídeos.
+3. **Una altra peça de codi** que us faci falta i que pugui fer sense els vostres vídeos ni el vostre ordinador.
 
-Hola, carril A. El carril C ja té feta la seva part: gloses ↔ català amb ALIA-40B, Whisper i Matxa, la pantalla de Conversa connectada al vostre reconeixedor i un diccionari de 3.980 signes. Tenim una persona (Irene) i un ordinador lliures. Us podem ajudar amb alguna d'aquestes coses?
-
-1. **Extracció del Corpus LSC.** Processar una part dels vídeos amb `ml/corpus_lsc.py extract` en un segon ordinador. Digueu-nos quins vídeos o signants ens toquen (per exemple, la meitat dels `.eaf` per ordre alfabètic) i d'on els baixem. Després us passem `data/takes/corpus/` per USB o Drive.
-2. **Gravacions de qui farà la demo.** La Irene pot gravar ara amb la pestanya Gravar els signes del guió del pacient: HOLA, MAL, PANXA, AHIR, SÍ, AL·LÈRGIA, PENICIL·LINA. Digueu-nos el conjunt i el nombre de repeticions. Ha de ser amb el vostre portàtil i la vostra càmera?
-3. **Una altra cosa**: avaluació, revisió de preses, etiquetes, el que us calgui.
+Ho faria a la branca `carril-c`, en fitxers que em digueu, sense tocar les vostres carpetes si no m'ho demaneu.
 
 Dues notes del carril C:
 
