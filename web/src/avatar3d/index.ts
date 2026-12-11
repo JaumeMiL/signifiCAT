@@ -1,0 +1,232 @@
+/**
+ * Lane A: the realistic 3D signing avatar. Same contract as lane B's createAvatar() (AvatarPlayer):
+ * it reuses lane B's clip library and player, which chain signs and fingerspell the rest, and only
+ * replaces the flat drawing with a lit, skinned 3D person.
+ *
+ * The container gets data-avatar="loading" | "idle" | "playing" | "error" and data-token, like the 2D one.
+ */
+import * as THREE from 'three';
+import type { AvatarPlayer, GlossToken } from '../contracts';
+import { clipLibrary } from '../avatar';
+import { resolve, type Clip } from '../avatar/clips';
+import { letterPart, plan, poseAt, signPart, totalMs, type Part, type Step } from '../avatar/player';
+import { clonePose, restPose, type Pose } from '../avatar/pose';
+import { mouthAt, visemes } from './mouth';
+import { applyMouth, applyTargets, loadRig, type Rig } from './rig';
+import { targets } from './targets';
+import './styles.css';
+
+export function createAvatar3d(container: HTMLElement): AvatarPlayer {
+  const library = clipLibrary();
+  container.classList.add('avatar3d-host');
+  container.dataset.avatar = 'loading';
+  const credit = document.createElement('div');
+  credit.className = 'avatar-credit';
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.domElement.className = 'avatar3d-canvas';
+  container.append(renderer.domElement, credit);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(24, 1, 1, 2000);
+  // Soft studio light: a warm key, a cool fill, a rim to separate the hands from the background.
+  scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x4a4f5a, 1.1));
+  const key = new THREE.DirectionalLight(0xfff3e6, 2.2);
+  key.position.set(120, 260, 260);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
+  fill.position.set(-220, 120, 160);
+  scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.0);
+  rim.position.set(0, 220, -260);
+  scene.add(rim);
+
+  let rig: Rig | null = null;
+  let pose: Pose = restPose();
+  let run = 0;
+  let request = 0;
+  let frame = 0;
+  let timer = 0;
+  let finish: (() => void) | null = null;
+  let destroyed = false;
+  /** The word being mouthed: its visemes, when it started and how long its sign lasts. */
+  let word: { visemes: string[]; start: number; duration: number } | null = null;
+  const credits = new Set<string>(['Avatar: Microsoft Rocketbox (MIT)']);
+
+  const ready = loadRig()
+    .then((loaded) => {
+      if (destroyed) return;
+      rig = loaded;
+      scene.add(loaded.root);
+      // For tests and debugging, like the recognizer's window hooks.
+      (window as unknown as { __pontAvatar3d?: unknown }).__pontAvatar3d = { rig: loaded, scene, camera, container };
+      frameCamera();
+      container.dataset.avatar = 'idle';
+      paint();
+    })
+    .catch((error) => {
+      console.error(error);
+      container.dataset.avatar = 'error';
+    });
+
+  function frameCamera(): void {
+    if (!rig) return;
+    // Head to waist, as sign language needs: the signing space in front of the chest.
+    const top = rig.eyeY * 1.07;
+    const bottom = rig.chestY - (rig.eyeY - rig.chestY) * 0.95;
+    const middle = (top + bottom) / 2;
+    const height = top - bottom;
+    const distance = height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    // A slight three-quarter view: the depth of the hands reads better than straight on.
+    const angle = THREE.MathUtils.degToRad(9);
+    camera.position.set(Math.sin(angle) * distance * 1.05, middle + height * 0.04, Math.cos(angle) * distance * 1.05);
+    camera.lookAt(0, middle, 0);
+  }
+
+  function paint(): void {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width === 0 || height === 0) return;
+    const canvas = renderer.domElement;
+    if (canvas.width !== Math.round(width * renderer.getPixelRatio()) || canvas.height !== Math.round(height * renderer.getPixelRatio())) {
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+    if (rig) {
+      const now = performance.now();
+      applyTargets(rig, targets(pose), now / 1000);
+      applyMouth(rig, word ? mouthAt(word.visemes, (now - word.start) / word.duration) : new Map());
+    }
+    renderer.render(scene, camera);
+  }
+
+  // One render loop for everything: the player only changes `pose`. It also keeps the person breathing and
+  // blinking while idle, and repaints when the textures arrive.
+  let loopFrame = 0;
+  const loop = () => {
+    if (destroyed) return;
+    paint();
+    loopFrame = requestAnimationFrame(loop);
+  };
+  loopFrame = requestAnimationFrame(loop);
+
+  const observer = new ResizeObserver(paint);
+  observer.observe(container);
+
+  function halt(): void {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    const done = finish;
+    finish = null;
+    done?.();
+  }
+
+  /** Per token: the visemes of its word and how long its sign lasts, filled by play(). */
+  let mouthing = new Map<number, { visemes: string[]; start: number; duration: number }>();
+
+  function animate(steps: Step[], onToken?: (index: number) => void): Promise<void> {
+    halt();
+    const mine = ++run;
+    const started = performance.now();
+    const length = totalMs(steps);
+    let shown = -2;
+    container.dataset.avatar = 'playing';
+    return new Promise<void>((resolveDone) => {
+      let settled = false;
+      const end = () => {
+        if (settled) return;
+        settled = true;
+        if (finish === end) finish = null;
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+        if (mine === run) {
+          container.dataset.avatar = 'idle';
+          delete container.dataset.token;
+        }
+        resolveDone();
+      };
+      finish = end;
+      const tick = () => {
+        if (mine !== run) return;
+        const at = poseAt(steps, performance.now() - started);
+        pose = at.pose;
+        if (at.token !== shown) {
+          shown = at.token;
+          if (at.token >= 0) {
+            container.dataset.token = String(at.token);
+            onToken?.(at.token);
+          }
+          word = at.token >= 0 ? mouthing.get(at.token) ?? null : null;
+          if (word) word = { ...word, start: performance.now() };
+        }
+        if (at.done) end();
+        else frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+      timer = window.setTimeout(() => {
+        if (mine !== run) return;
+        pose = restPose();
+        paint();
+        end();
+      }, length + 400);
+    });
+  }
+
+  return {
+    async play(tokens: GlossToken[], options) {
+      const mine = ++request;
+      await Promise.all([library.ready, ready]);
+      const parts: Part[] = [];
+      const gaps: number[] = [];
+      const loaded = await Promise.all(
+        tokens.map(async (token) => {
+          const found = resolve(token, library.index);
+          const refs = found.kind === 'sign' ? [found.ref] : found.kind === 'spell' ? found.refs : [];
+          const clips = await Promise.all(refs.map((ref) => library.clip(ref).catch(() => null)));
+          return { letter: found.kind === 'spell', clips: clips.filter((clip): clip is Clip => clip !== null) };
+        }),
+      );
+      if (mine !== request) return;
+      mouthing = new Map();
+      loaded.forEach((entry, index) => {
+        // Signs are mouthed; fingerspelled words are not (each letter is its own handshape).
+        if (!entry.letter && entry.clips.length > 0) {
+          const duration = entry.clips.reduce((sum, clip) => sum + (clip.count / clip.fps) * 1000, 0);
+          mouthing.set(index, { visemes: visemes(tokens[index].label || tokens[index].id), start: 0, duration: Math.max(400, duration) });
+        }
+        if (entry.clips.length === 0) gaps.push(index);
+        for (const clip of entry.clips) {
+          parts.push(entry.letter ? letterPart(clip, index) : signPart(clip, index));
+          if (clip.credit) credits.add(clip.credit);
+        }
+      });
+      credit.textContent = [...credits].join(' / ');
+      await animate(plan(clonePose(pose), parts, gaps), options?.onToken);
+    },
+    stop() {
+      request++;
+      void animate(plan(clonePose(pose), []));
+    },
+    has(glossId: string) {
+      return resolve({ id: glossId, label: '' }, library.index).kind === 'sign';
+    },
+    destroy() {
+      destroyed = true;
+      cancelAnimationFrame(loopFrame);
+      request++;
+      run++;
+      halt();
+      observer.disconnect();
+      renderer.dispose();
+      renderer.domElement.remove();
+      credit.remove();
+      container.classList.remove('avatar3d-host');
+      delete container.dataset.avatar;
+      delete container.dataset.token;
+    },
+  };
+}

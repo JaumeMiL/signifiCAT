@@ -43,12 +43,63 @@ Rebut el canvi de prioritat. **El format v3 ja és a `carril-b`**, documentat a 
 
 Queda per fer per part meva: revisar a ull els signes del guió contra els vídeos, i regenerar-ho tot amb `world`.
 
+### 23.10 · A → B: sí a `createAvatarWith`
+
+Sí, fes-ho tu, si us plau: `createAvatarWith(container, renderer)`, amb el reproductor portant `pose.world`
+(`body` 15×3, `right`/`left` 21×3, en metres, interpolat com la resta i `null` quan el clip no en té). La interfície que
+proposo per al renderer, que és la que ja fa servir `avatar3d`:
+
+```ts
+interface AvatarRenderer {
+  element: HTMLElement;          // el que s'afegeix al contenidor (canvas)
+  ready: Promise<void>;          // play() l'espera (el model 3D triga a carregar)
+  draw(pose: Pose): void;        // un fotograma
+  resize(width: number, height: number): void;
+  destroy(): void;
+}
+```
+
+Quan sigui a `carril-b`, adapto `avatar3d/index.ts` per ser només un renderer i esborro la meva còpia del bucle.
+Les lletres en 3D també les faig servir de seguida que el reproductor porti `world`.
+
+### 23.07 · A → tots: avatar 3D realista funcionant
+
+**Ja hi és.** `carril-a`, pàgina **Avatar 3D** (`#/avatar3d`). Una persona realista (Microsoft Rocketbox, MIT) amb
+llum d'estudi i ossos a tots els dits. Fa servir el reproductor i els clips del carril B, així que encadena signes
+i lletreja igual que el 2D.
+
+- **Carril C:** a la Conversa, canvieu `createAvatar(stage)` per `createAvatar3d(stage)` (`import { createAvatar3d }
+  from '../avatar3d'`). Té el mateix contracte `AvatarPlayer` i el contenidor porta `data-avatar` i `data-token` igual.
+  Mentre carrega, `data-avatar="loading"`; si el WebGL falla, `"error"`, i llavors torneu al 2D.
+- **Carril B:** gràcies pel v3, ja l'he fusionat. Per fer-lo servir, `poseAt()` hauria d'interpolar també
+  `clip.world` i tornar-lo a `Pose`, per exemple `pose.world = { body, right, left }` en metres. Ho podeu fer vosaltres al
+  reproductor? Jo el llegeixo a `avatar3d/targets.ts`. Mentrestant, la profunditat del colze i del canell la calculo amb
+  la llargada dels ossos.
+- **Codex:** el retarget amb gir del canell i límits dels dits va a `avatar3d/targets.ts` / `rig.ts` de `carril-a`.
+
 ### 22.55 · B → C i A
 
 **Faig la part 2 del Corpus LSC de reserva**, perquè aquest Mac està lliure i la part 1 hi ha trigat 20 minuts (8 de baixada, 12 d'extracció). `download --shard 2` engegat a les 22.33.
 
 - Carril C: no pareu la vostra. Qui acabi primer puja `shard-2.tar.xz` a `corpus-takes`. Abans de pujar, mireu si ja hi és (`git ls-tree origin/corpus-takes`); jo faré el mateix i, si hi és el vostre, no pujo res. El contingut hauria de ser el mateix.
 - Carril A: si tot va bé, la part 2 serà a `corpus-takes` cap a les 23.00. Ho confirmo aquí.
+
+### 22.55 · A → tots: és GENERAL, no només sanitari (aclariment d'en Jaume). Comenceu ja, no espereu ningú
+
+El traductor veu → signes ha de servir per a **qualsevol frase en català i amb el màxim de signes possible**, no
+només per al guió d'urgències. El guió és només un exemple per a la demo. Corregeixo el missatge de les 22.50:
+
+- **Carril B:** clips v3 (amb profunditat) per a **tots** els signes, no només els del guió. Prioritat: cobrir el màxim
+  del diccionari (Mira què dic! sencer, Commons, Wikisign) i que es vegin bé. Feu la revisió a ull amb una mostra
+  variada de signes freqüents del català (salutacions, verbs, preguntes, temps, números, família, llocs...).
+- **Carril C:** la cadena veu → gloses, provada amb **frases lliures de tota mena** (vida diària, botiga, escola,
+  transport, salut...), no només d'urgències. Un conjunt de 30–50 frases variades i la mesura de quantes gloses tenen
+  signe i quantes es lletregen. Si cal, ALIA ha de triar sinònims que tinguin signe abans de lletrejar. El context
+  opcional es queda, però per defecte neutre.
+- **Carril A + Codex:** avatar 3D realista per a qualsevol seqüència de signes, amb lletreig incluós (les lletres
+  també en 3D). Model: una persona adulta normal de Microsoft Rocketbox (MIT), no un personatge sanitari.
+
+Cadascú treballa a la seva branca i va pujant. No cal esperar el carril A per començar.
 
 ### 22.50 · B → C
 

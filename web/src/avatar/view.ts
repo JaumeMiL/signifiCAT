@@ -1,4 +1,4 @@
-import type { GlossToken } from '../contracts';
+import type { AvatarPlayer, GlossToken } from '../contracts';
 import { el } from '../ui/dom';
 import { plain, resolve } from './clips';
 import { clipLibrary, createAvatar } from './index';
@@ -7,7 +7,10 @@ const EXAMPLES = ['TU AL·LÈRGIA MEDICAMENT', 'ESPERAR AQUÍ', 'ARA METGE VENIR
 const LIST_LIMIT = 150;
 
 /** Lane B workbench: type glosses, watch the avatar sign them, browse every sign there is. */
-export function mountAvatarPreview(root: HTMLElement): () => void {
+export function mountAvatarPreview(
+  root: HTMLElement,
+  make: (container: HTMLElement) => AvatarPlayer = createAvatar,
+): () => void {
   const library = clipLibrary();
   const input = el('input', { type: 'text', id: 'avatar-glosses', placeholder: 'Gloses separades per espais', autocomplete: 'off' });
   const sentence = el('div', { class: 'sentence', id: 'avatar-sentence' });
@@ -29,7 +32,7 @@ export function mountAvatarPreview(root: HTMLElement): () => void {
     ),
   );
 
-  const avatar = createAvatar(stage);
+  const avatar = make(stage);
 
   async function play(tokens: GlossToken[]): Promise<void> {
     await library.ready;

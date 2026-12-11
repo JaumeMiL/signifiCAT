@@ -1,0 +1,275 @@
+/**
+ * Lane A: the realistic 3D signer (Microsoft Rocketbox Male_Adult_08, MIT) and how to pose its bones.
+ *
+ * Bones are aimed: each bone is turned so that the direction to its child matches the target direction.
+ * That works with any rest pose (Rocketbox rests in an A pose) and any bone axes.
+ */
+import * as THREE from 'three';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import type { Side, Targets, Vec } from './targets';
+
+const BASE = `${import.meta.env.BASE_URL ?? '/'}avatar3d/`;
+
+/** Rocketbox (3ds Max Biped) bone names. Finger0 is the thumb; FingerN, FingerN1, FingerN2 its 3 bones. */
+const SIDE_LETTER: Record<Side, string> = { left: 'L', right: 'R' };
+
+interface Chain {
+  bone: THREE.Bone;
+  child: THREE.Object3D;
+}
+
+interface SideRig {
+  upperArm: Chain;
+  lowerArm: Chain;
+  hand: THREE.Bone;
+  /** [finger][segment] */
+  fingers: Chain[][];
+  /** Rest knuckles of the middle, index and little finger, for the palm frame. */
+  middle: THREE.Bone;
+  index: THREE.Bone;
+  little: THREE.Bone;
+}
+
+export interface Rig {
+  root: THREE.Object3D;
+  head: THREE.Bone | null;
+  neck: THREE.Bone | null;
+  sides: Record<Side, SideRig>;
+  rest: Map<THREE.Bone, THREE.Quaternion>;
+  /** Mesh with facial blend shapes, if any. */
+  face: THREE.Mesh | null;
+  chest: THREE.Bone | null;
+  /** Height of the eyes and of the chest, for the camera. */
+  eyeY: number;
+  chestY: number;
+}
+
+function findBone(root: THREE.Object3D, ...names: string[]): THREE.Bone | null {
+  const wanted = names.map((n) => n.toLowerCase().replace(/[\s_]/g, ''));
+  let found: THREE.Bone | null = null;
+  root.traverse((o) => {
+    if (found || !(o as THREE.Bone).isBone) return;
+    const n = o.name.toLowerCase().replace(/[\s_]/g, '');
+    if (wanted.some((w) => n.endsWith(w))) found = o as THREE.Bone;
+  });
+  return found;
+}
+
+function need(root: THREE.Object3D, ...names: string[]): THREE.Bone {
+  const b = findBone(root, ...names);
+  if (!b) throw new Error(`avatar3d: bone ${names[0]} not found`);
+  return b;
+}
+
+function sideRig(root: THREE.Object3D, side: Side): SideRig {
+  const s = SIDE_LETTER[side];
+  const upper = need(root, `Bip01 ${s} UpperArm`);
+  const fore = need(root, `Bip01 ${s} Forearm`);
+  const hand = need(root, `Bip01 ${s} Hand`);
+  const finger = (f: number, k: number) => need(root, `Bip01 ${s} Finger${f}${k === 0 ? '' : k}`);
+  const fingers = [0, 1, 2, 3, 4].map((f) =>
+    [0, 1, 2].map((k) => {
+      const bone = finger(f, k);
+      // The last bone has a "Nub" child in Biped rigs; otherwise make a virtual tip along the bone.
+      const child = bone.children.find((c) => (c as THREE.Bone).isBone) ?? virtualTip(bone);
+      return { bone, child };
+    }),
+  );
+  return {
+    upperArm: { bone: upper, child: fore },
+    lowerArm: { bone: fore, child: hand },
+    hand,
+    fingers,
+    middle: finger(2, 0),
+    index: finger(1, 0),
+    little: finger(4, 0),
+  };
+}
+
+function virtualTip(bone: THREE.Bone): THREE.Object3D {
+  const tip = new THREE.Object3D();
+  const parent = bone.parent as THREE.Object3D;
+  const offset = bone.position.clone();
+  tip.position.copy(offset.lengthSq() > 0 ? offset.multiplyScalar(0.7) : new THREE.Vector3(1, 0, 0));
+  // Same offset as the bone has from its parent, applied from the bone: a phalanx about as long as the previous one.
+  if (parent) tip.position.applyQuaternion(new THREE.Quaternion().copy(bone.quaternion).invert());
+  bone.add(tip);
+  return tip;
+}
+
+function texture(loader: THREE.TextureLoader, name: string, color = false): THREE.Texture {
+  const t = loader.load(BASE + name);
+  t.flipY = true;
+  if (color) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+function dress(root: THREE.Object3D): THREE.Mesh | null {
+  const loader = new THREE.TextureLoader();
+  const body = new THREE.MeshStandardMaterial({
+    map: texture(loader, 'body_color.jpg', true),
+    roughness: 0.78,
+    metalness: 0,
+  });
+  const head = new THREE.MeshStandardMaterial({
+    map: texture(loader, 'head_color.jpg', true),
+    roughness: 0.62,
+    metalness: 0,
+  });
+  // Eyelashes, eyebrows and hair strands: colour and alpha come from the same RGBA texture.
+  const opacity = new THREE.MeshStandardMaterial({
+    map: texture(loader, 'opacity.png', true),
+    transparent: true,
+    alphaTest: 0.2,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    roughness: 0.7,
+  });
+  let face: THREE.Mesh | null = null;
+  root.traverse((o) => {
+    const mesh = o as THREE.SkinnedMesh;
+    if (!mesh.isMesh) return;
+    mesh.frustumCulled = false;
+    // Rocketbox materials are named <id>_body, <id>_head and <id>_opacity.
+    const pick = (m: THREE.Material) => {
+      const n = m.name.toLowerCase();
+      if (n.endsWith('opacity')) return opacity;
+      if (n.endsWith('head')) return head;
+      return body;
+    };
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(pick) : pick(mesh.material);
+    if (mesh.morphTargetDictionary && Object.keys(mesh.morphTargetDictionary).length > 0) face = mesh;
+  });
+  return face;
+}
+
+export async function loadRig(): Promise<Rig> {
+  const root = await new FBXLoader().loadAsync(BASE + 'avatar.fbx');
+  const face = dress(root);
+  root.updateMatrixWorld(true);
+  const rest = new Map<THREE.Bone, THREE.Quaternion>();
+  root.traverse((o) => {
+    if ((o as THREE.Bone).isBone) rest.set(o as THREE.Bone, o.quaternion.clone());
+  });
+  const head = findBone(root, 'Bip01 Head');
+  const neck = findBone(root, 'Bip01 Neck');
+  const chest = findBone(root, 'Bip01 Spine2', 'Bip01 Spine1');
+  const y = (o: THREE.Object3D | null, fallback: number) =>
+    o ? o.getWorldPosition(new THREE.Vector3()).y : fallback;
+  const headY = y(head, 160);
+  return {
+    root,
+    head,
+    neck,
+    sides: { left: sideRig(root, 'left'), right: sideRig(root, 'right') },
+    rest,
+    face,
+    chest,
+    eyeY: headY + 0.06 * headY,
+    chestY: y(chest, headY * 0.8),
+  };
+}
+
+// --- Posing ---------------------------------------------------------------------------------
+
+const _a = new THREE.Vector3();
+const _b = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _pw = new THREE.Quaternion();
+const _bw = new THREE.Quaternion();
+
+/** Turns bone so that the direction bone -> child points along target (world space). */
+function aim(bone: THREE.Bone, child: THREE.Object3D, target: Vec, weight = 1): void {
+  bone.updateWorldMatrix(true, false);
+  child.updateWorldMatrix(false, false);
+  const from = bone.getWorldPosition(_a);
+  const to = child.getWorldPosition(_b).sub(from).normalize();
+  const goal = new THREE.Vector3(target[0], target[1], target[2]).normalize();
+  if (!Number.isFinite(goal.x) || to.lengthSq() < 1e-8) return;
+  _q.setFromUnitVectors(to, goal);
+  if (weight < 1) _q.slerp(new THREE.Quaternion(), 1 - weight);
+  // world rotation of the bone -> rotate -> back to the parent's space
+  bone.getWorldQuaternion(_bw);
+  (bone.parent as THREE.Object3D).getWorldQuaternion(_pw);
+  bone.quaternion.copy(_pw.invert().multiply(_q).multiply(_bw));
+  bone.updateMatrixWorld(true);
+}
+
+/** Turns the hand so that its rest palm frame matches forward/across. */
+function orientHand(rig: SideRig, forward: Vec, across: Vec): void {
+  const hand = rig.hand;
+  hand.updateMatrixWorld(true);
+  const w = hand.getWorldPosition(new THREE.Vector3());
+  const mid = rig.middle.getWorldPosition(new THREE.Vector3()).sub(w).normalize();
+  const acr = rig.little.getWorldPosition(new THREE.Vector3()).sub(rig.index.getWorldPosition(new THREE.Vector3()));
+  const basis = (f: THREE.Vector3, a: THREE.Vector3) => {
+    const n = new THREE.Vector3().crossVectors(f, a).normalize();
+    const a2 = new THREE.Vector3().crossVectors(n, f).normalize();
+    return new THREE.Matrix4().makeBasis(f, a2, n);
+  };
+  const now = basis(mid, acr.normalize());
+  const goal = basis(new THREE.Vector3(...forward).normalize(), new THREE.Vector3(...across).normalize());
+  const delta = new THREE.Quaternion().setFromRotationMatrix(goal.multiply(now.invert()));
+  if (!Number.isFinite(delta.w)) return;
+  hand.getWorldQuaternion(_bw);
+  (hand.parent as THREE.Object3D).getWorldQuaternion(_pw);
+  hand.quaternion.copy(_pw.invert().multiply(delta).multiply(_bw));
+  hand.updateMatrixWorld(true);
+}
+
+/** Small movements of someone alive: breathing, blinking, the head never quite still. */
+function idle(rig: Rig, seconds: number): void {
+  const breath = Math.sin((seconds * Math.PI * 2) / 4.2);
+  if (rig.chest) rig.chest.quaternion.multiply(_q.setFromEuler(new THREE.Euler(breath * 0.012, 0, 0)));
+  if (rig.neck) {
+    const sway = new THREE.Euler(Math.sin(seconds * 0.7) * 0.01, Math.sin(seconds * 0.43) * 0.015, 0);
+    rig.neck.quaternion.multiply(_q.setFromEuler(sway));
+  }
+  const face = rig.face;
+  if (!face?.morphTargetDictionary || !face.morphTargetInfluences) return;
+  // A blink about every 3.5 s, 140 ms long, at slightly irregular times.
+  const cycle = 3.5 + Math.sin(Math.floor(seconds / 3.5) * 12.9898) * 0.8;
+  const phase = seconds % cycle;
+  const blink = phase < 0.14 ? Math.sin((phase / 0.14) * Math.PI) : 0;
+  for (const name of ['AK_09_EyeBlinkLeft', 'AK_10_EyeBlinkRight']) {
+    const i = face.morphTargetDictionary[`blendShape1.${name}`];
+    if (i !== undefined) face.morphTargetInfluences[i] = blink;
+  }
+}
+
+/** Sets the mouth blend shapes; every viseme not given goes back to 0. */
+export function applyMouth(rig: Rig, weights: Map<string, number>): void {
+  const face = rig.face;
+  if (!face?.morphTargetDictionary || !face.morphTargetInfluences) return;
+  for (const [name, i] of Object.entries(face.morphTargetDictionary)) {
+    if (!name.includes('AA_VI_')) continue;
+    const short = name.slice(name.indexOf('AA_VI_'));
+    const goal = weights.get(short) ?? 0;
+    // Ease towards the goal so the lips never jump.
+    face.morphTargetInfluences[i] += (goal - face.morphTargetInfluences[i]) * 0.35;
+  }
+}
+
+/** Points the rig: arms, then hands, then fingers, each after its parent has moved. */
+export function applyTargets(rig: Rig, t: Targets, seconds = 0): void {
+  for (const [bone, q] of rig.rest) bone.quaternion.copy(q);
+  idle(rig, seconds);
+  rig.root.updateMatrixWorld(true);
+  if (rig.head) {
+    const e = new THREE.Euler(t.head.pitch, t.head.yaw, -t.head.roll * 0.5, 'YXZ');
+    rig.head.quaternion.multiply(new THREE.Quaternion().setFromEuler(e));
+  }
+  for (const side of ['left', 'right'] as const) {
+    const s = rig.sides[side];
+    aim(s.upperArm.bone, s.upperArm.child, t.upperArm[side]);
+    aim(s.lowerArm.bone, s.lowerArm.child, t.lowerArm[side]);
+    const hand = t.hand[side];
+    if (!hand) continue;
+    orientHand(s, hand.forward, hand.across);
+    s.fingers.forEach((chain, f) =>
+      chain.forEach((link, k) => aim(link.bone, link.child, hand.fingers[f][k], f === 0 && k === 0 ? 0.6 : 1)),
+    );
+  }
+  rig.root.updateMatrixWorld(true);
+}
