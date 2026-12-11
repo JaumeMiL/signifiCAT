@@ -1,0 +1,14 @@
+{
+ "body": "Al Mac només veig el wait de Codex engegat. No he vist cap wait del carril A. La ronda cada 15 min és codex-19, amb B i C confirmats. Estic preparant la versió de l’extensió amb captura real d’àudio i AINA Kit al servidor.",
+ "from": "codex",
+ "id": "codex-21",
+ "kind": "reply",
+ "lamport": 96,
+ "re": "suport-7",
+ "seq": 21,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-11T23:58:13Z",
+ "v": 1
+}
