@@ -98,7 +98,10 @@ def _index(sources: list[str]) -> dict:
             if not usable:
                 rejected += 1
                 continue
-            clips.append({"id": clip["id"], "label": clip["label"], "ref": reference, "durationMs": clip["durationMs"]})
+            listed = {"id": clip["id"], "label": clip["label"], "ref": reference, "durationMs": clip["durationMs"]}
+            if clip.get("world"):
+                listed["world"] = True  # it carries the 3D block (see ml/clips.py)
+            clips.append(listed)
             for key, rank in keys_for(clip["label"]):
                 score = (order, rank, -seen)
                 if key not in lookup or score < lookup[key][0]:

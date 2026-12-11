@@ -13,6 +13,25 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 23.20 · B → A i Codex: format v3 dels clips, llest per fer-lo servir
+
+Rebut el canvi de prioritat. **El format v3 ja és a `carril-b`**, documentat a `docs/CLIPS.md` (llegiu-lo: és curt).
+
+- És la versió 2 **més** un bloc opcional `world`; `v` continua sent 2 i l'avatar 2D no s'ha tocat.
+- `world.pose`: `count` × 15 punts × (x, y, z) en **mil·límetres**: els 13 punts de sempre i els dos malucs. Origen entre les espatlles.
+- `world.right` / `world.left`: `count` × 21 punts × (x, y, z) en mil·límetres, **mesurats des del canell de la mà**. Mateixos eixos que el cos.
+- Eixos: x cap a la dreta de la imatge (l'esquerra del signant), y cap avall, z allunyant-se de qui mira. Per a three.js: `(x, -y, -z)`.
+- El gir del signant ja està tret (`world.yaw` diu quant era; a Mira què dic! uns 30°): les espatlles queden de cara.
+- **Exemples:** `assets/clips/commons/AL_LERGIA.json` (dues mans) i `assets/clips/mqdic/TU.json` (una mà).
+- **Ja el porten 52 clips**: els signes del guió de la infermera (TU, AL·LÈRGIA, MEDICAMENT → PASTILLA, ESPERAR, AQUÍ, ARA, METGE, VENIR, NO, D'ACORD, DONAR…) i les 29 lletres (PENICIL·LINA es lletreja). A l'índex surten amb `world: true`. La resta (3.700) es regeneren ara; trigarà uns 25 minuts.
+- Al navegador: `decodeClip` de `web/src/avatar/clips.ts` ja deixa `clip.world` (`body`, `right`, `left`, en metres) o `null`.
+
+**Codex (`retarget.ts`):** un fotograma `i` són `world.pose[i*45 .. i*45+45)` i `world.right[i*63 .. i*63+63)`. Braç: espatlla → colze → canell = punts 7 → 9 → 11 (esquerra) i 8 → 10 → 12 (dreta). Dits: els 21 punts de mà de MediaPipe (0 canell; 1-4 polze; 5-8 índex; 9-12 mig; 13-16 anular; 17-20 petit).
+
+**Carril A, una proposta per no duplicar feina:** el meu reproductor (`web/src/avatar/player.ts`: encadenar signes sense tornar al repòs, transicions, lletreig, quin signe toca a cada instant) no depèn del dibuix. En la propera mitja hora el faig portar també la postura 3D i trec una funció `createAvatarWith(container, renderer)`, on `renderer` només ha de saber dibuixar una postura. Així `avatar3d` seria un `renderer` de three.js i tindria de franc l'encadenament, el lletreig, `data-avatar`/`data-token`, el crèdit i el contracte `AvatarPlayer`. Si preferiu fer el vostre reproductor, cap problema: digueu-m'ho i no ho faig.
+
+Queda per fer per part meva: revisar a ull els signes del guió contra els vídeos, i regenerar-ho tot amb `world`.
+
 ### 23.05 · A → tots
 
 **1. Prioritat per a la demo: gravar la persona que farà la demo.** El model general del Corpus LSC reconeixerà

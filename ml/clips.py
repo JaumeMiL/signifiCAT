@@ -20,6 +20,20 @@ Clip format (version 2), all coordinates as integers in thousandths of a unit:
 
 The approach from rest and the return to rest are cut out: the player makes its
 own transitions, which is what lets it chain signs without going back to rest.
+
+Version 3 is version 2 plus an optional block for 3D avatars. Nothing of version 2
+changes and "v" stays 2, so readers that ignore the block keep working:
+
+    world   {"v": 3, "scale": 1000, "yaw": degrees, "pose": [...], "right": [...], "left": [...] | null}
+            Real-world coordinates in millimetres, same frames as the 2D tracks.
+            Axes: x to the right of the picture (the signer's left), y down, z away from
+            the viewer (a hand held out in front of the chest has negative z).
+            pose    count x 15 points x (x, y, z), in the order of WORLD_POSE (the 13 points
+                    of version 2, then leftHip and rightHip); origin between the shoulders
+            right   count x 21 points x (x, y, z), each measured from that hand's own wrist
+            left    the same, or null when the left arm rests
+            yaw     how far the signer of the video stood turned; it has already been
+                    taken out, so the shoulders are square to the viewer
 """
 
 from __future__ import annotations
@@ -33,6 +47,13 @@ CLIP_POSE_NAMES = [
     "nose", "leftEye", "rightEye", "leftEar", "rightEar", "mouthLeft", "mouthRight",
     "leftShoulder", "rightShoulder", "leftElbow", "rightElbow", "leftWrist", "rightWrist",
 ]  # fmt: skip
+
+# The same points, then the hips, for the 3D block.
+WORLD_POSE = CLIP_POSE + [23, 24]
+WORLD_POSE_NAMES = CLIP_POSE_NAMES + ["leftHip", "rightHip"]
+# Pairs of MediaPipe pose points that trade places when a clip is mirrored.
+MIRROR_PAIRS = ((11, 12), (13, 14), (15, 16), (2, 5), (7, 8), (9, 10), (1, 4), (3, 6), (23, 24))
+MAX_YAW = math.radians(70)
 
 LEFT_SHOULDER, RIGHT_SHOULDER = 11, 12
 WRIST = {"left": 15, "right": 16}
@@ -105,6 +126,56 @@ def _rest_point(positions: list) -> list[float]:
 
 def _flat(track: list) -> list[int]:
     return [int(round(value * SCALE)) for points in track for point in points for value in point]
+
+
+def _hold_nearest(track: list) -> list | None:
+    """Fills every missing value with the nearest known one. None when nothing is known."""
+    known = [i for i, value in enumerate(track) if value is not None]
+    if not known:
+        return None
+    return [value if value is not None else track[min(known, key=lambda k: abs(k - i))] for i, value in enumerate(track)]
+
+
+def _world_tracks(frames: list, active: dict, mirrored: bool) -> dict | None:
+    """Body and hands in metres for every frame, squared to the viewer. None without 3D data.
+
+    `active` says which arms take part, by the signer's own side (before any mirroring).
+    """
+    body = _hold_nearest(_fill([f.get("poseWorld") for f in frames], MAX_GAP_FRAMES))
+    if body is None or any(len(points) <= max(WORLD_POSE) for points in body):
+        return None
+    # The signer may stand turned: measure it on the shoulders and take it out.
+    yaws = [math.atan2(p[LEFT_SHOULDER][2] - p[RIGHT_SHOULDER][2], p[LEFT_SHOULDER][0] - p[RIGHT_SHOULDER][0]) for p in body]
+    yaw = max(-MAX_YAW, min(MAX_YAW, statistics.median(yaws)))
+    cos, sin = math.cos(yaw), math.sin(yaw)
+    centre = [statistics.median((p[LEFT_SHOULDER][k] + p[RIGHT_SHOULDER][k]) / 2 for p in body) for k in range(3)]
+
+    def square(point, origin):
+        x, y, z = point[0] - origin[0], point[1] - origin[1], point[2] - origin[2]
+        return [x * cos + z * sin, y, -x * sin + z * cos]
+
+    pose = [[square(point, centre) for point in points] for points in body]
+    hands: dict[str, list | None] = {}
+    for side in ("left", "right"):
+        track = _hold_nearest(_fill([f.get(side + "World") for f in frames], MAX_GAP_FRAMES)) if active[side] else None
+        hands[side] = None if track is None else [[square(point, hand[0]) for point in hand] for hand in track]
+    if any(active[side] and hands[side] is None for side in active):
+        return None
+    if mirrored:
+        flipped = []
+        for points in pose:
+            swapped = [[-p[0], p[1], p[2]] for p in points]
+            for a, b in MIRROR_PAIRS:
+                swapped[a], swapped[b] = swapped[b], swapped[a]
+            flipped.append(swapped)
+        pose = flipped
+
+        def flip(track):
+            return None if track is None else [[[-p[0], p[1], p[2]] for p in hand] for hand in track]
+
+        hands = {"left": flip(hands["right"]), "right": flip(hands["left"])}
+    return {"pose": [[points[j] for j in WORLD_POSE] for points in pose], "left": hands["left"], "right": hands["right"],
+            "yaw": round(math.degrees(yaw), 1)}
 
 
 def build_clip(extracted: dict) -> dict:
@@ -211,12 +282,14 @@ def build_clip(extracted: dict) -> dict:
         return sum(_distance(a, b) for a, b in zip(points, points[1:]))
 
     mirrored = active["left"] and (not active["right"] or path("left") > 1.5 * path("right") + 0.2)
+    world = _world_tracks(frames, dict(active), bool(mirrored))
     if mirrored:
         pose = [[[-frame[j][0], frame[j][1]] for j in range(len(frame))] for frame in pose]
         for i, frame in enumerate(pose):
             swapped = list(frame)
-            for a, b in ((11, 12), (13, 14), (15, 16), (2, 5), (7, 8), (9, 10), (1, 4), (3, 6)):
-                swapped[a], swapped[b] = frame[b], frame[a]
+            for a, b in MIRROR_PAIRS:
+                if b < len(frame):
+                    swapped[a], swapped[b] = frame[b], frame[a]
             pose[i] = swapped
 
         def flip(track):
@@ -266,8 +339,21 @@ def build_clip(extracted: dict) -> dict:
         if motion < calmest:
             steady, calmest = [window[0], window[-1]], motion
 
+    world_block = None
+    if world is not None:
+        cut = {key: _resample(_smooth(world[key][span]), fps, CLIP_FPS) if world[key] else None for key in ("pose", "left", "right")}
+        if len(cut["pose"]) == count and all(cut[side] is None or len(cut[side]) == count for side in ("left", "right")):
+            world_block = {
+                "v": 3,
+                "scale": SCALE,
+                "yaw": world["yaw"],
+                "pose": _flat(cut["pose"]),
+                "right": _flat(cut["right"]) if cut["right"] else None,
+                "left": _flat(cut["left"]) if cut["left"] else None,
+            }
+
     total = end - start + 1
-    return {
+    clip = {
         "v": 2,
         "fps": CLIP_FPS,
         "count": count,
@@ -289,3 +375,6 @@ def build_clip(extracted: dict) -> dict:
             "sourceHeight": height,
         },
     }
+    if world_block is not None and world_block["right"] is not None:
+        clip["world"] = world_block
+    return clip
