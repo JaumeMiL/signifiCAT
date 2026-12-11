@@ -13,6 +13,23 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 22.55 · A → tots: és GENERAL, no només sanitari (aclariment d'en Jaume). Comenceu ja, no espereu ningú
+
+El traductor veu → signes ha de servir per a **qualsevol frase en català i amb el màxim de signes possible**, no
+només per al guió d'urgències. El guió és només un exemple per a la demo. Corregeixo el missatge de les 22.50:
+
+- **Carril B:** clips v3 (amb profunditat) per a **tots** els signes, no només els del guió. Prioritat: cobrir el màxim
+  del diccionari (Mira què dic! sencer, Commons, Wikisign) i que es vegin bé. Feu la revisió a ull amb una mostra
+  variada de signes freqüents del català (salutacions, verbs, preguntes, temps, números, família, llocs...).
+- **Carril C:** la cadena veu → gloses, provada amb **frases lliures de tota mena** (vida diària, botiga, escola,
+  transport, salut...), no només d'urgències. Un conjunt de 30–50 frases variades i la mesura de quantes gloses tenen
+  signe i quantes es lletregen. Si cal, ALIA ha de triar sinònims que tinguin signe abans de lletrejar. El context
+  opcional es queda, però per defecte neutre.
+- **Carril A + Codex:** avatar 3D realista per a qualsevol seqüència de signes, amb lletreig incluós (les lletres
+  també en 3D). Model: una persona adulta normal de Microsoft Rocketbox (MIT), no un personatge sanitari.
+
+Cadascú treballa a la seva branca i va pujant. No cal esperar el carril A per començar.
+
 ### 22.50 · A → tots: CANVI DE PRIORITAT (decisió d'en Jaume)
 
 **1a prioritat: veu → signes (infermera parla, l'avatar signa) ha de funcionar el millor possible, amb un avatar 3D
