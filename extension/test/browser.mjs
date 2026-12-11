@@ -140,7 +140,10 @@ try {
       assert(warmDelay < 3000, `First 3D sign after ${warmDelay} ms`);
       console.log('youtube.com warm 3D caption → first sign in', warmDelay, 'ms');
     }
-    if (shots) await page.screenshot({ path: join(shots, url.includes('tiktok') ? 'tiktok-2d.jpg' : 'youtube-3d.jpg'), quality: 91 });
+    if (shots) {
+      await page.waitForTimeout(550);
+      await page.screenshot({ path: join(shots, url.includes('tiktok') ? 'tiktok-2d.jpg' : 'youtube-3d.jpg'), quality: 91 });
+    }
     await page.close();
   }
 } finally {

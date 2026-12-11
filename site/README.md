@@ -12,4 +12,4 @@ Obre http://127.0.0.1:4173. El tauler desa l’activitat de la demostració al n
 
 ## Publicació
 
-El workflow `.github/workflows/pages.yml` compila els canvis de `codex-a` i publica l’artefacte de `site/dist`. A la configuració de GitHub Pages la font ha de ser **GitHub Actions**. Si s’activa després del primer push, es pot tornar a executar el workflow.
+El workflow `.github/workflows/pages.yml` compila els canvis de `main` i `codex-a` i publica l’artefacte de `site/dist`. A la configuració de GitHub Pages la font ha de ser **GitHub Actions**. Si s’activa després del primer push, es pot tornar a executar el workflow.

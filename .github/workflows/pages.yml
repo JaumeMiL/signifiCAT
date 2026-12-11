@@ -1,7 +1,7 @@
 name: PONT product site
 on:
   push:
-    branches: [codex-a]
+    branches: [main, codex-a]
     paths:
       - '.github/workflows/pages.yml'
       - 'site/**'

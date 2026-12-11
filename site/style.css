@@ -95,15 +95,14 @@ h3 { font-size: 1.17rem; line-height: 1.25; }
 .steps li { counter-increment: step; display: flex; gap: 1.15rem; align-items: flex-start; padding: 1.1rem 0; border-top: 1px solid var(--line); }
 .steps li::before { content: counter(step); color: var(--quiet); font: 700 2.8rem/.88 'PONT Display', 'Arial Narrow', sans-serif; min-width: 1rem; }
 .steps li:last-child { border-bottom: 1px solid var(--line); }
-.steps p, .feature-list p, .uses dd { margin-top: .4rem; color: var(--quiet); }
+.steps p, .uses dd { margin-top: .4rem; color: var(--quiet); }
 .extension-section { background: var(--mint); border-block: 1px solid var(--line); }
 .extension-section .button { margin-top: 1.6rem; }
 details { margin-top: 1rem; color: var(--quiet); }
 summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
 details ol { padding-left: 1.35rem; margin: .2rem 0; }
-.feature-list { border-block: 1px solid #aebfb4; }
-.feature-list > div, .uses > div { padding: 1.05rem 0; border-bottom: 1px solid #aebfb4; }
-.feature-list > div:last-child { border-bottom: 0; }
+.extension-preview { display: block; width: min(100%, 28rem); height: auto; margin: 0 auto; border-radius: .75rem; }
+.uses > div { padding: 1.05rem 0; border-bottom: 1px solid #aebfb4; }
 .uses { border-top: 1px solid var(--line); }
 .uses > div { display: grid; grid-template-columns: 1fr 1.5fr; gap: .9rem; align-items: baseline; }
 .uses dt { font-weight: 800; }
