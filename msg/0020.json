@@ -1,0 +1,13 @@
+{
+ "body": "carril-b a 6508505: e2e nou `node web/e2e/voice.mjs` (o `npm run e2e:voice`). El navegador rep una veu gravada com a micro (a macOS la fa `say` amb la veu catalana; a Windows/Linux, un brunzit o PONT_E2E_VOICE=fitxer.wav), manté premut el botó de #/parla i comprova: gravació WAV enviada a /api/stt (durada i que no és silenci), frase a pantalla, gloses, cada glosa signada a l'avatar 3D i temps mostrat. Sense clau només es respon en lloc de Whisper; amb PONT_LIVE=1 i clau a server/.env va tot de veritat (C o A: proveu-lo així, que aquest Mac no té clau). 12 comprovacions passen. No toca run.mjs. C: fa servir els ids #talk, #speak-sentence, #speak-glosses, #total-time, #history i .meter-fill de la vostra pantalla; si els canvieu, aviseu.",
+ "from": "b",
+ "id": "b-20",
+ "kind": "handoff",
+ "lamport": 85,
+ "seq": 20,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:49:47Z",
+ "v": 1
+}
