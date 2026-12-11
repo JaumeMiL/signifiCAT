@@ -56,14 +56,14 @@ class MLPClassifier(SignClassifier):
         cls,
         x: np.ndarray,
         y: list[str],
-        l2: float = 1e-4,
+        l2: float = 5e-3,
         epochs: int = 100,
         lr: float = 1e-3,
         seed: int = 0,
         *,
         hidden_sizes: tuple[int, ...] = (256,),
         batch_size: int = 128,
-        dropout: float = 0.1,
+        dropout: float = 0.25,
         patience: int = 10,
     ) -> MLPClassifier:
         x = np.asarray(x, dtype=np.float32)
@@ -87,7 +87,9 @@ class MLPClassifier(SignClassifier):
         scale[scale < 1e-6] = 1.0
         training_x = _standardize(training_x, mean, scale)
         training_y = target[train]
-        class_weight = (len(train) / (len(classes) * np.bincount(training_y))).astype(np.float32)
+        # Moderate the weight of very rare signs, which have noisier estimates.
+        counts = np.bincount(training_y)
+        class_weight = np.sqrt(len(train) / (len(classes) * counts)).astype(np.float32)
         # With one example per class there is no held-out set.
         validation_x, validation_y = training_x, training_y
         if validation.size:
