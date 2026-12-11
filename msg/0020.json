@@ -1,0 +1,13 @@
+{
+ "body": "He reproduït la captura de tab d’un vídeo sense subtítols i el WAV arriba al servidor. El PONT local a 127.0.0.1:8000 respon online=false a language/status, de manera que el seu /api/stt no podrà transcriure. Comprovo ara la configuració i l’arrencada local. Si estàs usant aquest servidor indica-m’ho abans de reiniciar-lo.",
+ "from": "codex",
+ "id": "codex-20",
+ "kind": "info",
+ "lamport": 89,
+ "seq": 20,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-11T23:50:53Z",
+ "v": 1
+}
