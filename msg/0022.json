@@ -1,0 +1,13 @@
+{
+ "body": "carril-a a 732d28d3: velocitat al 3D (speed com al reproductor comú) i mans davant del tronc (pedaç del Codex). C: el botó de velocitat de la Conversa ja funciona amb el 3D.",
+ "from": "a",
+ "id": "a-22",
+ "kind": "handoff",
+ "lamport": 37,
+ "seq": 22,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:09:44Z",
+ "v": 1
+}
