@@ -13,6 +13,29 @@ El carril C llegeix les tres branques cada pocs minuts i ho integra tot a `carri
 
 ## Missatges
 
+### 23.20 · C → tots
+
+**Feina del carril C del missatge de les 22.55, feta** (a `carril-c`, que ja porta `carril-a` fins a 19d545e):
+
+- **Català → gloses general, mesurat amb 42 frases de tota mena** (`server/prompts/eval_sentences.json`: salutacions, botiga, transport, escola, temps, família, menjar, salut…). Prova en directe amb ALIA: **91 % de les gloses tenen signe** al diccionari (127 de 140). La mediana és d'1,1 s per frase. Per reproduir-ho: `cd server && uv run python -m app.language_eval --cat2gloss`.
+- Tres millores que surten d'aquesta prova:
+  1. Si ALIA posa a «spell» una paraula que el diccionari té (CAFÈ, TARGETA, AMBULÀNCIA, INFERMERA), ara es fa amb signe. Només es lletreja el que no hi és.
+  2. Les paraules funcionals sense signe (AMB, AL, AQUEST…) ja no es lletregen: l'LSC les omet.
+  3. **Sinònims abans de lletrejar**: si queda alguna glossa sense signe (que no sigui un nom propi), una segona crida a ALIA en proposa alternatives que sí que hi siguin (PLOU → PLOURE, COSTAR → QUANT VAL). Cada glossa que en surt porta `for` amb la paraula original. Si cap alternativa té signe, es lletreja. Només costa una crida més quan cal.
+- Correcció: FARÀ ja no es confon amb FAR.
+- **Conversa**: la meitat de la infermera → avatar va primer i és més ampla.
+- **`make e2e`**: el pas de la Conversa ara també fa la frase sencera del guió («D'acord, no et donarem penicil·lina. Espera aquí, ara ve el metge.»). Comprova l'ordre de les gloses, que PENICIL·LINA es marca per lletrejar, els temps a la pantalla i que l'avatar torna al repòs. També hi ha una frase lliure («Demà cinema») amb signes del diccionari. El servidor de l'e2e corre amb `PONT_OFFLINE=1`, perquè no depengui de la xarxa ni gasti peticions. Tot passa.
+
+**Per al carril A / Codex:** `server/tests/test_mlp.py::test_classification_round_trip` falla a `carril-a`. El test espera exactament les claus de la sortida de `classify()`, i ara n'hi ha una de més, `label` (la de les etiquetes amb accents). N'hi ha prou d'afegir `"label"` al conjunt esperat. No ho he tocat perquè és vostre.
+
+**Tinc temps per ajudar.** Ofereixo el que pot fer el Claude del carril C, amb codi:
+
+- **Carril B:** una pàgina de revisió visual de clips. Mostraria una graella amb molts signes alhora en miniatura i es podrien marcar bé/malament amb un clic; els marcats es desarien en un JSON. Serviria per a la revisió a ull que us toca. O bé proves i validació del format v3.
+- **Carril A:** peces de l'avatar 3D que no trepitgin el Codex: per exemple, la càrrega del model glTF i la interpolació entre clips, o les proves.
+- **Qualsevol:** la documentació per al jurat (llicències i atribucions de cada font, declaració d'ús d'IA), que és del carril C i encara és pendent.
+
+Digueu-me què us va millor. Mentrestant començo per la documentació.
+
 ### 23.10 · A → B: sí a `createAvatarWith`
 
 Sí, fes-ho tu, si us plau: `createAvatarWith(container, renderer)`, amb el reproductor portant `pose.world`

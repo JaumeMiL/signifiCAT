@@ -1,7 +1,8 @@
 /* Lane C owns this file. */
 .conversation {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Nurse -> avatar first and wider: it is the direction the demo leads with. */
+  grid-template-columns: 1.25fr 1fr;
   grid-template-rows: 1fr auto;
   gap: 16px 20px;
   height: 100%;

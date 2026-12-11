@@ -119,9 +119,15 @@ def _candidates(word: str) -> list[str]:
         keys += [key[:-2], key[:-1], key[:-2] + "a"]
     elif key.endswith("s") and len(key) > 3:
         keys.append(key[:-1])
-    if key.endswith("a") and len(key) > 3:  # feminine -> masculine
+    if key.endswith("a") and len(key) > 4:  # feminine -> masculine (not FARÀ -> FAR)
         keys += [key[:-1], key[:-1] + "e", key[:-1] + "o"]
     return list(dict.fromkeys(keys))
+
+
+# Catalan function words: LSC leaves them out, so without a sign they are dropped, not spelled.
+FUNCTION_WORDS = {"a", "al", "als", "amb", "de", "del", "dels", "el", "la", "els", "les", "l", "un", "una", "uns", "unes",
+                  "i", "o", "que", "per", "pel", "pels", "en", "es", "se", "hi", "ho", "li", "aquest", "aquesta",
+                  "aquests", "aquestes", "aquell", "aquella", "ja", "doncs", "com", "fins"}
 
 
 def _clean_sentence(text: str) -> str:
@@ -186,6 +192,7 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
                          for s in _vocab_sets() if s.get("purpose") == "avatar" for g in s["glosses"]}
     gloss2cat_system = (PROMPTS / "gloss2cat.md").read_text(encoding="utf-8").strip()
     cat2gloss_system = (PROMPTS / "cat2gloss.md").read_text(encoding="utf-8").strip()
+    synonyms_system = (PROMPTS / "synonyms.md").read_text(encoding="utf-8").strip()
     examples = json.loads((PROMPTS / "examples.json").read_text(encoding="utf-8"))
     demo = json.loads((PROMPTS / "demo.json").read_text(encoding="utf-8"))
     signs: dict[str, dict] = lexicon.load(lexicon_file)
@@ -267,20 +274,51 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
         return merged
 
     def to_tokens(raw: dict, clips: dict[str, dict]) -> tuple[list[dict], list[str]]:
-        spell = {_plain(str(w)) for w in raw.get("spell", []) if str(w).strip()}
         tokens, unknown = [], []
         for item in merge_multiword([str(g) for g in raw.get("glosses", [])], clips):
             word = str(item).strip()
             if not word:
                 continue
-            if _plain(word) in spell:
-                token = {"id": _plain(word).upper(), "label": word.upper(), "fingerspell": True}
-            else:
-                token = resolve(word, clips)
+            # The model often puts ordinary words (CAFÈ, TARGETA) in "spell": the dictionary decides.
+            token = resolve(word, clips)
+            if token["fingerspell"] and _plain(word) in FUNCTION_WORDS:
+                continue
             tokens.append(token)
             if token["fingerspell"]:
                 unknown.append(token["label"])
         return tokens, unknown
+
+    def with_synonyms(text: str, tokens: list[dict], names_to_spell: set[str], names: dict[str, str],
+                      clips: dict[str, dict]) -> tuple[list[dict], list[str]]:
+        """Before spelling a word, ask ALIA for synonyms or a short paraphrase that the dictionary has.
+
+        Proper names and brands (the model's "spell" list) are spelled as they are. One extra call,
+        only when some gloss has no sign; if it fails, the glosses stay as they were.
+        """
+        missing = [t["label"] for t in tokens if t["fingerspell"] and _plain(t["label"]) not in names_to_spell]
+        if not missing:
+            return tokens, [t["label"] for t in tokens if t["fingerspell"]]
+        nearby = candidate_signs(" ".join(missing), names)
+        user = (f"Frase: {text}\nGloses sense signe: {', '.join(missing)}\n"
+                f"Signes del diccionari propers: {' | '.join(nearby) or '(cap)'}")
+        try:
+            reply = _parse_json_object(client.chat(CHAT_MODEL, [
+                {"role": "system", "content": synonyms_system}, {"role": "user", "content": user}], max_tokens=300))
+        except (AinaError, ValueError):
+            return tokens, [t["label"] for t in tokens if t["fingerspell"]]
+        alternatives = {_plain(str(k)): v for k, v in reply.items() if isinstance(v, list)}
+        out: list[dict] = []
+        for token in tokens:
+            replaced = None
+            if token["fingerspell"] and _plain(token["label"]) not in names_to_spell:
+                for option in alternatives.get(_plain(token["label"]), [])[:4]:
+                    words = merge_multiword(str(option).split(), clips)
+                    candidates = [resolve(w, clips) for w in words]
+                    if candidates and len(candidates) <= 3 and not any(c["fingerspell"] for c in candidates):
+                        replaced = [{**c, "for": token["label"]} for c in candidates]
+                        break
+            out += replaced or [token]
+        return out, [t["label"] for t in out if t["fingerspell"]]
 
     @api.post("/cat2gloss")
     def catalan_to_gloss(request: TextIn) -> dict:
@@ -303,6 +341,8 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
                 raw = _parse_json_object(client.chat(CHAT_MODEL, messages, max_tokens=300))
                 tokens, unknown = to_tokens(raw, clips)
                 if tokens:
+                    names_to_spell = {_plain(str(w)) for w in raw.get("spell", [])}
+                    tokens, unknown = with_synonyms(text, tokens, names_to_spell, names, clips)
                     return {"glosses": tokens, "unknown": unknown, "engine": CHAT_MODEL}
             except (AinaError, ValueError):
                 pass

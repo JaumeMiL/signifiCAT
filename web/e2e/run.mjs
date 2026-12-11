@@ -193,6 +193,23 @@ async function conversationLoop() {
   check(true, 'the nurse sentence becomes glosses and the avatar plays them in order');
   await shot(page, '06-conversa');
 
+  // The whole last sentence of the demo script: a sign-less word is spelled, the rest are signs, in order.
+  await page.fill('#nurse-text', "D'acord, no et donarem penicil·lina. Espera aquí, ara ve el metge.");
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => /D'ACORD.*PENICIL·LINA.*ESPERAR.*METGE.*VENIR/.test(document.querySelector('#nurse-glosses')?.textContent ?? ''));
+  check(await page.$eval('#nurse-glosses', (el) => [...el.querySelectorAll('.gloss.spelled')].some((g) => g.textContent === 'PENICIL·LINA')),
+    'a word without a sign is marked to be spelled');
+  check(/gloses/.test((await page.textContent('#timings')) ?? ''), 'the time of each step is on screen');
+  await page.waitForFunction(() => document.querySelector('.avatar-stage')?.dataset.avatar === 'idle', null, { timeout: 30000 });
+  check(true, 'the avatar signs the whole sentence and goes back to rest');
+
+  // Any sentence, not only the script: words of the dictionary become signs even without the AINA API.
+  await page.fill('#nurse-text', 'Demà cinema');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => /DEMÀ.*CINEMA/.test(document.querySelector('#nurse-glosses')?.textContent ?? ''));
+  check(true, 'a free sentence gives signs from the general dictionary');
+  await page.waitForFunction(() => document.querySelector('.avatar-stage')?.dataset.avatar === 'idle', null, { timeout: 20000 });
+
   check(errors.length === 0, `no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
   await browser.close();
 }
@@ -240,7 +257,7 @@ async function realCapture() {
 try {
   const server = run('uv', ['run', 'uvicorn', 'app.main:app', '--port', String(API_PORT)], {
     cwd: SERVER_DIR,
-    env: { ...process.env, PONT_DATA_DIR: dataDir, PONT_ALLOW_MOCK: '1' },
+    env: { ...process.env, PONT_DATA_DIR: dataDir, PONT_ALLOW_MOCK: '1', PONT_OFFLINE: '1', PONT_BUILD_LEXICON: '0' },
   });
   const web = run('npx', ['vite', '--host', '127.0.0.1'], {
     cwd: WEB_DIR,

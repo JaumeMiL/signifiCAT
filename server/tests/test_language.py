@@ -24,7 +24,10 @@ class FakeAina(AinaClient):
         self.calls.append(messages)
         if self.fail:
             raise AinaError("down")
-        return self.replies.get(messages[-1]["content"], "")
+        content = messages[-1]["content"]
+        if content.startswith("Frase:"):  # the synonyms call
+            return self.replies.get("SINONIMS", "{}")
+        return self.replies.get(content, "")
 
     def transcribe(self, audio, filename="audio.wav", content_type="audio/wav"):  # type: ignore[override]
         return "Espera aquí."
@@ -148,3 +151,56 @@ def test_demo_script_answers_with_ids_or_labels(dirs) -> None:
     assert body["engine"] == "demo"
     assert [g["label"] for g in body["glosses"]][:2] == ["D'ACORD", "PENICIL·LINA"]
     assert body["glosses"][1]["fingerspell"] is True
+
+
+def test_cat2gloss_looks_for_synonyms_before_spelling(dirs) -> None:
+    clips, signs_file = dirs
+    lexicon.save({"signs": {lexicon.plain(w): {"label": w.upper(), "sources": []}
+                            for w in ["preu", "samarreta", "quant", "fer", "prova"]}}, signs_file)
+    text = "Quant costa aquesta samarreta, Marta?"
+    fake = FakeAina({
+        text: json.dumps({"glosses": ["SAMARRETA", "QUANT", "COSTAR", "MARTA"], "spell": ["MARTA"]}),
+        "SINONIMS": json.dumps({"COSTAR": ["VALER", "PREU"]}),
+    })
+    body = make(fake, dirs).post("/api/cat2gloss", json={"text": text}).json()
+    assert [g["label"] for g in body["glosses"]] == ["SAMARRETA", "QUANT", "PREU", "MARTA"]
+    assert body["glosses"][2]["for"] == "COSTAR"
+    assert body["unknown"] == ["MARTA"]  # a name is spelled, not replaced
+    synonyms_call = fake.calls[1]
+    assert "COSTAR" in synonyms_call[-1]["content"] and "MARTA" not in synonyms_call[-1]["content"]
+
+
+def test_cat2gloss_keeps_spelling_when_no_synonym_has_a_sign(dirs) -> None:
+    text = "Prens xarop?"
+    fake = FakeAina({text: json.dumps({"glosses": ["TU", "XAROP", "PRENDRE"], "spell": []}),
+                     "SINONIMS": json.dumps({"XAROP": ["ELIXIR", "LIQUID DOLC"]})})
+    body = make(fake, dirs).post("/api/cat2gloss", json={"text": text}).json()
+    assert [g["label"] for g in body["glosses"]] == ["TU", "XAROP", "PRENDRE"]
+    assert body["glosses"][1]["fingerspell"] is True and body["unknown"] == ["XAROP"]
+
+
+def test_cat2gloss_skips_the_synonyms_call_when_everything_has_a_sign(dirs) -> None:
+    text = "Espera aquí."
+    fake = FakeAina({text: json.dumps({"glosses": ["ESPERAR", "AQUÍ"], "spell": []})})
+    make(fake, dirs).post("/api/cat2gloss", json={"text": text})
+    assert len(fake.calls) == 1
+
+
+def test_cat2gloss_signs_dictionary_words_even_if_the_model_wanted_to_spell_them(dirs) -> None:
+    text = "Vols un cafè amb llet, Marta?"
+    _, signs_file = dirs
+    lexicon.save({"signs": {lexicon.plain(w): {"label": w.upper(), "sources": []} for w in ["cafè", "llet", "voler"]}}, signs_file)
+    fake = FakeAina({text: json.dumps({"glosses": ["TU", "CAFÈ", "LLET", "MARTA", "VOLER"], "spell": ["CAFÈ", "LLET", "MARTA"]})})
+    body = make(fake, dirs).post("/api/cat2gloss", json={"text": text}).json()
+    assert [(g["label"], g["fingerspell"]) for g in body["glosses"]] == [
+        ("TU", False), ("CAFÈ", False), ("LLET", False), ("MARTA", True), ("VOLER", False)]
+
+
+def test_cat2gloss_drops_function_words_without_a_sign(dirs) -> None:
+    text = "Pots pagar amb targeta."
+    _, signs_file = dirs
+    lexicon.save({"signs": {lexicon.plain(w): {"label": w.upper(), "sources": []} for w in ["pagar", "targeta", "poder"]}}, signs_file)
+    fake = FakeAina({text: json.dumps({"glosses": ["TU", "TARGETA", "AMB", "PAGAR", "PODER"], "spell": []})})
+    body = make(fake, dirs).post("/api/cat2gloss", json={"text": text}).json()
+    assert [g["label"] for g in body["glosses"]] == ["TU", "TARGETA", "PAGAR", "PODER"]
+    assert body["unknown"] == []
