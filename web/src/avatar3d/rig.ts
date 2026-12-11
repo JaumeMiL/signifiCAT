@@ -39,6 +39,12 @@ export interface Rig {
   /** Mesh with facial blend shapes, if any. */
   face: THREE.Mesh | null;
   chest: THREE.Bone | null;
+  /** Last pose shown, per bone, for smoothing; and when it was shown. */
+  shown: Map<THREE.Bone, THREE.Quaternion>;
+  shownAt: number;
+  /** How fast each bone may follow its goal (1/s), and how far it may turn from rest (radians). */
+  speed: Map<THREE.Bone, number>;
+  limit: Map<THREE.Bone, number>;
   /** Height of the eyes and of the chest, for the camera. */
   eyeY: number;
   chestY: number;
@@ -107,15 +113,32 @@ function texture(loader: THREE.TextureLoader, name: string, color = false): THRE
 
 function dress(root: THREE.Object3D): THREE.Mesh | null {
   const loader = new THREE.TextureLoader();
-  const body = new THREE.MeshStandardMaterial({
+  // Relief from the normal maps, kept gentle: strong values read as plastic. Skin has a faint velvet sheen
+  // and a soft sheen of oil on the face; cloth has none.
+  const relief = new THREE.Vector2(0.55, 0.55);
+  const body = new THREE.MeshPhysicalMaterial({
     map: texture(loader, 'body_color.jpg', true),
-    roughness: 0.78,
+    normalMap: texture(loader, 'body_normal.jpg'),
+    normalScale: relief,
+    roughness: 0.74,
     metalness: 0,
+    sheen: 0.35,
+    sheenRoughness: 0.8,
+    sheenColor: new THREE.Color(0xffe2d2),
+    envMapIntensity: 0.45,
   });
-  const head = new THREE.MeshStandardMaterial({
+  const head = new THREE.MeshPhysicalMaterial({
     map: texture(loader, 'head_color.jpg', true),
-    roughness: 0.62,
+    normalMap: texture(loader, 'head_normal.jpg'),
+    normalScale: relief,
+    roughness: 0.5,
     metalness: 0,
+    sheen: 0.45,
+    sheenRoughness: 0.6,
+    sheenColor: new THREE.Color(0xffcfc0),
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.45,
+    envMapIntensity: 0.5,
   });
   // Eyelashes, eyebrows and hair strands: colour and alpha come from the same RGBA texture.
   const opacity = new THREE.MeshStandardMaterial({
@@ -158,14 +181,36 @@ export async function loadRig(): Promise<Rig> {
   const y = (o: THREE.Object3D | null, fallback: number) =>
     o ? o.getWorldPosition(new THREE.Vector3()).y : fallback;
   const headY = y(head, 160);
+  const sides = { left: sideRig(root, 'left'), right: sideRig(root, 'right') };
+  // Bigger bones move slower: arms like a body, fingers quick but never instant.
+  const speed = new Map<THREE.Bone, number>();
+  const limit = new Map<THREE.Bone, number>();
+  const deg = THREE.MathUtils.degToRad;
+  for (const s of Object.values(sides)) {
+    speed.set(s.upperArm.bone, 11);
+    speed.set(s.lowerArm.bone, 13);
+    speed.set(s.hand, 15);
+    limit.set(s.hand, deg(100));
+    s.fingers.forEach((chain, f) =>
+      chain.forEach((link, k) => {
+        speed.set(link.bone, 20);
+        // A finger joint bends up to ~95°; the thumb base and the knuckles a bit less.
+        limit.set(link.bone, deg(f === 0 ? (k === 0 ? 60 : 75) : k === 0 ? 90 : 100));
+      }),
+    );
+  }
   return {
     root,
     head,
     neck,
-    sides: { left: sideRig(root, 'left'), right: sideRig(root, 'right') },
+    sides,
     rest,
     face,
     chest,
+    shown: new Map(),
+    shownAt: -1,
+    speed,
+    limit,
     eyeY: headY + 0.06 * headY,
     chestY: y(chest, headY * 0.8),
   };
@@ -238,6 +283,18 @@ function idle(rig: Rig, seconds: number): void {
   }
 }
 
+/** Sets the face of the sentence (brows, eyes) and eases every other expression shape back to 0. */
+export function applyExpression(rig: Rig, shapes: Record<string, number>, amount: number): void {
+  const face = rig.face;
+  if (!face?.morphTargetDictionary || !face.morphTargetInfluences) return;
+  for (const [name, i] of Object.entries(face.morphTargetDictionary)) {
+    const short = name.slice(name.indexOf('.') + 1);
+    if (!short.startsWith('AK_') || short.startsWith('AK_09') || short.startsWith('AK_10')) continue;
+    const goal = (shapes[short] ?? 0) * amount;
+    face.morphTargetInfluences[i] += (goal - face.morphTargetInfluences[i]) * 0.15;
+  }
+}
+
 /** Sets the mouth blend shapes; every viseme not given goes back to 0. */
 export function applyMouth(rig: Rig, weights: Map<string, number>): void {
   const face = rig.face;
@@ -252,9 +309,12 @@ export function applyMouth(rig: Rig, weights: Map<string, number>): void {
 }
 
 /** Points the rig: arms, then hands, then fingers, each after its parent has moved. */
-export function applyTargets(rig: Rig, t: Targets, seconds = 0): void {
+export function applyTargets(rig: Rig, t: Targets, seconds = 0, headExtra = { nod: 0, shake: 0 }): void {
   for (const [bone, q] of rig.rest) bone.quaternion.copy(q);
   idle(rig, seconds);
+  if (rig.neck && (headExtra.nod || headExtra.shake)) {
+    rig.neck.quaternion.multiply(_q.setFromEuler(new THREE.Euler(headExtra.nod, headExtra.shake, 0)));
+  }
   rig.root.updateMatrixWorld(true);
   if (rig.head) {
     const e = new THREE.Euler(t.head.pitch, t.head.yaw, -t.head.roll * 0.5, 'YXZ');
@@ -271,5 +331,30 @@ export function applyTargets(rig: Rig, t: Targets, seconds = 0): void {
       chain.forEach((link, k) => aim(link.bone, link.child, hand.fingers[f][k], f === 0 && k === 0 ? 0.6 : 1)),
     );
   }
+  settle(rig, seconds);
   rig.root.updateMatrixWorld(true);
+}
+
+const _r = new THREE.Quaternion();
+
+/**
+ * Anatomy and inertia. Each joint stays within how far it can turn from rest, then moves towards its goal
+ * like a damped muscle: no jumps when a hand appears or a clip ends, no trembling from noisy tracking.
+ */
+function settle(rig: Rig, seconds: number): void {
+  const dt = rig.shownAt < 0 ? 1 : Math.min(0.1, Math.max(0, seconds - rig.shownAt));
+  rig.shownAt = seconds;
+  for (const [bone, rest] of rig.rest) {
+    const max = rig.limit.get(bone);
+    if (max !== undefined) {
+      const angle = rest.angleTo(bone.quaternion);
+      if (angle > max) bone.quaternion.copy(_r.copy(rest).slerp(bone.quaternion, max / angle));
+    }
+    const rate = rig.speed.get(bone);
+    const last = rig.shown.get(bone);
+    if (rate !== undefined && last && dt < 1) {
+      bone.quaternion.copy(last.slerp(bone.quaternion, 1 - Math.exp(-rate * dt)));
+    }
+    if (rate !== undefined) rig.shown.set(bone, bone.quaternion.clone());
+  }
 }

@@ -6,13 +6,15 @@
  * The container gets data-avatar="loading" | "idle" | "playing" | "error" and data-token, like the 2D one.
  */
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { AvatarPlayer, GlossToken } from '../contracts';
 import { clipLibrary } from '../avatar';
 import { resolve, type Clip } from '../avatar/clips';
 import { letterPart, plan, poseAt, signPart, totalMs, type Part, type Step } from '../avatar/player';
 import { clonePose, restPose, type Pose } from '../avatar/pose';
 import { mouthAt, visemes } from './mouth';
-import { applyMouth, applyTargets, loadRig, type Rig } from './rig';
+import { EXPRESSIONS, guessKind, type SentenceKind } from './face';
+import { applyExpression, applyMouth, applyTargets, loadRig, type Rig } from './rig';
 import { targets } from './targets';
 import './styles.css';
 
@@ -26,18 +28,22 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.9;
   renderer.domElement.className = 'avatar3d-canvas';
   container.append(renderer.domElement, credit);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(24, 1, 1, 2000);
   // Soft studio light: a warm key, a cool fill, a rim to separate the hands from the background.
-  scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x4a4f5a, 1.1));
-  const key = new THREE.DirectionalLight(0xfff3e6, 2.2);
+  // A soft studio around her: reflections and light from every side, as in a photo studio.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x4a4f5a, 0.25));
+  const key = new THREE.DirectionalLight(0xfff3e6, 1.7);
   key.position.set(120, 260, 260);
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
+  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.35);
   fill.position.set(-220, 120, 160);
   scene.add(fill);
   const rim = new THREE.DirectionalLight(0xffffff, 1.0);
@@ -52,6 +58,8 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   let timer = 0;
   let finish: (() => void) | null = null;
   let destroyed = false;
+  /** Kind of the sentence being signed, for the face (eyebrows, head). */
+  let sentence: SentenceKind = 'statement';
   /** The word being mouthed: its visemes, when it started and how long its sign lasts. */
   let word: { visemes: string[]; start: number; duration: number } | null = null;
   const credits = new Set<string>(['Avatar: Microsoft Rocketbox (MIT)']);
@@ -98,7 +106,11 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
     }
     if (rig) {
       const now = performance.now();
-      applyTargets(rig, targets(pose), now / 1000);
+      const face = EXPRESSIONS[sentence];
+      const on = container.dataset.avatar === 'playing' ? 1 : 0;
+      const shake = face.shake * on * Math.sin((now / 1000) * Math.PI * 2 * face.shakeHz);
+      applyTargets(rig, targets(pose), now / 1000, { nod: face.nod * on, shake });
+      applyExpression(rig, face.shapes, on);
       applyMouth(rig, word ? mouthAt(word.visemes, (now - word.start) / word.duration) : new Map());
     }
     renderer.render(scene, camera);
@@ -179,6 +191,9 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   return {
     async play(tokens: GlossToken[], options) {
       const mine = ++request;
+      // Lane C may say what kind of sentence this is; otherwise guess it from the glosses.
+      const said = (options as { sentence?: SentenceKind } | undefined)?.sentence;
+      sentence = said && said in EXPRESSIONS ? said : guessKind(tokens.map((t) => t.label || t.id));
       await Promise.all([library.ready, ready]);
       const parts: Part[] = [];
       const gaps: number[] = [];
