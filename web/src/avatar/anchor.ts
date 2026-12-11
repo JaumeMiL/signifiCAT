@@ -30,9 +30,13 @@ const HEAD_TALL = 0.8;
 const HEAD_RAISED = 0.1;
 const HEAD_AHEAD = 0.25;
 const FACE_DEPTH = 0.015;
-/** Metres from the head: surely there, and no longer there. */
-const NEAR_SURE = 0.03;
-const NEAR_BAND = 0.09;
+/**
+ * Metres from the head: there, and no longer near it. The band is wide because a signer leans
+ * and shifts the head towards the hand and a figure may only turn it: near the head, what counts
+ * is where the hand is from the nose.
+ */
+const NEAR_SURE = 0.06;
+const NEAR_BAND = 0.25;
 
 function point(track: ArrayLike<number>, index: number): Vec {
   return [track[index * 3], track[index * 3 + 1], track[index * 3 + 2]];
