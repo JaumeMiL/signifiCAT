@@ -5,6 +5,10 @@
  * leaves its hand short of the place: beside the head in every sign that touches the face.
  * The hand goes where the picture showed it, measured in shoulder widths from the middle of
  * the shoulders, and from the nose when the hand is at the head.
+ *
+ * Across and up are what the viewer sees, and they are kept. How far forward is the weakest
+ * part of a clip (it comes from bone lengths), and a shorter arm cannot go as far: the figure
+ * bends its arm as much as the signer did, and the depth follows from that.
  */
 import { handAnchor } from '../avatar/anchor';
 import { BODY, type PoseWorld } from '../avatar/pose';
@@ -31,6 +35,10 @@ export interface Reach {
   elbow: Vec;
 }
 
+function sub(a: Vec, b: Vec): Vec {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+}
+
 function point(track: ArrayLike<number>, index: number): Vec {
   return [track[index * 3], track[index * 3 + 1], track[index * 3 + 2]];
 }
@@ -48,6 +56,15 @@ export function reach(world: PoseWorld, side: 'left' | 'right'): Reach {
   const elbow = figure(point(world.body, side === 'left' ? BODY.leftElbow : BODY.rightElbow));
   const wrist = figure(point(world.body, side === 'left' ? BODY.leftWrist : BODY.rightWrist));
 
+  // As bent as the signer's arm: the same share of the full reach, with the picture position kept.
+  const span = Math.hypot(...sub(elbow, own)) + Math.hypot(...sub(wrist, elbow));
+  const [x, y, z] = sub(wrist, own);
+  if (span > 1e-6) {
+    const far = (Math.hypot(x, y, z) / span) * (FIGURE.upper + FIGURE.fore);
+    const flat = Math.hypot(x, y);
+    wrist[2] = own[2] + Math.sign(z) * Math.sqrt(Math.max(0, far * far - flat * flat));
+  }
+
   const anchor = handAnchor(world, side);
   const atHead: Vec = [
     FIGURE.nose[0] + anchor.offset[0],
@@ -58,6 +75,6 @@ export function reach(world: PoseWorld, side: 'left' | 'right'): Reach {
   return {
     shoulder: [side === 'left' ? 0.5 : -0.5, 0, 0],
     goal: [wrist[0] + (atHead[0] - wrist[0]) * k, wrist[1] + (atHead[1] - wrist[1]) * k, wrist[2] + (atHead[2] - wrist[2]) * k],
-    elbow: [elbow[0] - own[0], elbow[1] - own[1], elbow[2] - own[2]],
+    elbow: sub(elbow, own),
   };
 }

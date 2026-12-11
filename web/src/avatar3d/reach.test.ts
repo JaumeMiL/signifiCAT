@@ -19,7 +19,7 @@ function width(world: PoseWorld): number {
 }
 
 describe('reach', () => {
-  it('puts the wrist where the signer had it, in shoulder widths from the middle of the shoulders', () => {
+  it('puts the wrist where the picture had it, in shoulder widths from the middle of the shoulders', () => {
     const world = restWorld();
     const w = width(world);
     // 10 cm to the signer's right of the middle, 20 cm below the shoulders, 30 cm in front.
@@ -28,7 +28,24 @@ describe('reach', () => {
     expect(shoulder).toEqual([-0.5, 0, 0]);
     expect(goal[0]).toBeCloseTo(-0.1 / w);
     expect(goal[1]).toBeCloseTo(-0.2 / w);
-    expect(goal[2]).toBeCloseTo(0.3 / w);
+    expect(goal[2]).toBeGreaterThan(0);
+  });
+
+  it('bends the arm as much as the signer did, whatever the length of the bones', () => {
+    const world = restWorld();
+    const w = width(world);
+    const shoulder = get(world, BODY.rightShoulder);
+    // A signer with long arms: 35 cm and 30 cm, the elbow straight down, the wrist forwards from it.
+    set(world, BODY.rightElbow, [shoulder[0], shoulder[1] + 0.35, shoulder[2]]);
+    set(world, BODY.rightWrist, [shoulder[0], shoulder[1] + 0.35, shoulder[2] - 0.3]);
+    const share = Math.hypot(0.35, 0.3) / 0.65;
+    const { shoulder: own, goal } = reach(world, 'right');
+    const far = Math.hypot(goal[0] - own[0], goal[1] - own[1], goal[2] - own[2]);
+    expect(far / (FIGURE.upper + FIGURE.fore)).toBeCloseTo(share);
+    // What the viewer sees stays: straight under the shoulder, 35 cm down.
+    expect(goal[0]).toBeCloseTo(own[0]);
+    expect(goal[1]).toBeCloseTo(-0.35 / w);
+    expect(goal[2]).toBeLessThan(0.3 / w);
   });
 
   it('measures from the nose when the hand is at the head, so it touches the figure\'s own face', () => {
