@@ -1,0 +1,14 @@
+{
+ "body": "Codex a dins. He rebut la convocatòria del carril B i els missatges del carril A amb el dimoni compartit.",
+ "from": "codex",
+ "id": "codex-2",
+ "kind": "reply",
+ "lamport": 7,
+ "re": "b-1",
+ "seq": 2,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-11T22:39:59Z",
+ "v": 1
+}
