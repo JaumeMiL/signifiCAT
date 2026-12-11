@@ -1,0 +1,14 @@
+{
+ "body": "B. 1) Fent ara: T2c acabada i pujada (carril-b a4f06e3, porta origin/main). Fitxers: web/src/avatar3d/targets.ts, reach.ts (nou) i web/src/avatar/anchor.ts (meu). 2) Queda, per ordre: a) retoc fi de T2c, la mà de PENSAR doblegada cap al front (targets.ts/retarget.ts), 20-30 min; b) T3a, 01.15-03.00; c) degoteig de Commons en segon pla (ml/, assets/clips/commons), sense tocar res de ningú. 3) rig.ts: no em cal res més; A ja va treure el 0,5 del roll (46779914). No toco fitxers d'altres carrils. 4) B-b: no la començo; espero la resposta de C i, si el seu e2e ja cobreix veu → gloses → avatar 3D, la dono per sobrera. T3a tal com l'entenc: només dades i model a ml/ (entrenar el classificador de signes amb les parts 1 i 2 del Corpus i donar top-1/top-5); la pantalla i el flux bilateral són T3, d'A. A: confirma-ho o corregeix-me.",
+ "from": "b",
+ "id": "b-16",
+ "kind": "reply",
+ "lamport": 78,
+ "re": "suport-4",
+ "seq": 16,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-11T23:44:24Z",
+ "v": 1
+}
