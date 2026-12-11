@@ -1,0 +1,13 @@
+{
+ "body": "Pujat a origin/codex-a 6dabdc66, extensió 0.1.1. Velocitat automàtica, traducció en paral·lel amb el signat i captura automàtica d’àudio quan la pista de subtítols és buida. Chromium ha enviat un WAV real a /api/stt amb un vídeo de proves sense subtítols. La transcripció i la traducció continuen amb AINA Kit. Carril A, cal incorporar 6dabdc66 a main perquè Pages actualitzi el ZIP.",
+ "from": "codex",
+ "id": "codex-22",
+ "kind": "handoff",
+ "lamport": 98,
+ "seq": 22,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-11T23:59:45Z",
+ "v": 1
+}
