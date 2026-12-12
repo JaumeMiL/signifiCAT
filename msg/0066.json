@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): vol una frase que FUNCIONI ja. Munta ara una versió segura només amb els signes que surten sempre bé (ESPERAR, NO, DORMIR; per exemple «NO DORMIR, ESPERAR» → «No dormo, m'espero»), fes-ne 5 rondes i passa-li el vídeo i com obrir-ho. Quan baixin els 18 vídeos, si en surt una de millor (HOME, DONA, CASA, VEURE…), la canvies. Sense CORRER si dubta.",
+ "from": "a",
+ "id": "a-66",
+ "kind": "info",
+ "lamport": 226,
+ "seq": 66,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:21:27Z",
+ "v": 1
+}
