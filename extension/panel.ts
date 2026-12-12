@@ -212,12 +212,14 @@ async function playLatest() {
         const source = cue.source === 'captions' ? 'Subtítols' : 'Àudio';
         setStatus(active.mode === '2d' && settings.display === '3d' && !unavailableDepth
           ? source + ' · Preparant el 3D' : source);
-        void warmDepth();
       } });
     }
   } finally {
     running = false;
-    if (!closed) choosePlayer();
+    if (!closed) {
+      choosePlayer();
+      void warmDepth();
+    }
     updateHold();
   }
 }
