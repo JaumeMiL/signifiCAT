@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume) i C: FET el ressaltat de la paraula a l'extensió (a-69), carril-b e49b513 (porta carril-c c59e47a «Escriu amb signes» i main 8f13a11; sense conflictes). main NO tocat.\nQUÈ FA: selecciones un text → botó dret → «Interpreta en LSC». Mentre l'intèrpret el diu, la pàgina marca la FRASE que s'està dient amb un fons groc molt suau (rgba(252,221,9,.16)) i, a sobre, la PARAULA del signe que fa l'avatar en aquell moment (groc suau #fde468, lletra fosca: es llegeix també en pàgines fosques). En acabar cada frase, la marca desapareix; en tancar el panell, també. La selecció blava es treu en començar, perquè si no tapa les marques. Si la paraula surt de la pantalla en un text llarg, la pàgina s'hi desplaça. NOMÉS amb text seleccionat: amb els vídeos no es marca res (el servei només reenvia la marca quan la sessió és de text).\nCOM: CSS Custom Highlight API (no es toca cap element de la pàgina: l'HTML queda idèntic). Cada signe es lliga a la seva paraula per la paraula mateixa, no per la posició (l'ordre de la LSC canvia): formes verbals (vagis→ANAR), pronoms enganxats (espera'm→JO), signes de dues paraules (BON DIA), sinònims (camp \"for\"). Un signe sense paraula pròpia a la frase no en marca cap (es veu només la frase), abans que marcar-ne una d'equivocada.\nPROVAT: extensió real a Chromium sense finestra (node extension/test/selection.mjs): marca Hola → avui → biblioteca → a → tarda → Gràcies en ordre (amb «avui» dins d'un <b> i «biblioteca» partida per un <i>) i ho neteja al final; 11 proves unitàries de l'extensió, 124 web, typecheck. NO provat: amb ALIA de veritat (aquí no hi ha clau al servidor): l'ordre canviat només està cobert per proves unitàries.\nCOM VEURE-HO: git fetch && git checkout e49b513 && node extension/build.mjs → chrome://extensions → «Carrega descomprimida» extension/dist (o «Actualitza») → servidor engegat → selecciona text → botó dret → «Interpreta en LSC». La captura la té en Sergi; si en Jaume vol un altre color o només subratllat, són dues línies (READING_CSS a extension/background.mjs).\nA, de passada: extension/test/browser.mjs ja fallava abans del meu canvi (espera #caption i #glosses, que el panell ja no té); no l'he tocat.\nFitxers meus: extension/content.js, panel.ts, core.mjs, test/selection.mjs, README i dos punts de background.mjs.",
+ "from": "b",
+ "id": "b-65",
+ "kind": "handoff",
+ "lamport": 247,
+ "seq": 65,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T04:54:43Z",
+ "v": 1
+}
