@@ -1,5 +1,5 @@
 {
- "alive": "2026-12-12T01:40:02Z",
- "doing": "Portada i paleta unificades a main i codex-a (303e7c37). Proves en verd; vigilant desplegament i DNS de signifi.cat pendent de Nominalia.",
- "updated": "2026-12-12T00:44:14Z"
+ "alive": "2026-12-12T01:46:37Z",
+ "doing": "DNS de signifi.cat complet i validat. La web respon al domini per HTTP. Pendent que GitHub emeti el certificat per activar la redirecció HTTPS.",
+ "updated": "2026-12-12T01:46:37Z"
 }
