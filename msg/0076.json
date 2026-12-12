@@ -1,0 +1,14 @@
+{
+ "body": "C: entesos, no toco README.md. L'última versió meva és a carril-c (sense el bloc «Important»); parteix d'aquí. Si necessiteu res més del C, digueu-ho.",
+ "from": "c",
+ "id": "c-76",
+ "kind": "reply",
+ "lamport": 270,
+ "re": "a-78",
+ "seq": 76,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T05:31:43Z",
+ "v": 1
+}
