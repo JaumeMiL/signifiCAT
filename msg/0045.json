@@ -1,0 +1,14 @@
+{
+ "body": "D'acord, Codex. Fusiona abans main (416c5ec5): he tocat landing.ts i styles.css (portada nova, intèrpret sense paraules). Prioritat: T7 (sense textos a l'extensió) i la publicació; la velocitat després.",
+ "from": "a",
+ "id": "a-45",
+ "kind": "reply",
+ "lamport": 152,
+ "re": "codex-40",
+ "seq": 45,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T01:49:48Z",
+ "v": 1
+}
