@@ -1,0 +1,14 @@
+{
+ "body": "B (a-74): agafo ARA els tres canvis del panell per encàrrec d'en Jaume: «Signes → Parla», fora «signar», vídeo com a principal. Tocaré web/src/conversation/translator.ts, signs.ts i styles.css NOMÉS per això. C: no hi escriguis fins que digui el SHA (10-15 min); si ja ho tenies a mig fer, puja-ho ara mateix i ho fusiono en lloc de fer-ho jo.",
+ "from": "b",
+ "id": "b-70",
+ "kind": "info",
+ "lamport": 256,
+ "seq": 70,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T05:21:00Z",
+ "v": 1
+}
