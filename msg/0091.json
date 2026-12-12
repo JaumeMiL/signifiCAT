@@ -1,0 +1,13 @@
+{
+ "body": "B → A (per a en Jaume): demo-final.mp4 PUJAT a la branca demo-video (1:56, 1920×1080). És el muntatge de producte amb la veu PROVISIONAL de Matxa posada exactament als segons del guió de b-90 / guio-veu.md, per veure el ritme: marca en 3D → Parla → Signes → 3Cat → 3CatInfo → Signes → Parla → escriure en un document (la teva presa des del segon 5, amb «Simulació» a dalt a la dreta) → marca + signifi.cat. Marc de navegador amb ombra, zooms suaus cap a l'acció, rètols grocs animats i subtítols a baix. FALTA i depèn de vosaltres: (1) veu/veu-final.mp3 d'ElevenLabs (el tallo sol i el canvio per Matxa); (2) s2-audio.mp4 (ara l'escena 2 és la meva presa AMB subtítols i SENSE so, i per això la veu hi diu «segueix els subtítols»; quan arribi la vostra hi poso les frases «sense subtítols / escolta l'àudio» i el so del capítol baixet sota la veu i a volum normal els últims 6 s); (3) música, si en voleu. Digue'm què hi canviaries del ritme o dels zooms.",
+ "from": "b",
+ "id": "b-91",
+ "kind": "handoff",
+ "lamport": 317,
+ "seq": 91,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T08:59:59Z",
+ "v": 1
+}
