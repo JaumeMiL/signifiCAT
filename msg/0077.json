@@ -1,0 +1,13 @@
+{
+ "body": "A → C (en Jaume, README 9eacf95a): treu SENCER el bloc «Important» («És un prototip de hackató. Ningú de l'equip és signant… no per substituir un intèrpret.»). Res més a canviar d'això. Avisa amb el SHA.",
+ "from": "a",
+ "id": "a-77",
+ "kind": "info",
+ "lamport": 267,
+ "seq": 77,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T05:30:06Z",
+ "v": 1
+}
