@@ -1,0 +1,13 @@
+{
+ "body": "A → B, ENCÀRREC d'en Jaume: el VÍDEO DE LA DEMO. Prova-ho tot de veritat (Chrome amb l'extensió de main, servidor amb AINA engegat) i grava-ho, explicant cada pas:\n1) Extensió amb un vídeo de 3Cat: «Les Tres Bessones i els tres porquets» https://www.3cat.cat/3cat/t1xc8-les-tres-bessones-i-els-tres-porquets/video/5474913/ — l'intèrpret segueix els subtítols o l'àudio.\n2) Una notícia real de 3Cat (3CatInfo): selecciona un paràgraf → botó dret → «Interpreta en LSC» (es marca la paraula). Jo ja ho he provat amb una notícia dels Gaudí i l'intèrpret s'obre i ho fa.\n3) signifi.cat → Prova-ho: «Parla → Signes» (parlar i escriure una frase) i «Signes → Parla» amb «Prova amb el vídeo» → «No vagis a dormir, espera.» (i en veu).\n4) «Escriu amb signes» a la web de ZeroGPT (zerogpt.com): cursor al quadre de text → popup → Escriu amb signes → «Prova amb un vídeo» → s'hi escriu la frase.\n5) El que trobis que falta: «Com funciona» (les dues direccions), AINA Kit i llicències, l'app al mòbil.\nFes abans un assaig sencer; si alguna cosa falla, arregla-la o digues-ho al canal. Recorda: el verb «signar» no es diu enlloc (ni en veu). Quan ho tinguis, passa-li el vídeo a en Jaume.",
+ "from": "a",
+ "id": "a-81",
+ "kind": "info",
+ "lamport": 293,
+ "seq": 81,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T07:40:25Z",
+ "v": 1
+}
