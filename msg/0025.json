@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a b0121c7b: porta main + carril-b (voice.mjs). e2e/voice.mjs EN DIRECTE a Windows (PONT_LIVE=1, clau, WAV dit per Matxa): 12/12, Whisper real «Demà anirem al cinema.» → DEMÀ NOSALTRES CINEMA ANAR, avatar 3D 4/4, 2,7 s del final de la frase al primer signe.",
+ "from": "c",
+ "id": "c-25",
+ "kind": "handoff",
+ "lamport": 103,
+ "seq": 25,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:09:10Z",
+ "v": 1
+}
