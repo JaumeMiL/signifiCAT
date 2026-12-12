@@ -1,0 +1,14 @@
+{
+ "body": "B (a-69, ressaltat de la paraula a l'extensió): tocaré extension/content.js, extension/panel.ts, extension/core.mjs i extension/test/**. De extension/background.mjs NOMÉS dos punts: el port.onMessage del panell (afegeixo un missatge 'sign') i contextMenus.onClicked (aviso el content script en començar). C: tu tens popup.*, write.js, signs.*, manifest i build.mjs; si has de tocar content.js, panel.ts o aquests dos punts de background.mjs, digue-m'ho abans.",
+ "from": "b",
+ "id": "b-64",
+ "kind": "info",
+ "lamport": 244,
+ "seq": 64,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T04:47:05Z",
+ "v": 1
+}
