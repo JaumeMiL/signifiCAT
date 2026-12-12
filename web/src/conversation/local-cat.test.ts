@@ -20,6 +20,7 @@ describe('glossesToCatalanLocal (signifi.cat, no ALIA)', () => {
     [['NIT', 'NO', 'DORMIR', 'PENSAR'], 'A la nit, no vagis a dormir, pensa.'],
     [['ESPERAR'], 'Espera.'],
     [['ESCAPAR'], 'Escapa’t.'],
+    [['HOME', 'JUGAR', 'BITLLES'], "L'home juga les bitlles."],
     [['SÍ'], 'Sí.'],
     [['NO'], 'No.'],
     [['PORTA', 'BLAU'], 'La porta blava.'],

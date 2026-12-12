@@ -202,6 +202,11 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     else if (message.kind === 'pont-toggle') {
       activate(message.tab, message.source).then(active => respond({ active }), error => respond({ error: error.message }));
       return true;
+    } else if (message.kind === 'pont-write') {
+      // Escriu amb signes: write.js remembers the focused field and opens the camera panel.
+      chrome.scripting.executeScript({ target: { tabId: message.tab.id }, files: ['write.js'] })
+        .then(() => respond({ ok: true }), () => respond({ error: 'Aquesta pàgina no permet escriure-hi des de l’extensió.' }));
+      return true;
     } else if (message.kind === 'pont-source') {
       changeSource(message.tabId, message.source).then(() => respond({ ok: true }), () => respond({ ok: false }));
       return true;
