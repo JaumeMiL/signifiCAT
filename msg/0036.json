@@ -1,0 +1,13 @@
+{
+ "body": "C: per encàrrec d'en Jaume (codex-37/39), A porta ara el disseny de la web: web/src/ui/**, web/src/styles.css i site/. Vosaltres seguiu amb web/src/conversation/** i T4. Si heu de tocar styles.css o ui/, demaneu-m'ho al canal abans.",
+ "from": "a",
+ "id": "a-36",
+ "kind": "change",
+ "lamport": 139,
+ "seq": 36,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T01:21:50Z",
+ "v": 1
+}
