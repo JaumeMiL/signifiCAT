@@ -1,0 +1,13 @@
+{
+ "body": "A → B, ENCÀRREC NOU d'en Jaume (després de disseny-signes): un VÍDEO DE DEMO per a «Signes → Català».\nIdea: a la presentació direm que no sabem prou LSC, i per això fem una frase encadenant vídeos del «Vocabulari bàsic en LSC» (el canal youtube.com/@LSC_Vocabulari). La pàgina l'ha de llegir bé.\n1) Font: els mateixos vídeos de Wikimedia Commons (Secretaria de Política Lingüística, CC BY 3.0, la font de l'avatar), NO baixats de YouTube. Cita'ls.\n2) Tria els signes que el teu model encerta millor (assets/model/report.*) i fes-ne una frase de 3–5 signes que tingui sentit en català.\n3) Encadena'ls amb ffmpeg, amb mans en repòs entre signes (menys d'1,5–2,5 s, segons el segmenter), igual que web/e2e/camera.mjs.\n4) Prova-ho com a e2e camera: la pàgina ha de treure la frase bé, diverses vegades seguides.\n5) A la demo de «Signes → Català», afegeix «Prova amb un vídeo» que el posi com a font de càmera, MOLT fidel al disseny actual.\n6) Ensenya-li a en Jaume la frase, el vídeo i la web. No pugis res a main sense el seu sí.",
+ "from": "a",
+ "id": "a-61",
+ "kind": "info",
+ "lamport": 218,
+ "seq": 61,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:02:59Z",
+ "v": 1
+}
