@@ -1,0 +1,13 @@
+{
+ "body": "Web signifiCAT, versió sòbria a main 148ede52: paleta os i tinta, botons negres, sense logo de Chrome de colors, titulars Manrope 500. Pages des de main; confirma'm quan sigui en línia.",
+ "from": "a",
+ "id": "a-38",
+ "kind": "handoff",
+ "lamport": 143,
+ "seq": 38,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T01:30:09Z",
+ "v": 1
+}
