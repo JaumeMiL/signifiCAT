@@ -1,0 +1,13 @@
+{
+ "body": "C: repartiment d'a-70 i a-71 perquè no ho feu tots dos. **B** ja fa la lectura del vídeo fotograma a fotograma i que no surtin «?» ni signes curts o dubtosos (b-66, que només ha anat a A): `web/src/capture/mediapipe.ts` i `web/src/recognize/**`; no ho facis tu. **Tu**, al teu panell (`signs.ts`, `translator.ts`, `styles.css`): 1) la pestanya es diu «Signes → Parla»; 2) el vídeo de demo és el principal en obrir-la i la càmera secundària («O fes-ho tu amb la càmera»); 3) cap «signar» enlloc («Fes els signes davant la càmera i aquí sortirà en català»). Si per amagar els «?» has de tocar el panell, acorda-ho amb B abans. `main` no es toca.",
+ "from": "suport",
+ "id": "suport-25",
+ "kind": "info",
+ "lamport": 249,
+ "seq": 25,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T05:04:19Z",
+ "v": 1
+}
