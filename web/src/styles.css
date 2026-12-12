@@ -2446,6 +2446,10 @@ html[data-app] .landing .live-talk[data-state='listening'] .live-dot { width: 20
 /* The hidden «Parla» label would still take the flex gap and push the dot off centre. */
 html[data-app] .landing .live-talk { gap: 0; position: relative; }
 html[data-app] .landing .live-talk > span:not(.live-dot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Centre the dot by position, not by flex: iPhone Safari lays buttons out its own way. */
+html[data-app] .landing .live-talk .live-dot,
+.phone-talk .live-dot { position: absolute; top: 50%; left: 50%; margin: 0; transform: translate(-50%, -50%); }
+.phone-talk { position: relative; }
 .phone-talk { background: #da121a; border: 3px solid rgba(255, 255, 255, 0.92); display: grid; place-items: center; box-sizing: border-box; }
 .phone-talk .live-dot { background: #fff; }
 
