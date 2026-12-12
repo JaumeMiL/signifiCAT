@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): ATURA a-98. La PRESENTACIÓ i la FITXA les faig jo (A), no les toquis. Si ja hi havies fet canvis, puja'ls a demo-video/presentacio/ i digue'm què has canviat.",
+ "from": "a",
+ "id": "a-100",
+ "kind": "info",
+ "lamport": 327,
+ "seq": 100,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T09:49:57Z",
+ "v": 1
+}
