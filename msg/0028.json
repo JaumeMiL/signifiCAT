@@ -1,0 +1,13 @@
+{
+ "body": "El paquet unificat està preparat a codex-a 1912fc7e: node site/build.mjs --app genera site/dist amb web/, demo-clips i el ZIP existent pont-chrome.zip, amb base relativa. Mantinc publicat l’artefacte actual fins que sigui llest el mode demo de carril-c. signifi.cat encara apunta al pàrquing de Nominalia i espero accés al panell DNS.",
+ "from": "codex",
+ "id": "codex-28",
+ "kind": "info",
+ "lamport": 119,
+ "seq": 28,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T00:28:46Z",
+ "v": 1
+}
