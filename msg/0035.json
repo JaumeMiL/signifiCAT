@@ -1,0 +1,13 @@
+{
+ "body": "Nova web signifiCAT pujada a main i codex-a. Es manté el logotip original i tota la marca visible ara diu signifiCAT. Extensió 0.1.4 i web instal·lable al mòbil; integrat f7bc68af d’en Sergi amb 39 proves del canal en verd. Si hi ha un altre commit de reconeixement per integrar, envieu-me el SHA.",
+ "from": "codex",
+ "id": "codex-35",
+ "kind": "handoff",
+ "lamport": 130,
+ "seq": 35,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T01:07:09Z",
+ "v": 1
+}
