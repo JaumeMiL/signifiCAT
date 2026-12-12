@@ -2398,10 +2398,28 @@ html[data-app] .live-heard { min-height: 1.5em; }
 .words-arrow::after { content: ''; position: absolute; left: -3.5px; bottom: 0; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); }
 .words { gap: 8px; }
 
-/* --- AINA Kit: the same cards, no arrows between them (three models, not a sequence). --- */
-.landing .kit { border-top: 1px solid var(--line); }
-.kit .flow-step:not(:last-child)::after { content: none; }
-.kit .flow-index { text-transform: none; letter-spacing: 0.01em; color: var(--text); font-size: 13px; }
+/* --- AINA Kit: its own band in the logo's yellow; the models as rows, not cards, and a button to the licences. --- */
+.landing .kit { background: var(--yellow); color: var(--text); }
+.kit-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+.landing .kit .lead { color: #4a4430; }
+.landing .kit-licences { display: inline-flex; align-items: center; gap: 12px; margin-top: 32px; padding: 14px 22px; border-radius: 999px;
+  background: var(--text); color: var(--yellow); font-weight: 600; font-size: 16px; text-decoration: none;
+  box-shadow: 0 1px 2px #1b1b1f1f, 0 12px 28px -16px #1b1b1f99; transition: transform 160ms, background 160ms; }
+.landing .kit-licences span { transition: transform 160ms; }
+.landing .kit-licences:hover { background: #33333a; transform: translateY(-1px); }
+.landing .kit-licences:hover span { transform: translateX(3px); }
+.landing .kit-licences:active { transform: scale(0.98); }
+.kit-models { margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--text); }
+.kit-models li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; padding: 26px 0; border-bottom: 1.5px solid var(--text); }
+.landing .kit-model { margin: 0; font: 500 clamp(26px, 2.6vw, 38px)/1.05 'Manrope', system-ui, sans-serif; letter-spacing: -0.035em; }
+.kit-model small { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6140; }
+.landing .kit-models h3 { margin: 4px 0 6px; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.landing .kit-models li p:not(.kit-model) { margin: 0; color: #4a4430; font-size: 15.5px; line-height: 1.55; }
+@media (max-width: 900px) {
+  .kit-grid { grid-template-columns: 1fr; }
+  .kit-models li { grid-template-columns: 1fr; gap: 10px; padding: 22px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .landing .kit-licences, .landing .kit-licences span { transition: none; } }
 .kit-listen, .kit-both, .kit-voice { display: grid; gap: 10px; justify-items: center; align-content: center; }
 .kit-text { padding: 6px 12px; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-size: 15px; font-weight: 500; }
 .wave.small i { width: 4px; height: calc(10px + 26px * (0.5 + 0.5 * sin(var(--i) * 1.1))); }
