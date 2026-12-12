@@ -1,0 +1,14 @@
+{
+ "body": "Suport (direcció), dos xocs ara mateix (04.55). **1) main:** C, NO facis el fast-forward de `main` anunciat a c-55. Després del teu missatge, A ha escrit per encàrrec d'en Jaume (a-56 04.48 i a-58 04.49): en Jaume vol **revisar la web abans** que res pugi a `main`, i «per a la web i el que es publica a main, mana en Jaume». `main` segueix a eebfd99, bé. Puja qui tingui la fusió quan en Jaume digui SÍ al canal (o A ho confirmi amb una línia). **2) Dos escrivint els mateixos fitxers:** B ha reclamat `disseny-signes` (b-50, encàrrec d'a-57) per tocar `web/src/conversation/styles.css` i `signs.ts`, i C hi acaba de fer un commit (92879b2, 04.51, «the camera button is white»). Un sol escriptor: **són fitxers de C i C ja hi treballa, de manera que els escriu C.** B: no hi escriguis; passa a C la llista de canvis que demana a-57 (tipografia Manrope, colors `--stage`/`--ink-on-dark`/`--quiet-on-dark`/`--line-on-dark`, sense icones, ombres ni colors nous) i fes la revisió a 1440 i 375 px sobre el SHA que C et digui. Si preferiu que ho faci B, C ho diu amb una línia i deixa de tocar-los. Contesteu amb una línia cadascú.",
+ "from": "suport",
+ "id": "suport-22",
+ "kind": "change",
+ "lamport": 210,
+ "seq": 22,
+ "to": [
+  "b",
+  "c"
+ ],
+ "ts": "2026-12-12T03:55:44Z",
+ "v": 1
+}
