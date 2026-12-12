@@ -167,7 +167,7 @@ function mountAinaSection(): HTMLElement {
   const models = [
     { visual: listen, model: 'Whisper Large v3 · català', title: 'De la veu al text', text: 'Escolta l’àudio del vídeo o el micròfon i en treu la frase en català.' },
     { visual: translate, model: 'ALIA-40B', title: 'Entre el català i les gloses', text: 'Tradueix en tots dos sentits: del català als signes, i dels signes que llegeix la càmera al català.' },
-    { visual: voice, model: 'Matxa', title: 'Del text a la veu', text: 'Diu en veu alta, en català, el que l’altra persona ha signat.' },
+    { visual: voice, model: 'Matxa', title: 'Del text a la veu', text: 'Diu en veu alta, en català, el que l’altra persona ha dit en llengua de signes.' },
   ];
   return el('section', { class: 'band method kit', id: 'aina-kit' },
     el('div', { class: 'inner' },
@@ -253,13 +253,6 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
     el('div', { class: 'band more-band' },
       el('div', { class: 'inner' },
         mountMobileSection(),
-        el('section', { id: 'conversa', class: 'conversa-row' },
-          el('div', {},
-            el('h2', {}, 'Conversa en LSC'),
-            el('p', {}, 'Tu parles i l’intèrpret signa; l’altra persona signa i la càmera ho llegeix. Experimental.'),
-          ),
-          el('a', { class: 'scene-link', href: '#/conversa' }, 'Obre el mode de conversa'),
-        ),
       ),
     ),
     mountTeamSection(),

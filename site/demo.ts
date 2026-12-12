@@ -83,7 +83,7 @@ async function sign(kind: 'sample' | 'mic', speechEnd: number | null = null) {
   const onToken = (index: number) => {
     if (run !== current || index < 0) return;
     Array.from(glosses.children, (node, i) => node.toggleAttribute('data-current', i === index));
-    hints.textContent = using2D ? 'Signant amb l’avatar 2D.' : 'Signant en LSC.';
+    hints.textContent = using2D ? 'Ho diu en llengua de signes amb l’avatar 2D.' : 'Ho diu en llengua de signes catalana.';
     if (counted) return;
     counted = true;
     record({

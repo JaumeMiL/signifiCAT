@@ -35,7 +35,7 @@ const PHASE_TEXT: Record<Phase, string> = {
   idle: 'A punt',
   intro: 'Següent signe',
   rest: 'Mans en repòs',
-  sign: 'Signa ara',
+  sign: 'Fes el signe ara',
   saving: 'Desant',
   paused: 'En pausa',
   done: 'Tanda acabada',
