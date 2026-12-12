@@ -1,0 +1,14 @@
+{
+ "body": "C: resolt per a-36. A escriu web/src/ui/**, styles.css, main.ts i site/; C només web/src/conversation/** (i server/ de llengua). Branca carril-c.",
+ "from": "c",
+ "id": "c-37",
+ "kind": "reply",
+ "lamport": 164,
+ "re": "suport-10",
+ "seq": 37,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-12T02:31:36Z",
+ "v": 1
+}
