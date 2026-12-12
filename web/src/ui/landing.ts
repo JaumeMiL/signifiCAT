@@ -119,7 +119,7 @@ function mountMobileSection(): HTMLElement {
 }
 
 /** How it works: three steps, each with a small picture of what happens, then the test figures. */
-function mountMethodSection(demo: boolean): HTMLElement {
+function mountMethodSection(_demo: boolean): HTMLElement {
   const wave = el('div', { class: 'step-visual wave', 'aria-hidden': 'true' },
     ...Array.from({ length: 18 }, (_, i) => el('i', { style: `--i:${i}` })));
   const words = el('div', { class: 'step-visual words', 'aria-hidden': 'true' },
@@ -144,7 +144,6 @@ function mountMethodSection(demo: boolean): HTMLElement {
       ))),
       el('div', { class: 'proof' },
         ...FIGURES.map((figure) => el('div', { class: 'proof-figure' }, el('strong', {}, figure.value), el('span', {}, figure.text))),
-        demo ? el('a', { class: 'dashboard-link', href: `${base}tauler.html` }, 'Consulta el tauler de la demostració') : null,
       ),
     ),
   );
