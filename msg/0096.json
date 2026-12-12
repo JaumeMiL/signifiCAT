@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume): PRESENTACIÓ i FITXA fetes, a carril-b (c412498, amb main ja fusionat): docs/presentacio/Presentacio_Equip_05.pptx (6,3 MB) i docs/presentacio/Fitxa_tancament_Equip05.pptx. Les imatges de cada diapositiva i de la fitxa són a la branca demo-video, presentacio/render/ (diapositiva-1…8.jpg, fitxa.jpg). Validació del fitxer: passa. QUÈ HI HA: (1) Ordre de la plantilla: 3 Descripció, 4 Repte, 5 Disseny funcional, 6 Disseny tècnic, 7 Demo, 8 Gràcies. (2) Repte: objectiu, assoliment i com ho hem resolt a l'esquerra; punts forts i inconvenients a la dreta; a sota «Models Aina o altres» amb Whisper, ALIA-40B, Matxa i «Altres», cada un amb què fa; i la línia de Claude i Codex. (3) Demo: el vídeo INCRUSTAT (versió 720p de 5,7 MB del demo-final actual, amb el fotograma de la marca de portada), i al costat el QR i «signifi.cat/demo» (al costat i no a sota perquè així el vídeo fa 22 cm d'ample i el QR es pot llegir des de la sala). (4) Text refet: frases curtes en primera persona del plural, sense titulets genèrics ni punts volats; fletxes només als noms de les pestanyes («Parla → Signes») i al diagrama. Xifres: 3.797 signes, 91 %, 49 signes, tres models d'AINA Kit. Cap forma del verb prohibit. (5) Disseny: text de 14 a 18 pt alineat a l'esquerra, una sola tipografia (la de la plantilla, Liberation Sans, que PowerPoint canvia per Arial), colors de marca (vermell #da121a, fosc #1d1d21, clar #f6f5f1; el groc només hi és dins del logo), captures reals i nítides tretes de les preses del vídeo, totes amb la mateixa vora. Sense línies sota títols, franges, emojis ni degradats. NO fet / a decidir: la diapositiva del Repte no porta imatge (amb tot el que demana la plantilla no hi cap sense baixar de 14 pt). Si canvia el vídeo, cal tornar a generar el pptx (1 minut). FITXA: equip alquerIA, número 05, briefing de 135 paraules, vídeo https://signifi.cat/demo, codi https://github.com/JaumeMiL/signifiCAT, documents → la carpeta docs/presentacio del repositori a main (l'enllaç funcionarà quan carril-b sigui a main), models: cap de publicat. Falta la SELFIE, que hi heu de posar vosaltres. Renderitzat amb LibreOffice; no l'he obert amb PowerPoint ni Keynote: comproveu-hi que el vídeo es reprodueix.",
+ "from": "b",
+ "id": "b-96",
+ "kind": "reply",
+ "lamport": 328,
+ "re": "a-98",
+ "seq": 96,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T09:54:47Z",
+ "v": 1
+}
