@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>signifiCAT · Presentació</title>
+  <meta name="description" content="La presentació de signifiCAT a l’AINA Hack 2026: l’intèrpret entre el català i la llengua de signes catalana." />
+  <meta name="theme-color" content="#1d1d21" />
+  <meta property="og:title" content="signifiCAT · Presentació" />
+  <meta property="og:description" content="Un pont entre el català i la llengua de signes. Equip 5 · alquerIA, AINA Hack 2026." />
+  <meta property="og:image" content="https://signifi.cat/slides/d-2.jpg" />
+  <link rel="icon" href="../brand/simbol.svg" type="image/svg+xml" />
+  <style>
+    @font-face { font-family: Manrope; src: url('../fonts/manrope.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+    :root { --stage: #1d1d21; --ink: #f6f5f1; --muted: #a3a3a8; --line: rgba(246,245,241,.14); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--stage); color: var(--ink); font-family: Manrope, system-ui, sans-serif; }
+    ::selection { background: #fcdd09; color: #1d1d21; }
+    header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px clamp(16px, 5vw, 64px); background: rgba(29,29,33,.9); backdrop-filter: blur(10px); }
+    header img { height: 28px; display: block; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; border: 1px solid var(--line); padding: 8px 15px; border-radius: 999px; white-space: nowrap; }
+    nav a:hover { background: rgba(246,245,241,.08); }
+    nav a:focus-visible { outline: 2px solid #fcdd09; outline-offset: 2px; }
+    main { display: flex; flex-direction: column; align-items: center; gap: clamp(16px, 2.4vw, 28px); padding: 24px clamp(16px, 5vw, 64px) 64px; }
+    h1 { margin: 12px 0 8px; font-size: clamp(30px, 4.2vw, 54px); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; text-align: center; }
+    h1 span { color: var(--muted); }
+    figure { position: relative; margin: 0; width: min(1200px, 100%); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.4); }
+    figure img { display: block; width: 100%; height: 100%; }
+    figure video { position: absolute; left: 16.48%; top: 19.03%; width: 67.05%; height: 67.35%; background: #000; object-fit: contain; }
+    p { margin: 8px 0 0; color: var(--muted); font-size: 15px; text-align: center; }
+    p a { color: var(--ink); }
+    @media (max-width: 560px) { nav a.try { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../" aria-label="signifiCAT, inici"><img src="../brand/significat-blanc.svg" alt="signifiCAT" /></a>
+    <nav>
+      <a href="signifiCAT-presentacio.pptx" download>PowerPoint</a>
+      <a href="signifiCAT-presentacio.pdf">PDF</a>
+      <a class="try" href="../#/demo">Prova-ho</a>
+    </nav>
+  </header>
+  <main>
+    <h1>La presentació <span>de signifiCAT.</span></h1>
+    <figure><img src="d-1.jpg" alt="Aina Hack 2026, 2a edició, 11 i 12 de desembre de 2026" /></figure>
+    <figure><img src="d-2.jpg" alt="signifiCAT, Equip 5 · alquerIA: Sergi Adrover, Jaume Mora i Irene Pumares" loading="lazy" /></figure>
+    <figure><img src="d-3.jpg" alt="Descripció del projecte: ningú no s’hauria de quedar fora d’una conversa per ser sord o mut" loading="lazy" /></figure>
+    <figure><img src="d-4.jpg" alt="Repte: que una persona sorda i una oient s’entenguin en català, en temps real" loading="lazy" /></figure>
+    <figure><img src="d-5.jpg" alt="Disseny tècnic: les cadenes Parla → Signes i Signes → Parla, amb els models d’AINA Kit en vermell" loading="lazy" /></figure>
+    <figure><img src="d-6.jpg" alt="Disseny funcional: Parla → Signes, Signes → Parla, extensió de Chrome i Escriu amb signes" loading="lazy" /></figure>
+    <figure>
+      <img src="d-7.jpg" alt="Demo" loading="lazy" />
+      <video controls playsinline preload="none" poster="../demo/poster.jpg" aria-label="Vídeo de la demo">
+        <source src="../demo/signifiCAT-demo.mp4" type="video/mp4" />
+      </video>
+    </figure>
+    <figure><img src="d-8.jpg" alt="Moltes gràcies! signifi.cat · github.com/JaumeMiL/signifiCAT" loading="lazy" /></figure>
+    <p>Equip 5 · alquerIA · AINA Hack 2026 · <a href="../demo/">Vídeo de la demo</a> · <a href="https://github.com/JaumeMiL/signifiCAT">GitHub</a></p>
+  </main>
+</body>
+</html>

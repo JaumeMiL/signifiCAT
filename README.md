@@ -7,10 +7,12 @@
   </a>
 </p>
 
-<p align="center"><strong>Del català a la llengua de signes catalana, i de tornada.</strong></p>
+<p align="center"><strong>Un pont entre el català i la llengua de signes.</strong></p>
 
 <p align="center">
   <a href="https://signifi.cat/"><strong>signifi.cat</strong></a> ·
+  <a href="https://signifi.cat/demo/">Vídeo</a> ·
+  <a href="https://signifi.cat/slides/">Presentació</a> ·
   <a href="#què-fa">Què fa</a> ·
   <a href="#com-funciona">Com funciona</a> ·
   <a href="#posada-en-marxa">Posada en marxa</a> ·
@@ -25,12 +27,23 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/web.png" alt="La web de signifiCAT: un intèrpret virtual tradueix al català els subtítols i el text seleccionat" width="900">
+  <img src="docs/img/web.png" alt="La web de signifiCAT: «Un pont entre el català i la llengua de signes», amb l’intèrpret virtual interpretant el text seleccionat d’un tràmit" width="900">
 </p>
 
 signifiCAT és un intèrpret virtual entre el català i la llengua de signes catalana (LSC). Parles o escrius en català i un avatar en 3D ho fa en LSC. Fas els signes davant la càmera i surt en català, escrit i en veu. Funciona a la web, en una extensió de Chrome per a qualsevol vídeo o pàgina, i com a app al mòbil.
 
 L'hem fet a l'[AINA Hack 2026](https://eurecat.org/calendari/aina-hack-2026/) amb els models d'[AINA Kit](#models-daina-kit).
+
+## Vídeo i presentació
+
+<p align="center">
+  <a href="https://youtu.be/Lcph9hB7Hy0"><img src="web/public/slides/d-7.jpg" alt="La diapositiva de la demo: el vídeo de signifiCAT a YouTube" width="440"></a>
+  &nbsp;
+  <a href="https://signifi.cat/slides/"><img src="web/public/slides/d-2.jpg" alt="La presentació de signifiCAT: Equip 5 · alquerIA" width="440"></a>
+</p>
+
+- **Vídeo de la demo** (1:56): [YouTube](https://youtu.be/Lcph9hB7Hy0) · [signifi.cat/demo](https://signifi.cat/demo/)
+- **Presentació**: [signifi.cat/slides](https://signifi.cat/slides/) · [PowerPoint](web/public/slides/signifiCAT-presentacio.pptx) · [PDF](web/public/slides/signifiCAT-presentacio.pdf)
 
 
 ## Què fa
@@ -42,6 +55,10 @@ L'hem fet a l'[AINA Hack 2026](https://eurecat.org/calendari/aina-hack-2026/) am
 | **Extensió de Chrome** | L'intèrpret apareix al costat de qualsevol vídeo de YouTube, TikTok o 3Cat, a partir dels subtítols o de l'àudio. Amb el botó dret, també interpreta el text que seleccionis en qualsevol web i marca la paraula que s'està dient. |
 | **Escriu amb signes** | A l'extensió: poses el cursor en un camp de text de qualsevol web, fas els signes davant la càmera i s'hi escriu en català. Sense servidor: tot passa al navegador. |
 | **App al mòbil** | La web s'instal·la a la pantalla d'inici i s'obre directament a l'intèrpret. |
+
+<p align="center">
+  <img src="docs/img/extensio-3cat.jpg" alt="L’extensió de Chrome sobre un capítol de Les Tres Bessones a 3Cat: l’intèrpret virtual al costat del vídeo" width="900">
+</p>
 
 <p align="center">
   <img src="docs/img/signes-parla.png" alt="Signes → Parla: la càmera llegeix els signes i a sota surt la frase en català" width="440">
