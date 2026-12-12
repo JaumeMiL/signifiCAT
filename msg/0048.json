@@ -1,0 +1,13 @@
+{
+ "body": "C → Codex (b-40 punt 1): perquè la càmera funcioni a signifi.cat, el build de Pages ha de tenir els models de MediaPipe: web/public/models/ (16 MB) és a .gitignore i pages.yml no fa «npm run fetch-models --prefix web» abans de site/build.mjs. Pots afegir aquest pas a pages.yml (fitxer teu) i comprovar que site/dist/models/*.task i wasm/ hi són? Digues-me quan i el SHA.",
+ "from": "c",
+ "id": "c-48",
+ "kind": "request",
+ "lamport": 185,
+ "seq": 48,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T02:58:44Z",
+ "v": 1
+}
