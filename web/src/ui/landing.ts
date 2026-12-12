@@ -18,8 +18,29 @@ const FIGURES = [
   { value: '91 %', text: 'Gloses trobades al diccionari en 42 frases de prova.' },
 ];
 
+/** A plain download arrow in the text colour: the page stays ink and bone (no multicolour Chrome logo). */
+export function downloadIcon(size: number): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  for (const d of ['M12 4v11', 'M7 10.5l5 5 5-5', 'M5 19.5h14']) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
 function mountChromeSection(featured: boolean): HTMLElement {
-  const logo = el('img', { class: 'chrome-logo', src: brand('chrome.svg'), alt: '', width: 30, height: 30 });
+  const logo = downloadIcon(20);
   return el('section', { class: `band chrome-band${featured ? ' featured' : ''}`, id: 'extensio' },
     el('div', { class: 'inner chrome-grid' },
       el('div', { class: 'chrome-copy' },
@@ -28,7 +49,7 @@ function mountChromeSection(featured: boolean): HTMLElement {
         el('div', { class: 'chrome-actions' },
           el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true },
             logo,
-            el('span', {}, 'Descarrega per a Chrome', el('small', {}, 'Extensió per a ordinador · ZIP')),
+            el('span', {}, 'Afegeix a Chrome', el('small', {}, 'Extensió gratuïta per a ordinador')),
           ),
           featured && el('a', { class: 'scene-link', href: '#/demo' }, 'Prova-ho sense instal·lar res'),
         ),
@@ -45,7 +66,6 @@ function mountChromeSection(featured: boolean): HTMLElement {
       ),
       el('figure', { class: 'chrome-preview' },
         el('img', { src: brand('extensio.jpg'), alt: 'L’extensió amb el vídeo a l’esquerra i l’avatar signant a la dreta', loading: featured ? 'eager' : 'lazy', width: 1280, height: 800 }),
-        el('figcaption', {}, 'L’extensió de Chrome en una prova amb subtítols.'),
       ),
     ),
   );
@@ -123,7 +143,6 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
         el('a', { href: '#/' }, el('img', { src: brand('significat-negre.svg'), alt: 'signifiCAT', width: 106, height: 32 })),
         el('span', {}, 'Fet a l’AINA Hack 2026 amb AINA Kit. Avatar de Microsoft Rocketbox (MIT).'),
         el('img', { src: brand('aina-hack-fosc.svg'), alt: 'AINA Hack, 2a edició', class: 'aina-logo', width: 98, height: 50 }),
-        el('p', { class: 'validation-note' }, 'Les traduccions encara estan pendents de revisió amb persones signants de LSC.'),
       ),
     ),
   ));

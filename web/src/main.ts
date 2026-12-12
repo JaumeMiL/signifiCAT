@@ -7,7 +7,7 @@ import { mountTry } from './recognize/view';
 import { mountRecord } from './record/view';
 import { mountReview } from './review/view';
 import { el } from './ui/dom';
-import { mountLanding } from './ui/landing';
+import { downloadIcon, mountLanding } from './ui/landing';
 
 const params = new URLSearchParams(location.search);
 const sourceKind = params.get('source') === 'mock' ? 'mock' : 'camera';
@@ -55,7 +55,7 @@ const chromeDownload = el('a', {
   download: true,
   hidden: true,
   'aria-label': 'Descarrega l’extensió de Chrome',
-}, el('img', { src: `${import.meta.env.BASE_URL}brand/chrome.svg`, alt: '', width: 18, height: 18 }), 'Descarrega');
+}, downloadIcon(16), 'Afegeix a Chrome');
 const nav = el('nav', { 'aria-label': 'Navegació principal' },
   homeLink, extensionLink, sceneLink, ...SECTIONS.slice(2).map(link),
   ...ROUTES.slice(1).filter((route) => !route.tool).map(link),
