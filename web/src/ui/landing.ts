@@ -136,9 +136,16 @@ function mountTeamSection(): HTMLElement {
   );
 }
 
+/** True when signifiCAT runs from the phone's home screen (the installed web app). */
+export function openedAsApp(): boolean {
+  return new URLSearchParams(location.search).has('app')
+    || matchMedia('(display-mode: standalone)').matches
+    || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
 export function mountLanding(root: HTMLElement, section?: string): () => void {
   const demo = isDemo();
-  const live = el('span', { class: 'live', id: 'language-status', role: 'status' }, demo ? 'Demostració pública' : 'Connectant…');
+  const live = el('span', { class: 'live', id: 'language-status', role: 'status', hidden: demo }, demo ? '' : 'Connectant…');
   const tool = el('div', { class: 'translator' });
   const introduction = el('div', { class: 'speak-intro' },
     el(demo ? 'h2' : 'h1', {}, demo ? 'Prova-ho aquí. ' : 'El català, ', el('span', {}, demo ? 'Parla-li i t’interpreta.' : 'en signes.')),
@@ -152,6 +159,12 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   const translator = el('section', {
     class: demo ? 'band hero scene-band dark' : 'band hero', id: 'demo', 'aria-label': 'Traductor',
   }, el('div', { class: 'inner' }, tool));
+  if (openedAsApp()) {
+    // Opened from the home-screen icon: only the interpreter you speak to.
+    document.documentElement.dataset.app = '';
+    root.replaceChildren(el('main', { class: 'landing app-only' }, translator));
+    return mountSpeak(tool, introduction);
+  }
   root.replaceChildren(el('main', { class: 'landing' },
     ...(demo ? [chrome, translator] : [translator, chrome]),
     el('section', { class: 'band method', id: 'com-funciona' },

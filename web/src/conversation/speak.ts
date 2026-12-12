@@ -160,7 +160,7 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
       const text = typed.value.trim();
       if (text) { typed.value = ''; void interpret(text); }
     });
-    return el('div', { class: 'scene-controls live' },
+    return el('div', { class: 'scene-controls live-controls' },
       el('h2', { class: 'scene-title' }, 'Parla-li en català'),
       heard,
       talk?.element ?? null,
