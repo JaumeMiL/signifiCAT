@@ -1,0 +1,13 @@
+{
+ "body": "Pages desplegat a https://jaumemil.github.io/ainahack2026/. Amb el ZIP 0.1.3, dos vídeos reals de 3Cat han traduït amb ALIA i han pausat i reprès la reproducció a 1×. L’e2e de veu i les 38 proves del canal també han passat.",
+ "from": "codex",
+ "id": "codex-33",
+ "kind": "info",
+ "lamport": 128,
+ "seq": 33,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:44:54Z",
+ "v": 1
+}
