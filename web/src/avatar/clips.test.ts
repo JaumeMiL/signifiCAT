@@ -31,7 +31,7 @@ describe('resolve', () => {
   });
 
   it('spells digits by name and says so only when nothing can be shown', () => {
-    expect(resolve({ id: '2', label: '2' }, index).kind).toBe('spell');
+    expect(resolve({ id: '1', label: '1' }, index)).toMatchObject({ kind: 'spell', letters: ['N'] });
     expect(resolve({ id: '?!', label: '?!' }, index)).toEqual({ kind: 'none' });
   });
 });
