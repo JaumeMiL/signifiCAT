@@ -2,111 +2,76 @@
   <a href="https://signifi.cat/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="web/public/brand/significat-blanc.svg">
-      <img src="web/public/brand/significat-negre.svg" alt="signifiCAT" width="320">
+      <img src="web/public/brand/significat-negre.svg" alt="signifiCAT" width="300">
     </picture>
   </a>
 </p>
 
-<p align="center"><strong>Un pont entre el català i la llengua de signes.</strong></p>
+<h1 align="center">Una conversa en català i en llengua de signes catalana</h1>
 
 <p align="center">
-  <a href="https://signifi.cat/"><strong>signifi.cat</strong></a> ·
-  <a href="https://signifi.cat/demo/">Vídeo</a> ·
-  <a href="https://signifi.cat/slides/">Presentació</a> ·
-  <a href="#què-fa">Què fa</a> ·
-  <a href="#com-funciona">Com funciona</a> ·
-  <a href="#posada-en-marxa">Posada en marxa</a> ·
-  <a href="#models-i-llicències">Llicències</a> ·
-  <a href="#equip">Equip</a>
+  Parla o escriu en català i un avatar 3D ho expressa en LSC.<br>
+  Fes els signes davant la càmera i signifiCAT els converteix en text i veu en català.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/AINA%20Hack-2026-16161c" alt="AINA Hack 2026">
-  <img src="https://img.shields.io/badge/AINA%20Kit-Whisper%20%C2%B7%20ALIA--40B%20%C2%B7%20Matxa-16161c" alt="AINA Kit: Whisper, ALIA-40B, Matxa">
-  <img src="https://img.shields.io/badge/llengua-LSC%20%E2%86%94%20catal%C3%A0-fcdd09" alt="LSC i català">
+  <strong><a href="https://signifi.cat/#/demo">Prova signifiCAT al navegador</a></strong> ·
+  <a href="https://signifi.cat/demo/">Vídeo de la demo (1:56)</a> ·
+  <a href="https://signifi.cat/slides/">Presentació</a>
 </p>
 
 <p align="center">
-  <img src="docs/img/web.png" alt="La web de signifiCAT: «Un pont entre el català i la llengua de signes», amb l’intèrpret virtual interpretant el text seleccionat d’un tràmit" width="900">
+  Creat per <strong>alquerIA</strong> a l’<a href="https://eurecat.org/calendari/aina-hack-2026/">AINA Hack 2026</a>,
+  amb els models del Projecte Aina.
 </p>
-
-signifiCAT és un intèrpret virtual entre el català i la llengua de signes catalana (LSC). Parles o escrius en català i un avatar en 3D ho fa en LSC. Fas els signes davant la càmera i surt en català, escrit i en veu. Funciona a la web, en una extensió de Chrome per a qualsevol vídeo o pàgina, i com a app al mòbil.
-
-L'hem fet a l'[AINA Hack 2026](https://eurecat.org/calendari/aina-hack-2026/) amb els models d'[AINA Kit](#models-daina-kit).
-
-## Vídeo i presentació
 
 <p align="center">
-  <a href="https://youtu.be/Lcph9hB7Hy0"><img src="web/public/slides/d-7.jpg" alt="La diapositiva de la demo: el vídeo de signifiCAT a YouTube" width="440"></a>
-  &nbsp;
-  <a href="https://signifi.cat/slides/"><img src="web/public/slides/d-2.jpg" alt="La presentació de signifiCAT: Equip 5 · alquerIA" width="440"></a>
+  <a href="https://signifi.cat/demo/">
+    <img src="docs/img/extensio-3cat.jpg" width="900" alt="L’avatar de signifiCAT interpreta un vídeo de Les Tres Bessones al costat del reproductor de 3Cat">
+  </a>
 </p>
 
-- **Vídeo de la demo** (1:56): [YouTube](https://youtu.be/Lcph9hB7Hy0) · [signifi.cat/demo](https://signifi.cat/demo/)
-- **Presentació**: [signifi.cat/slides](https://signifi.cat/slides/) · [PowerPoint](web/public/slides/signifiCAT-presentacio.pptx) · [PDF](web/public/slides/signifiCAT-presentacio.pdf)
+## Prova els dos sentits
 
+1. **Del català als signes.** Obre la [demo web](https://signifi.cat/#/demo), escriu «Bon dia» i prem **Interpreta**. Pots ajustar la velocitat de l’avatar.
+2. **Dels signes al català.** Canvia a **Signes → Parla** i prem **Prova amb el vídeo** per veure un exemple sense activar la càmera. També pots provar-ho signant tu. El reconeixement de la demo funciona al navegador i el vídeo de la càmera s’hi queda.
 
 ## Què fa
 
-| | |
-|---|---|
-| **Parla → Signes** | Parles o escrius una frase en català i l'avatar la fa en LSC, a la velocitat que triïs (0,7×, 1× o 1,3×). |
-| **Signes → Parla** | Fas els signes davant la càmera i surt la frase en català, en text i en veu. Es pot provar sense càmera amb un vídeo de mostra. |
-| **Extensió de Chrome** | L'intèrpret apareix al costat de qualsevol vídeo de YouTube, TikTok o 3Cat, a partir dels subtítols o de l'àudio. Amb el botó dret, també interpreta el text que seleccionis en qualsevol web i marca la paraula que s'està dient. |
-| **Escriu amb signes** | A l'extensió: poses el cursor en un camp de text de qualsevol web, fas els signes davant la càmera i s'hi escriu en català. Sense servidor: tot passa al navegador. |
-| **App al mòbil** | La web s'instal·la a la pantalla d'inici i s'obre directament a l'intèrpret. |
+| Situació | Com hi intervé signifiCAT |
+| --- | --- |
+| **Mires un vídeo** | L’avatar interpreta en LSC al costat del reproductor a 3Cat, YouTube o TikTok. |
+| **Llegeixes una pàgina** | Selecciona un fragment i tria **Interpreta en LSC** al menú de Chrome. L’extensió segueix el text a mesura que l’avatar el signa. |
+| **Vols escriure amb signes** | Obre l’extensió amb el cursor en un camp de text. Converteix els signes en una frase en català i la insereix al camp. |
+| **Tens el mòbil a mà** | Afegeix [signifi.cat](https://signifi.cat/#/mobil) a la pantalla d’inici per obrir l’intèrpret com una app. |
 
 <p align="center">
-  <img src="docs/img/extensio-3cat.jpg" alt="L’extensió de Chrome sobre un capítol de Les Tres Bessones a 3Cat: l’intèrpret virtual al costat del vídeo" width="900">
+  <img src="docs/img/web.png" alt="L’extensió interpreta en LSC el text seleccionat d’un tràmit" width="440">
+  <img src="docs/img/escriu-amb-signes.png" alt="Escriu amb signes insereix al camp del missatge la frase reconeguda en català" width="440">
 </p>
 
-<p align="center">
-  <img src="docs/img/signes-parla.png" alt="Signes → Parla: la càmera llegeix els signes i a sota surt la frase en català" width="440">
-  &nbsp;
-  <img src="docs/img/escriu-amb-signes.png" alt="Escriu amb signes: el quadre de l'extensió escriu en català al camp de text" width="440">
-</p>
+[Descarrega l’extensió de Chrome](https://signifi.cat/significat-chrome.zip) · [Guia d’instal·lació i ús](extension/README.md)
 
 ## Com funciona
 
-### Parla → Signes
+**Català → LSC.** Whisper transcriu la veu en català i ALIA-40B genera les gloses, els noms dels signes en l’ordre de la LSC. El diccionari de **3.980 entrades** connecta les gloses amb els moviments de l’avatar 3D. L’alfabet dactilològic permet lletrejar noms.
 
-```mermaid
-flowchart LR
-  A["🎙️ Veu en català"] --> B["Whisper Large v3<br/>veu → text"]
-  T["⌨️ Text"] --> C
-  B --> C["ALIA-40B<br/>català → gloses"]
-  C --> D["Diccionari de signes<br/>3.980 entrades"]
-  D --> E["Avatar 3D<br/>three.js"]
-```
+**LSC → català.** MediaPipe segueix les mans i el cos. Un model propi, entrenat amb el Corpus de referència de la LSC de l’IEC, reconeix els signes. En el mode amb servidor, ALIA-40B compon la frase i Matxa la diu en català. La demo pública incorpora el reconeixedor i la conversió a text dins del navegador.
 
-ALIA-40B escriu la frase com a **gloses**: el nom de cada signe, en l'ordre de la LSC («On és l'hospital?» → HOSPITAL ON). Cada glosa es busca al diccionari (plurals, femenins, sinònims i signes de dues paraules com BON DIA). Si una paraula no té signe, se'n busca un sinònim i, si no n'hi ha, es lletreja amb l'alfabet dactilològic. L'avatar encadena els clips de cada signe.
+En 42 frases de prova, el **91 % de les gloses generades per ALIA-40B** tenien una entrada al diccionari. Pots reproduir la mesura amb `cd server && uv run python -m app.language_eval --cat2gloss`. [Corpus i entrenament](docs/CORPUS.md)
 
-### Signes → Parla
+### Models d’AINA Kit
 
-```mermaid
-flowchart LR
-  A["📷 Càmera"] --> B["MediaPipe<br/>mans i cos"]
-  B --> C["Tall per pauses<br/>un signe cada cop"]
-  C --> D["Model propi<br/>5 xarxes que voten"]
-  D --> E["Gloses → català<br/>ALIA-40B o gramàtica local"]
-  E --> F["🔊 Veu<br/>Matxa o la del navegador"]
-```
+| Model | Funció |
+| --- | --- |
+| [Whisper Large v3 per al català](https://huggingface.co/projecte-aina/whisper-large-v3-ca-3catparla) | Transcriu la veu en català. |
+| [ALIA-40B](https://huggingface.co/BSC-LT/ALIA-40b) | Converteix el català en gloses de LSC i les gloses en frases en català. |
+| [Matxa](https://huggingface.co/projecte-aina/matxa-tts-cat-multiaccent) i [alVoCat](https://huggingface.co/projecte-aina/alvocat-vocos-22khz) | Donen veu a la frase reconeguda. |
 
-MediaPipe troba els punts de les mans i del cos a cada fotograma. Quan les mans tornen a baix, el tros de moviment passa al classificador: cinc xarxes petites entrenades amb el Corpus de referència de la LSC que voten el signe. Amb servidor, ALIA-40B fa la frase i Matxa la diu. A [signifi.cat](https://signifi.cat/) i a l'extensió no hi ha servidor: el model viatja amb la pàgina (4 MB) i una gramàtica petita fa la frase («NO DORMIR ESPERAR» → «No vagis a dormir, espera.»). El vídeo de la càmera no s'envia enlloc.
+## Vídeo i presentació
 
-### Què hem mesurat
-
-Del català a les gloses, en 42 frases generals, el **91 %** de les gloses que escriu ALIA-40B es troben al diccionari de signes. Per reproduir-ho: `cd server && uv run python -m app.language_eval --cat2gloss`. El detall del reconeixement és a [`docs/CORPUS.md`](docs/CORPUS.md).
-
-## Models d'AINA Kit
-
-| Model | Per a què | Llicència |
-|---|---|---|
-| [Whisper Large v3 · català](https://huggingface.co/projecte-aina/whisper-large-v3-ca-3catparla) | De la veu al text. | Apache 2.0 |
-| [ALIA-40B](https://huggingface.co/BSC-LT/ALIA-40b) | Del català a les gloses, i de les gloses al català. | Apache 2.0 |
-| [Matxa](https://huggingface.co/projecte-aina/matxa-tts-cat-multiaccent) + [alVoCat](https://huggingface.co/projecte-aina/alvocat-vocos-22khz) | Del text a la veu. | GPL 3.0 · CC BY-NC 4.0 |
-
-Els fem servir a través de l'API de l'AINA Hack 2026 (compatible amb OpenAI).
+[Veure el vídeo](https://signifi.cat/demo/) · [Veure les diapositives](https://signifi.cat/slides/) ·
+[PDF](web/public/slides/signifiCAT-presentacio.pdf) · [PowerPoint](web/public/slides/signifiCAT-presentacio.pptx)
 
 ## Posada en marxa
 
@@ -116,7 +81,7 @@ Cal [`uv`](https://docs.astral.sh/uv/) (Python), Node 22 o posterior i Chrome.
 make setup     # dependències de Python i Node, i els models de MediaPipe
 ```
 
-Posa la clau de l'API de l'AINA Hack a `server/.env` (no va a git):
+Configura la clau de l’API de l’AINA Hack al fitxer local `server/.env`.
 
 ```bash
 AINA_API_KEY=sk-...
@@ -133,11 +98,11 @@ make server    # http://localhost:8000
 make web       # http://localhost:5173
 ```
 
-Sense xarxa o sense clau, `PONT_OFFLINE=1 make server` respon amb el guió de la demo i paraula per paraula.
+Per fer la prova local amb el guió de demostració, executa `PONT_OFFLINE=1 make server`.
 
-### La web pública (sense servidor)
+### Compila la demo web
 
-És el que es publica a [signifi.cat](https://signifi.cat/) amb GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)): «Parla → Signes» amb la veu del navegador i «Signes → Parla» amb el model dins la pàgina.
+La demo de [signifi.cat](https://signifi.cat/) es publica amb [GitHub Pages](.github/workflows/pages.yml) i funciona al navegador.
 
 ```bash
 npm ci --prefix web && npm run fetch-models --prefix web
@@ -152,7 +117,7 @@ npm ci --prefix web && npm run fetch-models --prefix web
 node extension/build.mjs
 ```
 
-A `chrome://extensions`, activa el **Mode de desenvolupador**, prem **Carrega descomprimida** i tria `extension/dist`. «Escriu amb signes» funciona sense servidor. L'intèrpret per a vídeos i text seleccionat necessita el servidor engegat. Més detalls a [`extension/README.md`](extension/README.md).
+A `chrome://extensions`, activa el **Mode de desenvolupador**, prem **Carrega descomprimida** i tria `extension/dist`. «Escriu amb signes» fa servir el model del navegador. Per interpretar vídeos i text seleccionat, engega el servidor seguint la [guia de l’extensió](extension/README.md).
 
 ### Proves
 
@@ -183,24 +148,7 @@ docs/         fonts i llicències, declaració d'ús d'IA, corpus, pla
 
 ## Models i llicències
 
-Tot el que fa servir signifiCAT i no hem fet nosaltres. També és a la web, a [Models i llicències](https://signifi.cat/#/llicencies), i amb més detall a [`docs/FONTS-I-LLICENCIES.md`](docs/FONTS-I-LLICENCIES.md).
-
-| Font | De qui | Per a què | Llicència |
-|---|---|---|---|
-| Whisper Large v3 · català | Projecte Aina | De la veu al text | Apache 2.0 |
-| ALIA-40B | Barcelona Supercomputing Center | Català ↔ gloses | Apache 2.0 |
-| Matxa | Projecte Aina | Del text a la veu | GPL 3.0 |
-| alVoCat | Projecte Aina | Vocoder de Matxa | CC BY-NC 4.0 |
-| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | La persona en 3D | MIT |
-| [three.js](https://threejs.org/) | Comunitat de three.js | L'avatar al navegador | MIT |
-| Vocabulari bàsic en LSC | Secretaria de Política Lingüística, Generalitat de Catalunya | Vídeos de signes a Wikimedia Commons | CC BY 3.0 |
-| Wikisign LSC | Comunitat de Wikisign | Signes i alfabet dactilològic | CC BY-SA 2.0 ES |
-| Mira què dic! | Departament d'Educació, XTEC | Diccionari multimèdia de la LSC | No declarada |
-| Corpus de referència de la LSC | Institut d'Estudis Catalans, 2025 | Entrenament del reconeixement | CC BY 4.0 |
-| [MediaPipe](https://ai.google.dev/edge/mediapipe) | Google | Mans i cos a la imatge | Apache 2.0 |
-| [LSC-CARE](https://huggingface.co/datasets/BSC-LT/LSC-CARE) | Barcelona Supercomputing Center | Exemples i avaluació de la traducció | CC BY 4.0 |
-
-Com hem fet servir la IA per construir el projecte: [`docs/US-IA.md`](docs/US-IA.md).
+Consulta les [fonts i llicències dels models, el corpus, els signes i l’avatar](docs/FONTS-I-LLICENCIES.md) i la [declaració d’ús d’IA](docs/US-IA.md).
 
 ## Equip
 

@@ -56,22 +56,12 @@ signes abans de llegir la frase en veu alta.
 
 ### Avaluació del reconeixement
 
-| Vocabulari | Encert | Entre els 5 primers | Com s'ha mesurat |
-| --- | --- | --- | --- |
-| Tots els signes (254) | 35 % | 59 % | deixant fora els signants de la prova |
-| Els 100 més freqüents | 44 % | 69 % | ídem |
-| Els 60 més freqüents | 50 % | 74 % | ídem |
-| Els 30 més freqüents | 56 % | 81 % | ídem |
-| Demo, signes de diccionari | 50 % | 76 % | entrenat només amb el Corpus, provat amb 46 exemples de diccionari: el que més s'assembla a signar davant la càmera |
+Per avaluar el model, es reserven signants per a la prova i s'entrena amb la resta. L'entrenament genera els informes
+detallats `report.md` i `report.json` dins d'`assets/model/`, amb resultats per signe.
 
-Els moviments fora del vocabulari es poden confondre amb el signe més semblant. L'entrenament genera els informes
-detallats `report.md` i `report.json` dins d'`assets/model/`.
-
-Què ha fet pujar l'encert (254 signes, sense la part 0): 29 % el model anterior; 34 % descrivint la mà per angles,
-distàncies entre dits i orientació del palmell en comptes dels 21 punts, més la posició respecte del nas i la boca,
-una mà respecte de l'altra i el sentit del moviment (`ml/features.py`, versió 2); 37 % amb cinc xarxes que voten
-(`ml/mlp.py`). No han ajudat: posar la mà dominant sempre al mateix costat, entrenar amb preses emmirallades,
-més passos de temps, xarxes més grans ni retallar les preses a l'atzar.
+El model descriu cada mà per angles, distàncies entre dits i orientació del palmell. També incorpora la posició
+respecte de la cara i de l'altra mà i el sentit del moviment (`ml/features.py`). Cinc xarxes voten el signe reconegut
+(`ml/mlp.py`).
 
 Per refer-lo (70 s en un portàtil; `demo.txt` és la llista de sota, separada per comes):
 
@@ -83,29 +73,20 @@ uv run --project server python ml/train.py --sets corpus,isolated --model mlp --
 Vocabulari de demo: AGRADAR, ARBRE, ASSOCIACIO, BE, BITLLES, BLAU, BUSCAR, CASA, CERVOL, CORRER, DESAPAREIXER, DINS,
 DONA, DORMIR, DOS, ESCAPAR, ESCRIURE, ESPERAR, FI, FINESTRA, FINS, GAT, GOS, GRANOTA, HOME, JUGAR, LLEVAR-SE,
 MIRAR-PRISMATICS, NIT, NO, OCELL, PASSAT, PEDRA, PENSAR, PERQUE, PERSEGUIR, PORTA, SEURE, SI, SORD, TAMBE, TRANQUIL,
-TRENCAR, TROBAR, UN, VEURE, VIDRE, VOLAR, VOLER. Els que millor surten (més del 75 %): FINESTRA, DESAPAREIXER,
-MIRAR-PRISMATICS, SEURE, GAT, BUSCAR, ESCAPAR, ARBRE, ESCRIURE, CERVOL. Frases que es poden provar: GOS BUSCAR GRANOTA,
-GAT SEURE FINESTRA, CERVOL ESCAPAR, HOME ESCRIURE CASA.
+TRENCAR, TROBAR, UN, VEURE, VIDRE, VOLAR, VOLER. Pots provar GOS BUSCAR GRANOTA, GAT SEURE FINESTRA,
+CERVOL ESCAPAR o HOME ESCRIURE CASA.
 
 ### Comprovat a la web (`web/e2e/camera.mjs`, `npm run e2e:camera`)
 
-La prova posa un vídeo de diccionari com a càmera del navegador i mira tot el camí de la Conversa: càmera →
-MediaPipe → tall del signe en reposar les mans → `/api/classify` amb el model de `assets/model/` → frase.
-Amb la GPU (`PONT_E2E_GPU=1`, 23 fotogrames per segon): GOS, BUSCAR, GAT, SEURE i FINESTRA, dues vegades cadascun,
-10 de 10 llegits i la pàgina respon «Gos.», «Buscar.»… Els punts d'aquests vídeos són dins de l'entrenament: la prova
-demostra que el navegador veu el mateix que el model va aprendre, no l'encert amb una persona nova (taula de dalt).
+La prova fa servir vídeos de diccionari presents a l'entrenament per comprovar el recorregut complet de la conversa,
+des del vídeo fins a la frase. Amb `PONT_E2E_GPU=1 npm run e2e:camera` pots provar GOS, BUSCAR, GAT, SEURE i
+FINESTRA dues vegades cadascun.
 
-**La velocitat de MediaPipe compta molt.** Sense GPU (8 fotogrames per segon) el mateix vídeo es llegeix 1 de cada 4
-vegades: es perden les mans massa sovint. A la demo cal MediaPipe amb GPU i veure 20 fotogrames per segon o més;
-amb `?delegate=CPU` el reconeixement no és fiable.
+Per obtenir una lectura clara durant la demo, fes servir l'acceleració gràfica al navegador i procura que MediaPipe
+arribi a 20 fotogrames per segon o més. Pots consultar la velocitat a `recognizer.fps`.
 
 **Com signar davant la càmera.** Mans avall i quietes mig segon abans de començar (el reconeixedor hi aprèn el repòs);
 un signe, mans avall, el següent abans de 2,5 s; mans avall més de 2,5 s tanca la frase. Un signe de més de 4 s es talla.
-
-**Provat i descartat:** entrenar també amb còpies de cada presa «com les filma una màquina lenta» (un fotograma de
-cada 2 a 4, mans perdudes a estones). Amb dades netes no canvia res (66 % / 88 %) i a la prova de càmera sense GPU
-tampoc (1 de 10 llegits, contra 2 de 10): a 8 fotogrames per segon el problema és que el signe es talla malament i
-MediaPipe perd les mans, no el model. El reconeixedor diu ara a quina velocitat va (`recognizer.fps`).
 
 ### El model també corre dins del navegador (signifi.cat no té servidor)
 
