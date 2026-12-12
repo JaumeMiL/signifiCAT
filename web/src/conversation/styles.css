@@ -756,12 +756,68 @@
   line-height: 1.5;
 }
 
-.conversation .camera-needed .primary {
-  min-height: 48px;
-  padding: 0 24px;
+
+/* --- Translator on the dark stage (signifi.cat): the band's own type, colours and buttons (a-57, b-51) --- */
+.landing .scene-band.dark .direction-switch {
+  border: 1px solid var(--line-on-dark);
+  background: transparent;
+}
+
+.landing .scene-band.dark .direction-switch .dir-tab {
+  color: var(--quiet-on-dark);
+  font-weight: 600;
+}
+
+.landing .scene-band.dark .direction-switch .dir-tab.on {
+  background: var(--ink-on-dark);
+  color: var(--text);
+}
+
+.landing .scene-band.dark .conversation.signs .demo-note {
+  color: var(--quiet-on-dark);
+  font-size: 15px;
+}
+
+.landing .scene-band.dark .conversation :is(.signs-cam, .signs-screen) {
+  border-radius: var(--radius);
+}
+
+.landing .scene-band.dark .conversation .camera-needed .said {
+  color: var(--ink-on-dark);
+  font: 500 clamp(22px, 2.1vw, 28px)/1.15 'Manrope', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.landing .scene-band.dark .conversation .camera-needed .camera-help {
+  color: var(--quiet-on-dark);
+  font-size: 15px;
+}
+
+.landing .scene-band.dark .conversation .signs-subtitle {
+  background: linear-gradient(transparent, #16161ced 58%);
+}
+
+.landing .scene-band.dark .conversation .signs-subtitle .said {
+  color: var(--ink-on-dark);
+  font-weight: 600;
+}
+
+.landing .scene-band.dark .conversation .signs-subtitle .said.hint {
+  color: var(--quiet-on-dark);
+}
+
+.landing .scene-band.dark .conversation.signs .gloss {
+  border: 1px solid var(--line-on-dark);
+  background: transparent;
+  color: var(--ink-on-dark);
+  font-weight: 600;
+}
+
+.landing .scene-band.dark .conversation.signs .gloss.unsure {
+  color: var(--quiet-on-dark);
+}
+
+.landing .scene-band.dark .conversation .gloss-choice {
   border: 0;
-  border-radius: 999px;
-  background: #fff;
-  color: #16161c;
-  font-weight: 800;
+  padding: 0;
 }

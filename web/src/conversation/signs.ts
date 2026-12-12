@@ -52,11 +52,11 @@ export function mountSigns(root: HTMLElement): () => void {
   const chips = el('div', { class: 'gloss-row', id: 'signs-glosses', 'aria-live': 'polite' });
   const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, 'Signa davant la càmera i aquí sortirà en català');
   const confirmBox = el('div', { class: 'confirm', id: 'signs-confirm', hidden: true });
-  const speakAgain = el('button', { type: 'button', class: 'ghost small', disabled: true }, '🔊 Torna-ho a dir');
-  const undo = el('button', { type: 'button', class: 'ghost small' }, '↶ Desfés');
+  const speakAgain = el('button', { type: 'button', class: 'ghost small', disabled: true }, 'Torna-ho a dir');
+  const undo = el('button', { type: 'button', class: 'ghost small' }, 'Desfés');
   const clear = el('button', { type: 'button', class: 'ghost small' }, 'Esborra');
-  const translateNow = el('button', { type: 'button', class: 'primary small' }, 'Tradueix');
-  const retry = el('button', { type: 'button', class: 'primary' }, 'Activa la càmera');
+  const translateNow = el('button', { type: 'button', class: 'ghost small on' }, 'Tradueix');
+  const retry = el('button', { type: 'button', class: 'scene-action live-talk' }, 'Activa la càmera');
   const cameraNeeded = el('div', { class: 'signs-screen camera-needed', id: 'signs-no-camera', hidden: true },
     el('div', {},
       el('p', { class: 'said' }, 'Cal activar la càmera'),
@@ -71,7 +71,7 @@ export function mountSigns(root: HTMLElement): () => void {
         el('div', { class: 'speak-caption' }, recStatus),
       ),
       el('section', { class: 'speak-controls' },
-        el('h3', { class: 'samples-title' }, 'Signes llegits'),
+        el('h2', { class: 'scene-title' }, 'Signes llegits'),
         chips,
         confirmBox,
         sentence,
@@ -97,7 +97,7 @@ export function mountSigns(root: HTMLElement): () => void {
       const chip = el('span', {
         class: `gloss${unsure ? ' unsure' : ''}`,
         title: `confiança ${(g.confidence * 100).toFixed(0)} %`,
-      }, g.label);
+      }, unsure ? `${g.label} ?` : g.label);
       if (!unsure || !g.candidates || g.candidates.length < 2) return chip;
       // A new signer: the right sign is often among the first four. Let them pick it.
       return el('span', { class: 'gloss-choice' }, chip, ...g.candidates.map((c) => el('button', {
