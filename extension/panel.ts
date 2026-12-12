@@ -1,6 +1,6 @@
 import { createAvatar } from '../web/src/avatar';
 import type { AvatarPlayer, GlossToken } from '../web/src/contracts';
-import { preferenceKey, preferences, rateForCue, server, serverRequest, trimLiveQueue } from './core.mjs';
+import { preferenceKey, preferences, rateForCue, server, serverRequest, trimLiveQueue, wordsForSigns } from './core.mjs';
 import './panel.css';
 
 type Cue = {
@@ -16,7 +16,7 @@ declare const chrome: {
     connect(info: { name: string }): {
       onMessage: { addListener(listener: (message: Message) => void): void };
       onDisconnect: { addListener(listener: () => void): void };
-      postMessage(message: { kind: 'hold'; hold: boolean }): void;
+      postMessage(message: { kind: 'hold'; hold: boolean } | { kind: 'sign'; id: number; words: number[] | null }): void;
     };
   };
   storage: {
@@ -131,6 +131,11 @@ function setHold(hold: boolean) {
   port.postMessage({ kind: 'hold', hold });
 }
 
+/** Tells the page which words of a selected sentence are being signed; null when the sentence is over. */
+function showReading(id: number, words: number[] | null) {
+  if (connected) port.postMessage({ kind: 'sign', id, words });
+}
+
 function updateHold() {
   setHold(!closed && settings.sync === 'pause' && (running || queue.length > 0));
 }
@@ -207,11 +212,17 @@ async function playLatest() {
       const speed = rateForCue(settings.speed, tokens.length, cue.cadence, cue.videoRate, settings.sync);
       stage.dataset.speed = String(speed);
       let started = false;
+      // Selected text only: the page marks the words of the sign being made. Never for a video.
+      const words = cue.source === 'text' ? wordsForSigns(cue.text, tokens) : null;
+      if (words) showReading(cue.timestamp, []);
       await player.play(tokens, { speed, onToken: index => {
-        if (run !== generation || index < 0 || started) return;
+        if (run !== generation || index < 0) return;
+        if (words) showReading(cue.timestamp, words[index] ?? []);
+        if (started) return;
         started = true;
         stage.dataset.delayMs = String(Math.max(0, Date.now() - cue.timestamp));
       } });
+      if (words && run === generation) showReading(cue.timestamp, null);
     }
   } finally {
     running = false;
@@ -230,6 +241,7 @@ function reset() {
   skipped = 0;
   showSkipped();
   setHold(false);
+  showReading(0, null);
   active?.avatar.stop();
   delete stage.dataset.delayMs;
 }

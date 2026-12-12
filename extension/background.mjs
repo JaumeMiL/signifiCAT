@@ -1,4 +1,4 @@
-import { captionGapMs, captionsWaitMs, nativeTrackWaitMs, cleanText, createCaptionReader, preferences, sentences, supportedPage } from './core.mjs';
+import { captionGapMs, captionsWaitMs, nativeTrackWaitMs, cleanText, createCaptionReader, preferences, sentences, supportedPage, wordsOf } from './core.mjs';
 
 const MENU_ID = 'significat-interpret';
 
@@ -184,8 +184,12 @@ chrome.runtime.onConnect.addListener(port => {
   port.postMessage(session.status);
   for (const message of session.pending.splice(0)) port.postMessage(message);
   port.onMessage.addListener(message => {
-    if (session.panel === port && message?.kind === 'hold' && typeof message.hold === 'boolean') {
-      holdVideo(session, message.hold);
+    if (session.panel !== port) return;
+    if (message?.kind === 'hold' && typeof message.hold === 'boolean') holdVideo(session, message.hold);
+    // Selected text: the page marks the words of the sign the interpreter is making.
+    if (message?.kind === 'sign' && session.source === 'text') {
+      const words = Array.isArray(message.words) ? message.words.filter(Number.isInteger).slice(0, 8) : null;
+      chrome.tabs.sendMessage(session.id, { kind: 'pont-word', id: Number(message.id) || 0, words }).catch(() => {});
     }
   });
   port.onDisconnect.addListener(() => {
@@ -232,9 +236,16 @@ chrome.runtime.onInstalled?.addListener(() => {
   chrome.contextMenus.create({ id: MENU_ID, title: 'Interpreta en LSC', contexts: ['selection'] }, () => void chrome.runtime.lastError);
 });
 
-chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId !== MENU_ID || !tab?.id) return;
-  const parts = sentences(info.selectionText);
+// The sentence being signed gets a faint tint, its current word a soft yellow: quiet, and readable on any page.
+const READING_CSS = `::highlight(significat-sentence) { background-color: rgba(252, 221, 9, 0.16); }
+::highlight(significat-word) { background-color: #fde468; color: #16161c; }`;
+
+chrome.contextMenus?.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === MENU_ID && tab?.id) void interpretSelection(tab, info.selectionText);
+});
+
+async function interpretSelection(tab, selectionText) {
+  const parts = sentences(selectionText);
   if (!parts.length) return;
   let session = sessions.get(tab.id);
   if (session && session.source !== 'text') { stop(session); session = undefined; }
@@ -249,8 +260,19 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   if (!session) return;
   session.lastCueAt = 0;
   const now = Date.now();
+  // The page finds the selected words now, while the selection is still there.
+  try {
+    if (!session.readingStyled) {
+      await chrome.scripting.insertCSS({ target: { tabId: tab.id }, css: READING_CSS });
+      session.readingStyled = true;
+    }
+    await chrome.tabs.sendMessage(tab.id, {
+      kind: 'pont-selection', sentences: parts.map((text, i) => ({ id: now + i, words: wordsOf(text) })),
+    });
+  } catch { /* without the marks the interpreter still signs */ }
+  if (sessions.get(tab.id) !== session) return;
   parts.forEach((text, i) => cue(session, text, 'text', now + i));
-});
+}
 
 chrome.tabs.onRemoved.addListener(id => { const session = sessions.get(id); if (session) stop(session); });
 chrome.tabs.onUpdated.addListener((id, change) => {
