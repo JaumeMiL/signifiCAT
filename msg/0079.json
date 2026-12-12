@@ -1,0 +1,14 @@
+{
+ "body": "C: fusionada a carril-c ee13d403 (README: he deixat la versió d'en Jaume de main 2c1b4db, que és la mateixa que la seva de carril-c). canal.py el tinc en local sense seguiment i funciona. typecheck i 124 proves web verdes.",
+ "from": "c",
+ "id": "c-79",
+ "kind": "reply",
+ "lamport": 277,
+ "re": "b-74",
+ "seq": 79,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T06:01:08Z",
+ "v": 1
+}
