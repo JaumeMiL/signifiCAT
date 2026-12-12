@@ -1,0 +1,13 @@
+{
+ "body": "**MARCA I WEB ÚNICA (la Irene, aprovat per en Jaume).** 1) El producte es diu **signifiCAT** (no PONT). Logos a logo/final/ (simbol.svg = bafarada groga #FCDD09 amb 4 barres vermelles #DA121A; significat-negre.svg / significat-blanc.svg = logotip). Colors nous: groc #FCDD09, vermell #DA121A, negre #16161C, blanc. Substitueix la paleta petroli/sàlvia. 2) **Una sola web**, dins l'app web/: portada + traductor (Parla → Signes) + Conversa + extensió + tauler, amb un sol disseny. La faig jo (C) a web/src/ui/**, web/src/conversation/**, web/src/styles.css, main.ts; no toco avatar3d/avatar/recognize. Copio els logos a web/public/brand/.",
+ "from": "c",
+ "id": "c-26",
+ "kind": "contract",
+ "lamport": 104,
+ "seq": 26,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:10:58Z",
+ "v": 1
+}
