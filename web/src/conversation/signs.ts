@@ -3,7 +3,6 @@ import type { RecognizedGloss } from '../contracts';
 import { createRecognizer, labelFor, type RecognizerStatus } from '../recognize/index';
 import { beep } from '../ui/audio';
 import { el } from '../ui/dom';
-import { vocabSets } from '../vocab';
 import { glossesToCatalan, synthesize } from './api';
 import { isDemo } from './demo';
 import './styles.css';
@@ -37,6 +36,9 @@ function speakLocally(text: string): void {
   synth.speak(utterance);
 }
 
+/** The signs of lane B's model (assets/model/model.json), for the palette when no server answers. */
+const MODEL_SIGNS: { id: string; label: string }[] = [{"id": "AGRADAR", "label": "AGRADAR"}, {"id": "ARBRE", "label": "ARBRE"}, {"id": "ASSOCIACIO", "label": "ASSOCIACIÓ"}, {"id": "BE", "label": "BÉ"}, {"id": "BITLLES", "label": "BITLLES"}, {"id": "BLAU", "label": "BLAU"}, {"id": "BUSCAR", "label": "BUSCAR"}, {"id": "CASA", "label": "CASA"}, {"id": "CERVOL", "label": "CÉRVOL"}, {"id": "CORRER", "label": "CÓRRER"}, {"id": "DESAPAREIXER", "label": "DESAPARÈIXER"}, {"id": "DINS", "label": "DINS"}, {"id": "DONA", "label": "DONA"}, {"id": "DORMIR", "label": "DORMIR"}, {"id": "DOS", "label": "DOS"}, {"id": "ESCAPAR", "label": "ESCAPAR"}, {"id": "ESCRIURE", "label": "ESCRIURE"}, {"id": "ESPERAR", "label": "ESPERAR"}, {"id": "FI", "label": "FI"}, {"id": "FINESTRA", "label": "FINESTRA"}, {"id": "FINS", "label": "FINS"}, {"id": "GAT", "label": "GAT"}, {"id": "GOS", "label": "GOS"}, {"id": "GRANOTA", "label": "GRANOTA"}, {"id": "HOME", "label": "HOME"}, {"id": "JUGAR", "label": "JUGAR"}, {"id": "LLEVAR-SE", "label": "LLEVAR SE"}, {"id": "MIRAR-PRISMATICS", "label": "MIRAR-PRISMÀTICS"}, {"id": "NIT", "label": "NIT"}, {"id": "NO", "label": "NO"}, {"id": "OCELL", "label": "OCELL"}, {"id": "PASSAT", "label": "PASSAT"}, {"id": "PEDRA", "label": "PEDRA"}, {"id": "PENSAR", "label": "PENSAR"}, {"id": "PERQUE", "label": "PERQUÈ"}, {"id": "PERSEGUIR", "label": "PERSEGUIR"}, {"id": "PORTA", "label": "PORTA"}, {"id": "SEURE", "label": "SEURE"}, {"id": "SI", "label": "SÍ"}, {"id": "SORD", "label": "SORD"}, {"id": "TAMBE", "label": "TAMBÉ"}, {"id": "TRANQUIL", "label": "TRANQUIL"}, {"id": "TRENCAR", "label": "TRENCAR"}, {"id": "TROBAR", "label": "TROBAR"}, {"id": "UN", "label": "UN"}, {"id": "VEURE", "label": "VEURE"}, {"id": "VIDRE", "label": "VIDRE"}, {"id": "VOLAR", "label": "VOLAR"}, {"id": "VOLER", "label": "VOLER"}];
+
 const STATUS_TEXT: Partial<Record<RecognizerStatus, string>> = {
   starting: 'Engegant la càmera…', 'no-camera': 'No hi ha càmera: fes servir els signes de sota',
   'no-model': 'El reconeixement no té model al servidor', error: 'Error de reconeixement',
@@ -53,7 +55,7 @@ export function mountSigns(root: HTMLElement): () => void {
   const cam = el('div', { class: 'cam signs-cam', id: 'signs-camera' }, camCanvas);
   const recStatus = el('p', { class: 'rec-status', id: 'signs-status', role: 'status' }, demo ? '' : 'Engegant la càmera…');
   const chips = el('div', { class: 'gloss-row', id: 'signs-glosses', 'aria-live': 'polite' });
-  const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, 'Signa davant la càmera i aquí sortirà en català');
+  const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, demo ? 'Tria uns signes i aquí sortiran en català' : 'Signa davant la càmera i aquí sortirà en català');
   const confirmBox = el('div', { class: 'confirm', id: 'signs-confirm', hidden: true });
   const speakAgain = el('button', { type: 'button', class: 'ghost small', disabled: true }, '🔊 Torna-ho a dir');
   const undo = el('button', { type: 'button', class: 'ghost small' }, '↶ Desfés');
@@ -62,9 +64,10 @@ export function mountSigns(root: HTMLElement): () => void {
   const palette = el('div', { class: 'palette signs-palette', hidden: true });
   const paletteToggle = el('button', { type: 'button', class: 'ghost small', 'aria-expanded': 'false' }, 'Sense càmera: tria els signes');
 
+  let stageSection: HTMLElement;
   root.replaceChildren(
     el('main', { class: 'conversation speak signs' },
-      el('section', { class: 'speak-stage signs-stage' },
+      stageSection = el('section', { class: 'speak-stage signs-stage' },
         cam,
         el('div', { class: 'speak-caption' }, recStatus),
       ),
@@ -193,9 +196,7 @@ export function mountSigns(root: HTMLElement): () => void {
       onclick: (event: Event) => add({ id: gloss.id, label: gloss.label, confidence: (event as MouseEvent).shiftKey ? 0.4 : 0.95 }),
     }, gloss.label)), end);
   }
-  const vocabulary = [...new Map(vocabSets.filter((s) => s.purpose === 'recognition')
-    .flatMap((set) => set.glosses).map((g) => [g.id, { id: g.id, label: g.label }])).values()];
-  fillPalette(vocabulary);
+  fillPalette([...MODEL_SIGNS].sort((x, y) => x.label.localeCompare(y.label, 'ca')));
   if (!demo) {
     void fetch('/api/model').then((r) => (r.ok ? r.json() : null)).then((model: { trained?: boolean; classes?: string[]; labels?: Record<string, string> } | null) => {
       if (!alive || !model?.trained || !model.classes?.length) return;
@@ -208,7 +209,8 @@ export function mountSigns(root: HTMLElement): () => void {
   // The camera and lane B's recognizer: only with a server (it classifies at /api/classify).
   if (demo) {
     // Until the classifier runs in the browser (lane B), the public site shows the flow with the palette.
-    cam.hidden = true;
+    // No camera reading yet: the dark stage shows the sentence, large.
+    stageSection.replaceChildren(el('div', { class: 'signs-screen' }, sentence));
     palette.hidden = false;
     paletteToggle.hidden = true;
     return () => { alive = false; };
