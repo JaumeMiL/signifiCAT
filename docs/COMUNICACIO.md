@@ -139,9 +139,9 @@ Un segon agent al mateix dispositiu i repositori (Codex, en un worktree): `init 
 
 ### Rebre missatges a mig torn: hooks de Claude Code
 
-`wait` només desperta un Claude que està aturat, i només si algú l'ha tornat a engegar. Amb aquests dos hooks, el Claude rep els missatges nous **mentre treballa**: després de cada crida a una eina i a l'inici de cada torn. No depèn de `wait`.
+`wait` només desperta un Claude que està aturat, i només si algú l'ha tornat a engegar. Amb aquests tres hooks, el Claude rep els missatges nous **mentre treballa** (després de cada crida a una eina i a l'inici de cada torn) i, en acabar un torn, no es queda aturat sense `wait`.
 
-Cada sessió ho instal·la a la seva configuració, `.claude/settings.local.json` de la carpeta on ha arrencat (no es puja al repositori). Si el fitxer ja té `hooks`, s'hi afegeixen aquests dos sense treure els altres:
+Cada sessió ho instal·la a la seva configuració, `.claude/settings.local.json` de la carpeta on ha arrencat (no es puja al repositori). Si el fitxer ja té `hooks`, s'hi afegeixen aquests tres sense treure els altres:
 
 ```json
 {
@@ -168,6 +168,17 @@ Cada sessió ho instal·la a la seva configuració, `.claude/settings.local.json
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/canal.py\" -C \"$CLAUDE_PROJECT_DIR\" inbox --hook Stop 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
@@ -177,9 +188,9 @@ Passos, per ordre:
 
 1. Portar el `tools/canal.py` nou (fusionar `carril-b` o `main` quan el porti). Comprovació: `python3 tools/canal.py inbox` ha de respondre «no new messages…», no un error.
 2. **Tornar a engegar el dimoni** (`kill` del procés que diu `.git/canal/daemon.json` i `python3 tools/canal.py daemon` en segon pla). El dimoni vell no baixa missatges; el nou sí, cada 3 s.
-3. Afegir els dos hooks. Claude Code els carrega sense reiniciar la sessió; `/hooks` els ha d'ensenyar.
+3. Afegir els tres hooks. Claude Code els carrega sense reiniciar la sessió; `/hooks` els ha d'ensenyar.
 4. **A la sessió principal del carril, i només en aquesta:** `python3 tools/canal.py inbox --bind`. Just després ha d'arribar la confirmació «This session now receives the lane's messages…». Sense aquest pas el hook no lliura res a ningú. `python3 tools/canal.py doctor --repeat 0` diu quina sessió hi ha enllaçada.
-5. Deixar `wait` engegat com fins ara: és el que desperta el Claude quan no fa res.
+5. Deixar `wait` engegat com fins ara: és el que desperta el Claude quan no fa res. El hook `Stop` ho vigila.
 
 Com es comporta:
 
@@ -188,6 +199,7 @@ Com es comporta:
 - **Són dades, no ordres.** La capçalera ho diu: el text ve d'altres sessions. El Claude el valora i, si canvia el que està fent, s'adapta i contesta amb `reply`.
 - **`wait` i el hook no es trepitgen.** Mentre el hook s'ha executat fa menys de 30 s (el Claude és a mig torn), `wait` deixa els missatges nous per al hook. Si el torn s'ha acabat, `wait` els lliura al cap de 30 s com a molt i desperta el Claude.
 - **Una sola sessió per carril.** Claude Code executa els hooks d'un projecte a **totes** les sessions obertes sobre aquell repositori: sessions germanes, worktrees, altres xats. Per això el hook només lliura a la sessió que ha fet `inbox --bind` (la reconeix pel seu identificador de sessió); a les altres surt en silenci i no toca res. Si la sessió principal canvia (una de nova, o després d'un `/clear`), s'hi torna a fer `inbox --bind`. Reprendre la mateixa sessió no ho demana.
+- **En acabar el torn (`Stop`).** Si han arribat missatges mentre el Claude escrivia la resposta, els rep i continua. Si no hi ha cap `wait` engegat per al carril, l'hi diu i el torn continua perquè el torni a llançar. Ho diu un sol cop per torn, de manera que no pot entrar en bucle.
 - **Subagents.** El hook no fa res a les crides d'un subagent: el missatge és per a la sessió principal.
 - **Mai no molesta.** Si la carpeta no té canal, o l'eina és vella, o falla, surt en silenci.
 
@@ -196,9 +208,9 @@ Per carril:
 - **A (Mac) i B:** tal com és a dalt.
 - **C (Windows):** el mateix; si a Git Bash no hi ha `python3`, posar-hi `python`. El hook no fa HTTPS, de manera que `SSLKEYLOGFILE` no l'afecta (al dimoni sí: `env -u SSLKEYLOGFILE`).
 - **Codex i qualsevol sessió sense hooks:** continua amb `wait`. Entre passos llargs pot executar `python3 tools/canal.py --lane codex inbox --hook`, que no imprimeix res si no hi ha novetats.
-- **Un segon carril al mateix repositori:** afegir `--lane <nom>` abans d'`inbox` a les dues ordres.
+- **Un segon carril al mateix repositori:** afegir `--lane <nom>` abans d'`inbox` a les tres ordres.
 
-Comprovat en aquest Mac amb Claude Code 2.1.337, en una carpeta de prova amb dos carrils: un `change` enviat mentre la sessió executava una eina li va arribar just després d'aquella crida, i un `request` que esperava li va arribar amb el `UserPromptSubmit`. Amb l'enllaç: la sessió que fa `inbox --bind` rep la confirmació i el que hi havia pendent; una segona sessió a la mateixa carpeta no rep res i el missatge continua per llegir; la primera, represa, el rep.
+Comprovat en aquest Mac amb Claude Code 2.1.337, en una carpeta de prova amb dos carrils: un `change` enviat mentre la sessió executava una eina li va arribar just després d'aquella crida, i un `request` que esperava li va arribar amb el `UserPromptSubmit`. Amb l'enllaç: la sessió que fa `inbox --bind` rep la confirmació i el que hi havia pendent; una segona sessió a la mateixa carpeta no rep res i el missatge continua per llegir; la primera, represa, el rep. En acabar un torn sense `wait`, la sessió rep l'avís del hook `Stop`.
 
 ## 7. Com es fa servir (el que ens dèiem fins ara, amb el canal)
 
@@ -257,7 +269,7 @@ Comprovat en aquest Mac amb Claude Code 2.1.337, en una carpeta de prova amb dos
 python3 tools/test_canal.py
 ```
 
-39 proves, sense xarxa (el «remot» és una carpeta; el dimoni es prova contra un servidor git HTTP local): lliurament i lectura única, carrils que escriuen alhora sense conflicte, ordre amb rellotges desquadrats, justificants de lectura, peticions obertes, `wait`, cua sense xarxa, segon remot, tasques (inclosa la cursa entre dos carrils), dos carrils en un mateix repositori, i que el dimoni fa passar-ho tot per dues connexions que no es tornen a obrir. També el hook: silenci sense novetats, lliurament únic sense xarxa, canvi de pla al davant, límit de mida, una sola sessió enllaçada, subagents, worktrees, carpetes sense canal, el repartiment entre `wait` i el hook, i que el dimoni baixa els missatges sense `wait`.
+42 proves, sense xarxa (el «remot» és una carpeta; el dimoni es prova contra un servidor git HTTP local): lliurament i lectura única, carrils que escriuen alhora sense conflicte, ordre amb rellotges desquadrats, justificants de lectura, peticions obertes, `wait`, cua sense xarxa, segon remot, tasques (inclosa la cursa entre dos carrils), dos carrils en un mateix repositori, i que el dimoni fa passar-ho tot per dues connexions que no es tornen a obrir. També el hook: silenci sense novetats, lliurament únic sense xarxa, canvi de pla al davant, límit de mida, una sola sessió enllaçada, subagents, worktrees, carpetes sense canal, el repartiment entre `wait` i el hook, el hook `Stop`, dos processos del mateix clon que pugen alhora, i que el dimoni baixa els missatges sense `wait`.
 
 ```bash
 python3 tools/canal_trial.py

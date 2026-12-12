@@ -292,6 +292,40 @@ class Hook(Base):
         self.assertIn("third", self.context(b.repo, session="next"))
         self.assertIn("bound to session next", self.run_cli(b, "doctor", "--repeat", "0")[1])
 
+    def stop(self, repo, session="main", **fields):
+        code, out, err = self.hook(repo, "Stop", payload=json.dumps(dict(fields, session_id=session)))
+        self.assertEqual((code, err), (0, ""))
+        if not out:
+            return ""
+        answer = json.loads(out)
+        self.assertEqual(answer["decision"], "block")
+        return answer["reason"]
+
+    def test_stop_hook_does_not_let_the_session_go_idle_with_nothing_to_wake_it(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.bind(b)
+        self.assertIn("canal.py wait", self.stop(b.repo))  # the turn ends and no `wait` is running
+        self.assertEqual(self.stop(b.repo, stop_hook_active=True), "")  # said once per turn, never a loop
+        self.assertEqual(self.stop(b.repo, session="side"), "")  # other sessions are not the lane
+        done = []
+        waiting = threading.Thread(
+            target=lambda: done.append(self.run_cli(b, "wait", "--interval", "0.2", "--timeout", "2.5", "--heartbeat", "0"))
+        )
+        waiting.start()
+        time.sleep(0.8)
+        self.assertEqual(self.stop(b.repo), "")  # `wait` is running: the session may stop
+        waiting.join()
+        self.assertIn("canal.py wait", self.stop(b.repo))  # it ended: the next stop says so again
+
+    def test_stop_hook_hands_over_what_arrived_at_the_end_of_the_turn(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.bind(b)
+        self.run_cli(a, "send", "b", "--kind", "change", "arrives as b finishes its turn")
+        b.fetch()
+        reason = self.stop(b.repo)
+        self.assertIn("arrives as b finishes its turn", reason)
+        self.assertEqual(b.unread()[0], [])
+
     def test_hook_leaves_a_subagent_alone(self):
         a, b = self.clone("a", "a"), self.clone("b", "b")
         self.assertIn("now receives", self.bind(b))
