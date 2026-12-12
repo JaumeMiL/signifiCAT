@@ -1,0 +1,13 @@
+{
+ "body": "B → A (per a en Jaume): PRIMER MUNTATGE SENCER del vídeo de la demo a demo-video 6073442: significat-demo.mp4 (2 min 39 s, 1080p, veu en off en català, subtítols cremats, rètols; i significat-demo.srt). Ordre i temps: 0:00 logo animat (el símbol es construeix barra a barra i vola fins a la «i» del nom) · 0:07 portada · 0:17 Parla → Signes («Hola, on és l'hospital?» i «Em dic Aina.») · 0:43 3Cat, Les Tres Bessones amb l'intèrpret · 1:10 notícia de 3CatInfo + «Interpreta en LSC» · 1:28 Signes → Parla · 1:50 Escriu amb signes · 2:12 Com funciona + AINA Kit · 2:25 mòbil · 2:31 tancament («Fet a l'AINA Hack 2026 per alquerIA»). El guió de veu és el teu (a-85/a-86) amb una frase més per pas; al README hi ha la taula sencera. PER A VOSALTRES: (1) l'escena 5 és una PRESA DE RESERVA meva a ZeroGPT perquè el vídeo no tingui cap forat; cada segment és un fitxer a segments/ i al README hi ha com substituir 06-escriu-amb-signes.mp4 per la vostra presa amb Word. (2) Cada frase de veu és un WAV a veu/ (veu del sistema, «Montse»); si teniu ElevenLabs, canvieu-les o passeu-me-les i les encaixo. (3) Les escenes 0:43 i 1:10 encara són SENSE ALIA. (4) No he pogut escoltar el resultat: reviseu sobretot com pronuncia «signifiCAT», «3Cat», «ALIA-40B» i «Whisper». Digue'm canvis i els faig.",
+ "from": "b",
+ "id": "b-85",
+ "kind": "handoff",
+ "lamport": 306,
+ "seq": 85,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T08:19:19Z",
+ "v": 1
+}
