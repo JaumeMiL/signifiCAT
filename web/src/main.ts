@@ -20,15 +20,10 @@ const speed = Math.min(10, Math.max(1, Number(params.get('speed')) || 1));
 // The one page (#/) also answers its sections (#/com-funciona, #/extensio) and #/parla, without remounting.
 const ROUTES: { hash: string; label: string; tool?: boolean; unlisted?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [
   { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/demo', '#/com-funciona', '#/aina-kit', '#extensio', '#/extensio', '#/mobil', '#/qui-som', ''], mount: mountLanding },
+  // Needs the server; on the published site there is no conversation to have, so it goes back to the demo.
   { hash: '#/conversa', label: 'Conversa', mount: (root) => {
     if (!isDemo()) return mountConversation(root);
-    root.replaceChildren(el('main', { class: 'landing' },
-      el('section', { class: 'band' }, el('div', { class: 'inner' },
-        el('h1', {}, 'Conversa en LSC'),
-        el('p', { class: 'lead' }, 'La conversa amb càmera i micròfon requereix el servidor de signifiCAT amb AINA Kit. A la demostració pots veure com l’avatar diu frases en català en llengua de signes.'),
-        el('div', { class: 'actions' }, el('a', { class: 'button primary', href: '#/demo' }, 'Prova l’avatar')),
-      )),
-    ));
+    location.replace('#/demo');
     return () => {};
   } },
   // Linked from the footer only, not from the bar.
@@ -82,6 +77,37 @@ app.append(
   content,
 );
 
+const conversaLink = nav.querySelector<HTMLAnchorElement>('a[href="#/conversa"]')!;
+
+function markCurrent(active: string, isSection: boolean): void {
+  const links = Array.from(nav.querySelectorAll('a'));
+  const activeLink = links.find((a) => !a.hidden && a.getAttribute('href') === active) ?? homeLink;
+  links.forEach((a) => {
+    const current = a === activeLink;
+    a.classList.toggle('current', current);
+    if (current) a.setAttribute('aria-current', isSection ? 'location' : 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
+// On the one page, the bar follows the scroll: the section under the bar is the one marked.
+content.addEventListener('scroll', () => {
+  if (mounted !== home) return;
+  {
+    const line = content.getBoundingClientRect().top + content.clientHeight * 0.35;
+    let active = home.hash;
+    for (const s of SECTIONS) {
+      const target = document.getElementById(s.hash.slice(2));
+      if (target && target.offsetParent !== null && target.getBoundingClientRect().top <= line) active = s.hash;
+    }
+    if (content.scrollTop + content.clientHeight >= content.scrollHeight - 4) {
+      const last = [...SECTIONS].reverse().find((s) => document.getElementById(s.hash.slice(2))?.offsetParent);
+      if (last) active = last.hash;
+    }
+    markCurrent(active, active !== home.hash);
+  }
+}, { passive: true });
+
 let unmount: (() => void) | null = null;
 let mounted: (typeof ROUTES)[number] | null = null;
 
@@ -95,15 +121,8 @@ function render(): void {
   extensionLink.hidden = demo;
   sceneLink.hidden = !demo;
   nav.style.visibility = '';
-  const active = section ? `#/${section}` : route.hash;
-  const links = Array.from(nav.querySelectorAll('a'));
-  const activeLink = links.find((a) => !a.hidden && a.getAttribute('href') === active) ?? homeLink;
-  links.forEach((a) => {
-    const current = a === activeLink;
-    a.classList.toggle('current', current);
-    if (current) a.setAttribute('aria-current', section ? 'location' : 'page');
-    else a.removeAttribute('aria-current');
-  });
+  conversaLink.hidden = demo;
+  markCurrent(section ? `#/${section}` : route.hash, Boolean(section));
   if (route === mounted && route === home) {
     // Same page: only scroll, so the avatar keeps playing.
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
