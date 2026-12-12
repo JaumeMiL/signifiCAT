@@ -65,9 +65,9 @@ const content = el('div', { class: 'content' });
 app.append(
   el('header', { class: 'top' },
     el('a', { class: 'brand', href: '#/', title: 'signifiCAT' }, el('img', { src: `${import.meta.env.BASE_URL}brand/significat-negre.svg`, alt: 'signifiCAT', width: 101, height: 30 })),
-    chromeDownload,
     nav,
     sourceKind === 'mock' ? el('span', { class: 'badge' }, 'Font simulada') : null,
+    chromeDownload,
   ),
   content,
 );

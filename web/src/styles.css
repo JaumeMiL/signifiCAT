@@ -1543,3 +1543,30 @@ button {
     min-height: 0;
   }
 }
+
+/* Header: the extension sits at the far right, quiet (outline); the hero keeps the one solid button. */
+.header-download:not([hidden]) {
+  margin-left: auto;
+  border: 1px solid #c9c7c0;
+  background: transparent;
+  color: var(--text);
+  min-height: 38px;
+  padding: 6px 14px 6px 12px;
+  transition: border-color 160ms, background 160ms, transform 160ms cubic-bezier(.2,.8,.2,1);
+}
+
+.header-download:hover {
+  border-color: var(--text);
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+
+nav {
+  flex: 0 1 auto;
+}
+
+@media (max-width: 760px) {
+  .top a.brand { order: 0; }
+  .header-download:not([hidden]) { order: 1; }
+  .top nav { order: 2; }
+}

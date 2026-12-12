@@ -25,8 +25,8 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
   const total = el('span', { class: 'total', id: 'total-time' });
 
   const input = el('input', { type: 'text', id: 'speak-text', placeholder: 'Escriu una frase…', autocomplete: 'off', 'aria-label': 'Frase en català' });
-  const form = el('form', { class: 'nurse-form' }, input, el('button', { class: 'primary', type: 'submit' }, 'Signa'));
-  const replay = el('button', { type: 'button', class: 'ghost small', disabled: true, title: 'Torna a signar la frase' }, '↻ Repeteix');
+  const form = el('form', { class: 'nurse-form' }, input, el('button', { class: 'primary', type: 'submit' }, 'Interpreta'));
+  const replay = el('button', { type: 'button', class: 'ghost small', disabled: true, title: 'Torna a interpretar la frase' }, '↻ Repeteix');
 
   let speed = readStored<number>('pont.speed', 1);
   if (!SPEEDS.includes(speed)) speed = 1;
@@ -34,7 +34,7 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
     type: 'button', class: `ghost small${value === speed ? ' on' : ''}`, 'data-speed': value, title: `Velocitat ${value}×`,
     'aria-pressed': String(value === speed),
   }, `${String(value).replace('.', ',')}×`));
-  const speedControl = el('div', { class: 'speed', role: 'group', 'aria-label': 'Velocitat de signat' }, ...speedButtons);
+  const speedControl = el('div', { class: 'speed', role: 'group', 'aria-label': 'Velocitat d’interpretació' }, ...speedButtons);
 
   let mode: '3d' | '2d' = readStored<'3d' | '2d'>('pont.avatar', '3d') === '2d' ? '2d' : '3d';
   const modeButton = el('button', { type: 'button', class: 'ghost small', title: 'Canvia entre l’avatar 3D i el 2D' });
@@ -145,7 +145,7 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
       onclick: async () => {
         directions.hidden = true;
         start.hidden = false;
-        cue.textContent = 'L’avatar signa la direcció que has triat.';
+        cue.textContent = 'L’intèrpret indica la direcció que has triat.';
         await playLines([line, scene.closing]);
         if (!alive) return;
         cue.textContent = 'Has indicat el camí.';
@@ -166,7 +166,7 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
 
     async function playLines(lines: SceneLine[]): Promise<void> {
       start.disabled = true;
-      start.textContent = 'Signant…';
+      start.textContent = 'Interpretant…';
       modeButton.disabled = true;
       for (const button of speedButtons) button.disabled = true;
       for (const line of lines) {

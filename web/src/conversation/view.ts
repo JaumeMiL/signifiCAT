@@ -43,7 +43,7 @@ export function mountConversation(root: HTMLElement): () => void {
 
   // --- Nurse half --------------------------------------------------------------------------
   const nurseInput = el('input', { type: 'text', id: 'nurse-text', placeholder: 'O escriu la frase', autocomplete: 'off' });
-  const form = el('form', { class: 'nurse-form' }, nurseInput, el('button', { class: 'primary', type: 'submit' }, 'Signa'));
+  const form = el('form', { class: 'nurse-form' }, nurseInput, el('button', { class: 'primary', type: 'submit' }, 'Interpreta'));
   const nurseGlosses = el('div', { class: 'gloss-row', id: 'nurse-glosses' });
   const nurseSentence = el('div', { class: 'nurse-sentence', id: 'nurse-sentence' });
   const replay = el('button', { type: 'button', class: 'ghost', disabled: true }, '↻ Torna a signar');

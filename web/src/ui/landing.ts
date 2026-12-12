@@ -9,7 +9,7 @@ const brand = (name: string) => `${base}brand/${name}`;
 const STEPS = [
   { title: 'Escolta', text: 'Whisper d’AINA Kit transcriu l’àudio en català.' },
   { title: 'Tradueix', text: 'ALIA ordena la frase en gloses, les etiquetes dels signes que farà l’avatar.' },
-  { title: 'Signa', text: 'L’avatar encadena signes del diccionari i lletreja els noms que hi falten.' },
+  { title: 'Interpreta', text: 'L’intèrpret virtual encadena signes del diccionari de LSC i lletreja els noms que hi falten.' },
 ];
 
 // Results measured on the development setup, using a suite of 42 phrases for dictionary coverage.
@@ -43,7 +43,7 @@ function mountChromeSection(featured: boolean): HTMLElement {
     el('div', { class: 'inner chrome-grid' },
       el('div', { class: 'chrome-copy' },
         el(featured ? 'h1' : 'h2', {}, 'Els teus vídeos, ', el('span', {}, 'en llengua de signes.')),
-        el('p', { class: 'lead' }, 'Obre un vídeo a YouTube, 3Cat o TikTok i segueix l’avatar al costat del reproductor.'),
+        el('p', { class: 'lead' }, 'Obre un vídeo a YouTube, 3Cat o TikTok i un intèrpret virtual el tradueix a la llengua de signes catalana, al costat del reproductor.'),
         el('div', { class: 'chrome-actions' },
           el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true, 'aria-label': 'Descarrega l’extensió per a Chrome' },
             logo,
@@ -51,7 +51,7 @@ function mountChromeSection(featured: boolean): HTMLElement {
           ),
           featured && el('a', { class: 'scene-link', href: '#/demo' }, 'Prova-ho sense instal·lar res'),
         ),
-        el('p', { class: 'pause-note' }, el('strong', {}, 'Pausa per signar. '), 'El vídeo espera l’avatar i continua quan acaba.'),
+        el('p', { class: 'pause-note' }, el('strong', {}, 'Pausa per interpretar. '), 'El vídeo espera l’intèrpret i continua quan acaba.'),
         el('details', { class: 'install' },
           el('summary', {}, 'Com instal·lar-la'),
           el('ol', {},
@@ -63,7 +63,7 @@ function mountChromeSection(featured: boolean): HTMLElement {
         ),
       ),
       el('figure', { class: 'chrome-preview' },
-        el('img', { src: brand('extensio.jpg'), alt: 'L’extensió amb el vídeo a l’esquerra i l’avatar signant a la dreta', loading: featured ? 'eager' : 'lazy', width: 1280, height: 800 }),
+        el('img', { src: brand('extensio.jpg'), alt: 'L’extensió amb el vídeo a l’esquerra i l’intèrpret virtual a la dreta', loading: featured ? 'eager' : 'lazy', width: 1280, height: 800 }),
       ),
     ),
   );
@@ -101,7 +101,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
     el(demo ? 'h2' : 'h1', {}, demo ? 'Prova-ho aquí. ' : 'El català, ', el('span', {}, demo ? 'Una escena en LSC.' : 'en signes.')),
     el('p', { class: 'lead' }, demo
       ? 'Segueix una escena en llengua de signes catalana i decideix com continua.'
-      : 'Parla o escriu en català i mira com l’avatar signa la frase en llengua de signes catalana.'),
+      : 'Parla o escriu en català i l’intèrpret virtual ho tradueix a la llengua de signes catalana.'),
     live,
   );
 
@@ -114,7 +114,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
     el('section', { class: 'band method', id: 'com-funciona' },
       el('div', { class: 'inner method-grid' },
         el('div', {},
-          el('h2', {}, 'De la veu als signes'),
+          el('h2', {}, 'De la veu a la interpretació'),
           el('ol', { class: 'steps' }, ...STEPS.map((step) =>
             el('li', { class: 'step' }, el('h3', {}, step.title), el('p', {}, step.text)))),
         ),
