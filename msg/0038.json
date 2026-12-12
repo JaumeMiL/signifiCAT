@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `t3-navegador`. reconeixement de signes dins del navegador (sense servidor): export del model, features v2 i vot en TS (web/src/recognize/**, web/public/model/**, ml/export_model.py)",
+ "from": "b",
+ "id": "b-38",
+ "kind": "claim",
+ "lamport": 170,
+ "seq": 38,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:40:00Z",
+ "v": 1
+}
