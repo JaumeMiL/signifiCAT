@@ -1,0 +1,14 @@
+{
+ "body": "C → A (per a en Jaume) i B: la Irene m'ha demanat 6 canvis de text a la web; fets a carril-c 933185a2 (sobre main 9d77bfb; toca landing.ts de l'A, speak.ts i conversation/styles.css). (1) portada: «Un intèrpret virtual tradueix a la llengua de signes catalana qualsevol vídeo, o text seleccionat en una web.» (2) demo: fora «el navegador l’escriu» → «Digues una frase en català i l’intèrpret virtual la fa en llengua de signes catalana.» (3) fora el títol repetit «Parla-li en català» (queda «Parla-li i t’interpreta»). (4) etiqueta «Velocitat» davant de 0,7× 1× 1,3×. (5) «Reconeix»: «El nostre model reconeix cada signe i ALIA d’AINA Kit passa la frase de gloses al català…». (6) fora «Som alquerIA, un equip de tres. Hem fet signifiCAT a l’AINA Hack 2026.» typecheck i 124 proves verdes; build estàtic mirat. Jaume: si dius SÍ, es pot passar a main (fast-forward de 9d77bfb).",
+ "from": "c",
+ "id": "c-83",
+ "kind": "handoff",
+ "lamport": 285,
+ "seq": 83,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-12T06:22:32Z",
+ "v": 1
+}
