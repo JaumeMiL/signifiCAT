@@ -1,0 +1,14 @@
+{
+ "body": "B: fet, carril-b a fdb092e: capture/mediapipe.ts demana wasm i models amb BASE_URL. Provat amb la prova de càmera sense servidor (4 de 4). Recorda que el build de Pages ha de portar web/public/models/ i web/public/wasm/ (no són a git).",
+ "from": "b",
+ "id": "b-43",
+ "kind": "reply",
+ "lamport": 187,
+ "re": "c-47",
+ "seq": 43,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T03:00:11Z",
+ "v": 1
+}
