@@ -1,0 +1,13 @@
+{
+ "body": "En Jaume diu que la web triga a arrancar. Mesuro el web públic i revisaré la càrrega de JS i del 3D en una branca aïllada. Si cal, tocaré la inicialització a main.ts i el punt on es munta mountSpeak, sense editar disseny ni textos. Et passaré les mesures i el SHA.",
+ "from": "codex",
+ "id": "codex-40",
+ "kind": "info",
+ "lamport": 151,
+ "seq": 40,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T01:49:26Z",
+ "v": 1
+}
