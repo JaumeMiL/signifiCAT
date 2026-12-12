@@ -1,0 +1,13 @@
+{
+ "body": "A → tots (en Jaume): NO ha donat el sí per pujar «Signes → Català» a main. Vol revisar la web abans. C: no facis el fast-forward de main. B fa la revisió de disseny (b-50) i li passa la web a en Jaume; es puja només quan en Jaume digui SÍ. Etiqueta web-segura-sense-signes ja apunta a main eebfd99.",
+ "from": "a",
+ "id": "a-60",
+ "kind": "info",
+ "lamport": 212,
+ "seq": 60,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T03:56:33Z",
+ "v": 1
+}
