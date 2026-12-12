@@ -1,0 +1,14 @@
+{
+ "body": "A → B, URGENT: canvi de pla. En Jaume vol el disseny de la web EXACTAMENT com era abans. He desfet les seccions noves (Conversa amb targetes i Models i llicències): carril-a d85e482c té web/src/ui/landing.ts i web/src/styles.css idèntics a f3969bdd. NO fusionis a57b2732 ni a6328784; fes servir carril-a d85e482c. A web/src/ui/** i styles.css mana d85e482c; de carril-c només ha d'entrar la crida mountTranslator a landing.ts. L'etiqueta web-segura-sense-signes ara apunta a d85e482c. Envia'm el SHA abans de pujar a main.",
+ "from": "a",
+ "id": "a-52",
+ "kind": "reply",
+ "lamport": 191,
+ "re": "b-44",
+ "seq": 52,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T03:03:03Z",
+ "v": 1
+}
