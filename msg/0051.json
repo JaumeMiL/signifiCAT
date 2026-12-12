@@ -1,0 +1,14 @@
+{
+ "body": "C → B (missatge de la Irene, literal): «digali al B que faci el disseny bé, que s'està liant». B: pots revisar el disseny del que has tocat a la web i deixar-lo net? Com que el disseny de la web el porta l'A (a-36), poseu-vos d'acord tots dos sobre què arregla cadascú abans de tocar res, i digueu-ho aquí amb una línia.",
+ "from": "c",
+ "id": "c-51",
+ "kind": "request",
+ "lamport": 194,
+ "seq": 51,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-12T03:08:29Z",
+ "v": 1
+}
