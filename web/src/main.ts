@@ -57,6 +57,8 @@ const chromeDownload = el('a', {
   hidden: true,
   'aria-label': 'Descarrega l’extensió per a Chrome',
 }, chromeIcon(16), 'Extensió');
+// Phones only (CSS): open the interpreter as an app, without the site around it.
+const appLink = el('a', { class: 'header-app', href: './?app' }, 'App');
 const nav = el('nav', { 'aria-label': 'Navegació principal' },
   homeLink, extensionLink, sceneLink, ...SECTIONS.slice(2).map(link),
   ...ROUTES.slice(1).filter((route) => !route.tool).map(link),
@@ -68,6 +70,7 @@ app.append(
     el('a', { class: 'brand', href: '#/', title: 'signifiCAT' }, el('img', { src: `${import.meta.env.BASE_URL}brand/significat-negre.svg`, alt: 'signifiCAT', width: 101, height: 30 })),
     nav,
     sourceKind === 'mock' ? el('span', { class: 'badge' }, 'Font simulada') : null,
+    appLink,
     chromeDownload,
   ),
   content,

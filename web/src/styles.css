@@ -2214,3 +2214,66 @@ html[data-app] .landing .live-talk[data-state='listening'] { box-shadow: 0 0 0 1
 
 html[data-app] .live-form { max-width: none; }
 html[data-app] .live-form input { min-height: 42px; font-size: 16px; }
+
+/* --- Mobile band: one warm ground across, the real Apple and Android marks on the steps. ------- */
+.landing .more-band { background: var(--surface-2); }
+.landing .more-band section,
+.landing .more-band #mobil { background: transparent; }
+.mobile-steps { border-top-color: #d6d4cd; }
+.mobile-steps li { border-bottom-color: #d6d4cd; align-items: center; }
+.mobile-steps strong { display: inline-flex; align-items: center; gap: 10px; }
+.landing .mobile-steps img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.phone-talk { width: 56px; height: 56px; margin: 14px auto 22px; padding: 0; border-radius: 50%; }
+.phone-talk .live-dot { width: 16px; height: 16px; }
+
+/* --- Header: an App button on phones only, beside the logo. ----------------------------------- */
+.header-app { display: none; }
+
+@media (max-width: 820px), (pointer: coarse) and (max-width: 1024px) {
+  .header-app {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    order: 1;
+  }
+}
+
+html[data-app] .header-app { display: none; }
+
+/* --- The app never scrolls: every part shares the screen. ------------------------------------- */
+html[data-app] .landing.app-only .scene-band.dark { height: 100dvh; }
+
+html[data-app] .app-bar { justify-content: space-between; padding: 10px 16px; }
+html[data-app] .app-name { display: inline-flex; align-items: center; gap: 8px; }
+
+html[data-app] .app-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-on-dark);
+  border-radius: 999px;
+  color: var(--ink-on-dark);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html[data-app] .landing.app-only .translator .conversation.speak .speak-controls {
+  padding-top: 10px;
+}
+
+html[data-app] .scene-controls.live-controls { gap: 10px; }
+html[data-app] .live-heard { min-height: 1.5em; }
+
+@media (max-height: 640px) {
+  html[data-app] .landing .live-talk { width: 60px; height: 60px; }
+  html[data-app] .live-heard { font-size: 14px; }
+}

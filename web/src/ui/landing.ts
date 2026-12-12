@@ -95,21 +95,23 @@ function mountChromeSection(featured: boolean): HTMLElement {
 }
 
 function mountMobileSection(): HTMLElement {
-  const step = (system: string, text: string) => el('li', {}, el('strong', {}, system), el('span', {}, text));
+  const step = (system: string, logo: string, text: string) => el('li', {},
+    el('strong', {}, el('img', { src: brand(`os/${logo}.svg`), alt: '', width: 22, height: 22 }), system),
+    el('span', {}, text));
   return el('section', { id: 'mobil', class: 'mobile-band' },
     el('div', { class: 'mobile-text' },
       el('h2', {}, 'Al mòbil, ', el('span', {}, 'com una app.')),
       el('p', { class: 'lead' }, 'Afegeix signifiCAT a la pantalla d’inici i obre l’intèrpret amb la seva icona, sense botiga d’aplicacions.'),
       el('ol', { class: 'mobile-steps' },
-        step('iPhone', 'Safari → Compartir → Afegeix a la pantalla d’inici'),
-        step('Android', 'Chrome → menú ⋮ → Afegeix a la pantalla d’inici'),
+        step('iPhone', 'apple', 'Safari → Compartir → Afegeix a la pantalla d’inici'),
+        step('Android', 'android-icon', 'Chrome → menú ⋮ → Afegeix a la pantalla d’inici'),
       ),
     ),
     el('div', { class: 'phone', 'aria-hidden': 'true' },
       el('div', { class: 'phone-screen' },
         el('div', { class: 'phone-top' }, el('img', { src: brand('simbol.svg'), alt: '', width: 16, height: 16 }), 'signifiCAT'),
         el('img', { class: 'phone-avatar', src: brand('interpret.webp'), alt: '', width: 720, height: 900, loading: 'lazy' }),
-        el('div', { class: 'phone-talk' }, el('span', { class: 'live-dot' }), 'Parla'),
+        el('div', { class: 'phone-talk' }, el('span', { class: 'live-dot' })),
       ),
     ),
   );
@@ -138,7 +140,9 @@ function mountTeamSection(): HTMLElement {
 
 /** True when signifiCAT runs from the phone's home screen (the installed web app). */
 export function openedAsApp(): boolean {
-  return new URLSearchParams(location.search).has('app')
+  const query = new URLSearchParams(location.search);
+  if (query.has('web')) return false;
+  return query.has('app')
     || matchMedia('(display-mode: standalone)').matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
@@ -165,7 +169,8 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#1d1d21');
     root.replaceChildren(el('main', { class: 'landing app-only' }, translator));
     return mountSpeak(tool, el('div', { class: 'speak-intro app-bar' },
-      el('img', { src: brand('simbol.svg'), alt: '', width: 22, height: 22 }), el('span', {}, 'signifiCAT')));
+      el('span', { class: 'app-name' }, el('img', { src: brand('simbol.svg'), alt: '', width: 22, height: 22 }), 'signifiCAT'),
+      el('a', { class: 'app-switch', href: './?web' }, 'Web')));
   }
   root.replaceChildren(el('main', { class: 'landing' },
     ...(demo ? [chrome, translator] : [translator, chrome]),
