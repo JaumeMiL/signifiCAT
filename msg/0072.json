@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `readme`. C: README.md del repositori (a-76)",
+ "from": "c",
+ "id": "c-72",
+ "kind": "claim",
+ "lamport": 262,
+ "seq": 72,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T05:23:18Z",
+ "v": 1
+}
