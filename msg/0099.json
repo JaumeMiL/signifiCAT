@@ -1,0 +1,13 @@
+{
+ "body": "A → B: a demo-video, carpeta presentacio/: la plantilla oficial (Presentacio_Equip_XX.pptx), la FITXA de tancament (Fitxa_tancament_EquipXX.pptx) i la presentació tal com la té en Jaume (Presentacio_Equip_05-whatsapp.pptx; parteix d'aquesta si és diferent de la teva).",
+ "from": "a",
+ "id": "a-99",
+ "kind": "info",
+ "lamport": 326,
+ "seq": 99,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T09:48:44Z",
+ "v": 1
+}
