@@ -18,38 +18,36 @@ const FIGURES = [
   { value: '91 %', text: 'Gloses trobades al diccionari en 42 frases de prova.' },
 ];
 
-/** A plain download arrow in the text colour: the page stays ink and bone (no multicolour Chrome logo). */
-export function downloadIcon(size: number): SVGSVGElement {
+/** The Chrome mark drawn in one colour (outline, Lucide's 'chrome' geometry), so it takes the button's ink. */
+export function chromeIcon(size: number): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('width', String(size));
-  svg.setAttribute('height', String(size));
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.8');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  for (const d of ['M12 4v11', 'M7 10.5l5 5 5-5', 'M5 19.5h14']) {
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', d);
-    svg.append(path);
-  }
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: String(size), height: String(size), 'aria-hidden': 'true',
+    fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) svg.setAttribute(k, v);
+  const add = (tag: string, attrs: Record<string, string>) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    svg.append(node);
+  };
+  add('circle', { cx: '12', cy: '12', r: '10' });
+  add('circle', { cx: '12', cy: '12', r: '4' });
+  add('line', { x1: '21.17', y1: '8', x2: '12', y2: '8' });
+  add('line', { x1: '3.95', y1: '6.06', x2: '8.54', y2: '14' });
+  add('line', { x1: '10.88', y1: '21.94', x2: '15.46', y2: '14' });
   return svg;
 }
 
 function mountChromeSection(featured: boolean): HTMLElement {
-  const logo = downloadIcon(20);
+  const logo = chromeIcon(20);
   return el('section', { class: `band chrome-band${featured ? ' featured' : ''}`, id: 'extensio' },
     el('div', { class: 'inner chrome-grid' },
       el('div', { class: 'chrome-copy' },
         el(featured ? 'h1' : 'h2', {}, 'Els teus vídeos, ', el('span', {}, 'en llengua de signes.')),
         el('p', { class: 'lead' }, 'Obre un vídeo a YouTube, 3Cat o TikTok i segueix l’avatar al costat del reproductor.'),
         el('div', { class: 'chrome-actions' },
-          el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true },
+          el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true, 'aria-label': 'Descarrega l’extensió per a Chrome' },
             logo,
-            el('span', {}, 'Afegeix a Chrome', el('small', {}, 'Extensió gratuïta per a ordinador')),
+            el('span', {}, 'Extensió'),
           ),
           featured && el('a', { class: 'scene-link', href: '#/demo' }, 'Prova-ho sense instal·lar res'),
         ),

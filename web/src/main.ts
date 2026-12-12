@@ -7,7 +7,7 @@ import { mountTry } from './recognize/view';
 import { mountRecord } from './record/view';
 import { mountReview } from './review/view';
 import { el } from './ui/dom';
-import { downloadIcon, mountLanding } from './ui/landing';
+import { chromeIcon, mountLanding } from './ui/landing';
 
 const params = new URLSearchParams(location.search);
 const sourceKind = params.get('source') === 'mock' ? 'mock' : 'camera';
@@ -54,8 +54,8 @@ const chromeDownload = el('a', {
   href: `${import.meta.env.BASE_URL}significat-chrome.zip`,
   download: true,
   hidden: true,
-  'aria-label': 'Descarrega l’extensió de Chrome',
-}, downloadIcon(16), 'Afegeix a Chrome');
+  'aria-label': 'Descarrega l’extensió per a Chrome',
+}, chromeIcon(16), 'Extensió');
 const nav = el('nav', { 'aria-label': 'Navegació principal' },
   homeLink, extensionLink, sceneLink, ...SECTIONS.slice(2).map(link),
   ...ROUTES.slice(1).filter((route) => !route.tool).map(link),
@@ -81,7 +81,7 @@ function render(): void {
   const demo = isDemo();
   chromeDownload.hidden = !demo;
   const section = hash === '#/parla' ? 'demo' : SECTIONS.find((candidate) => candidate.hash === hash || candidate.hash === `#/${hash.slice(1)}`)?.hash.slice(2);
-  homeLink.textContent = demo ? 'Extensió' : 'Tradueix';
+  homeLink.textContent = demo ? 'Inici' : 'Tradueix';
   extensionLink.hidden = demo;
   sceneLink.hidden = !demo;
   const active = section ? `#/${section}` : route.hash;
