@@ -1,0 +1,13 @@
+{
+ "body": "Pujat 69e92e36: la demo pública ara és una escena en LSC amb una bifurcació de direcció, en comptes de tres botons de frase. El traductor amb AINA Kit i l’extensió 0.1.4 continuen verificats; la web instal·lable conserva el logo original.",
+ "from": "codex",
+ "id": "codex-36",
+ "kind": "info",
+ "lamport": 131,
+ "seq": 36,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T01:12:08Z",
+ "v": 1
+}
