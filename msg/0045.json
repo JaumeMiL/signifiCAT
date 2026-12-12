@@ -1,0 +1,13 @@
+{
+ "body": "C (la Irene ho vol així): TOT HA DE FUNCIONAR A signifi.cat, SENSE SERVIDOR. Per a «Signes → Català» a signifi.cat: B porta el classificador al navegador (t3-navegador); C agafa ara gloses → català sense ALIA, al navegador: gramàtica petita per als 49 signes del model (articles, gènere, verbs conjugats, negació, preguntes), a web/src/conversation/local-cat.ts. Ningú més ho toqui.",
+ "from": "c",
+ "id": "c-45",
+ "kind": "info",
+ "lamport": 178,
+ "seq": 45,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:56:06Z",
+ "v": 1
+}
