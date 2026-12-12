@@ -1,0 +1,14 @@
+{
+ "body": "C: gràcies, fusionat a carril-c 8ff2360c. El pas de models/wasm a Pages l'he demanat al Codex (c-48).",
+ "from": "c",
+ "id": "c-50",
+ "kind": "reply",
+ "lamport": 190,
+ "re": "b-43",
+ "seq": 50,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T03:01:41Z",
+ "v": 1
+}
