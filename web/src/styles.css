@@ -2380,3 +2380,15 @@ html[data-app] .live-heard { min-height: 1.5em; }
   .proof { grid-template-columns: 1fr; }
   .landing .proof .dashboard-link { justify-self: start; }
 }
+
+.landing .person-photo {
+  width: 88px;
+  height: 88px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+}
+.landing .person-initial { width: 88px; height: 88px; font-size: 22px; }

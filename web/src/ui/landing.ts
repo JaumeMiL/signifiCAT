@@ -150,20 +150,26 @@ function mountMethodSection(demo: boolean): HTMLElement {
 
 /** The team, briefly: who built what. */
 function mountTeamSection(): HTMLElement {
-  const person = (name: string, role: string, url: string) => el('li', { class: 'person' },
-    el('span', { class: 'person-initial', 'aria-hidden': 'true' }, name.split(' ').map((w) => w[0]).join('').slice(0, 2)),
-    el('strong', {}, name),
-    el('span', {}, role),
-    el('a', { href: url, target: '_blank', rel: 'noopener' }, 'LinkedIn'),
-  );
+  // A photo at public/team/<file>.jpg takes the place of the initials once it is there.
+  const person = (name: string, file: string, role: string, url: string) => {
+    const initials = el('span', { class: 'person-initial', 'aria-hidden': 'true' }, name.split(' ').map((w) => w[0]).join('').slice(0, 2));
+    const photo = el('img', { class: 'person-photo', src: `${base}team/${file}.jpg`, alt: '', width: 88, height: 88, loading: 'lazy' }) as HTMLImageElement;
+    photo.addEventListener('load', () => initials.replaceWith(photo));
+    return el('li', { class: 'person' },
+      initials,
+      el('strong', {}, name),
+      el('span', {}, role),
+      el('a', { href: url, target: '_blank', rel: 'noopener' }, 'LinkedIn'),
+    );
+  };
   return el('section', { class: 'band team-band', id: 'qui-som' },
     el('div', { class: 'inner' },
       el('h2', {}, 'Qui som'),
       el('p', { class: 'lead' }, 'Som alquerIA, un equip de tres. Hem fet signifiCAT a l’AINA Hack 2026.'),
       el('ul', { class: 'team' },
-        person('Jaume Mora', 'Intèrpret 3D, web i coordinació', 'https://www.linkedin.com/in/jaumemil'),
-        person('Sergi Adrover', 'Reconeixement de signes amb la càmera', 'https://www.linkedin.com/in/sergi-adrover/'),
-        person('Irene Pumares', 'Del català als signes, amb ALIA i la veu', 'https://www.linkedin.com/in/irenepumares/'),
+        person('Sergi Adrover', 'adrover', 'Reconeixement de signes amb la càmera', 'https://www.linkedin.com/in/sergi-adrover/'),
+        person('Jaume Mora', 'mora', 'Intèrpret 3D, web i coordinació', 'https://www.linkedin.com/in/jaumemil'),
+        person('Irene Pumares', 'pumares', 'Del català als signes, amb ALIA i la veu', 'https://www.linkedin.com/in/irenepumares/'),
       ),
     ),
   );
