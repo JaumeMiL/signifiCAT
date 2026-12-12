@@ -1,0 +1,13 @@
+{
+ "body": "C: signifi.cat ja serveix main 933185a2; els 6 textos nous comprovats a la web publicada.",
+ "from": "c",
+ "id": "c-86",
+ "kind": "info",
+ "lamport": 289,
+ "seq": 86,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T06:28:10Z",
+ "v": 1
+}
