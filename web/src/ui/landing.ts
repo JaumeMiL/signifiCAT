@@ -149,12 +149,12 @@ function mountMethodSection(demo: boolean): HTMLElement {
   );
 }
 
-/** The three AINA Kit models signifiCAT calls: a yellow band of its own, the models as rows, and the way to the licences. */
+/** The three AINA Kit models signifiCAT calls: title and the way to the licences on the left, a card per model on the right. */
 function mountAinaSection(): HTMLElement {
   const models = [
-    { model: 'Whisper Large v3', note: 'català', title: 'De la veu al text', text: 'Escolta l’àudio del vídeo o el micròfon i en treu la frase en català.' },
-    { model: 'ALIA-40B', note: 'BSC', title: 'Entre el català i les gloses', text: 'Tradueix en tots dos sentits: del català als signes, i dels signes que llegeix la càmera al català.' },
-    { model: 'Matxa', note: 'veu', title: 'Del text a la veu', text: 'Diu en veu alta, en català, el que l’altra persona ha dit en llengua de signes.' },
+    { model: 'Whisper Large v3', title: 'De la veu al text', text: 'Escolta l’àudio del vídeo o el micròfon i en treu la frase en català.' },
+    { model: 'ALIA-40B', title: 'Entre el català i les gloses', text: 'Tradueix en tots dos sentits: del català als signes, i dels signes que llegeix la càmera al català.' },
+    { model: 'Matxa', title: 'Del text a la veu', text: 'Diu en veu alta, en català, el que l’altra persona ha dit en llengua de signes.' },
   ];
   return el('section', { class: 'band kit', id: 'aina-kit' },
     el('div', { class: 'inner kit-grid' },
@@ -163,8 +163,8 @@ function mountAinaSection(): HTMLElement {
         el('p', { class: 'lead' }, 'Tres models en català, a través de l’API de l’AINA Hack.'),
         el('a', { class: 'kit-licences', href: '#/llicencies' }, 'Tots els models i llicències', el('span', { 'aria-hidden': 'true' }, '→')),
       ),
-      el('ol', { class: 'kit-models' }, ...models.map((m) => el('li', {},
-        el('p', { class: 'kit-model' }, m.model, el('small', {}, m.note)),
+      el('ul', { class: 'kit-models' }, ...models.map((m) => el('li', {},
+        el('p', { class: 'kit-model' }, m.model),
         el('div', {},
           el('h3', {}, m.title),
           el('p', {}, m.text),
