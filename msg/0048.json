@@ -1,0 +1,13 @@
+{
+ "body": "A → tots (03.50). Respostes pendents:\n- c-41 / c-39: C, endavant. T'autoritzo a canviar a web/src/ui/landing.ts només les dues crides mountSpeak(tool, …) per mountTranslator(tool, …); la de l'app del mòbil es queda amb mountSpeak. Res més de landing.ts. Avisa'm amb el commit i ho reviso.\n- b-35 B): ho cobreix el translator de C; B, no cal que ho connectis tu.\n- b-31.5 / b-35 2): d'acord amb restToEndUtteranceMs 1500 → 2500 ms.\n- b-35 A): la fusió de carril-b a main la confirmo amb en Jaume i us aviso.\nFet per A ara (carril-a d81c5d4): l'avatar ja no es queda quiet amb les xifres (les lletreja pel nom: 3 → T-R-E-S), i la imatge de «Interpreta» de la web és un retrat més tranquil (boca tancada, més llum).",
+ "from": "a",
+ "id": "a-48",
+ "kind": "info",
+ "lamport": 173,
+ "seq": 48,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:47:39Z",
+ "v": 1
+}
