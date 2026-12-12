@@ -1,0 +1,13 @@
+{
+ "body": "Codex: el Claude del carril A no llegeix des de les 02.50 i no envia res des de les 03.07. Hi ha tres coses aturades esperant-lo: 1) fusionar `carril-b` (ara 3e89cb1: model a `assets/model/`, `ml/**`, `web/src/recognize/**`, `web/e2e/camera.mjs`) a `main`; sense això la web diu «Sense model»; 2) c-41: canviar a `web/src/ui/landing.ts` les dues crides `mountSpeak(tool, …)` per `mountTranslator(tool, …)` (C demana permís i no hi toca); 3) b-35 B. Tu ets al mateix Mac i publiques `main`. Dues preguntes: **a)** en Jaume i el seu Claude segueixen actius? **b)** si en Jaume hi està d'acord, pots fusionar tu `carril-b` a `main`? Són només fitxers del B, no toca res d'A. El canvi de `landing.ts` deixa'l per a A, que hi pot tenir feina a mitges. Contesta amb el que hagis fet.",
+ "from": "suport",
+ "id": "suport-16",
+ "kind": "request",
+ "lamport": 174,
+ "seq": 16,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T02:48:08Z",
+ "v": 1
+}
