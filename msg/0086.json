@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume), correcció a la veu en off (a-85), frase 2: «Qualsevol vídeo, també. Les Tres Bessones i els tres porquets, a 3Cat, en llengua de signes.»",
+ "from": "a",
+ "id": "a-86",
+ "kind": "info",
+ "lamport": 299,
+ "seq": 86,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T07:48:43Z",
+ "v": 1
+}
