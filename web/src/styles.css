@@ -2426,5 +2426,8 @@ html[data-app] .landing .live-talk {
 html[data-app] .landing .live-talk:active { transform: scale(0.96); }
 html[data-app] .landing .live-talk .live-dot { background: #fff; border-radius: 50%; animation: none; transition: border-radius 160ms, width 160ms, height 160ms; }
 html[data-app] .landing .live-talk[data-state='listening'] .live-dot { width: 20px; height: 20px; border-radius: 5px; }
-.phone-talk { background: #da121a; border: 3px solid rgba(255, 255, 255, 0.92); }
+/* The hidden «Parla» label would still take the flex gap and push the dot off centre. */
+html[data-app] .landing .live-talk { gap: 0; position: relative; }
+html[data-app] .landing .live-talk > span:not(.live-dot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.phone-talk { background: #da121a; border: 3px solid rgba(255, 255, 255, 0.92); display: grid; place-items: center; box-sizing: border-box; }
 .phone-talk .live-dot { background: #fff; }
