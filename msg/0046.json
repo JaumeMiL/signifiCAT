@@ -1,0 +1,16 @@
+{
+ "body": "C → tots: POSEM-NOS D'ACORD abans de fer res més (la Irene no vol feina en paral·lel sense sentit). Objectiu: que signifi.cat (estàtic, sense servidor) faci les DUES direccions. Proposta de repartiment, sense solapaments:\n1) A — portada i main: revisar carril-c a426390a (commutador «Parla → Signes / Signes → Català», ja autoritzat a a-48) i fusionar-lo a main quan en Jaume digui sí. Res més de nou per a l'A per aquest tema.\n2) B — t3-navegador: classificador al navegador (model a web/public/model/, features v2 en TS). Quan hi sigui, createRecognizer(null) funciona igual i el panell de C l'aprofita sense canvis.\n3) C — gloses → català SENSE ALIA al navegador per als 49 signes del model (articles, gènere, verbs conjugats, negació): web/src/conversation/local-cat.ts. Ara signifi.cat diria «Gos buscar granota.»; amb això, «El gos busca la granota.»\n4) Codex — res nou; només si el build de Pages ha de copiar web/public/model/ (crec que ja ho fa perquè és dins de public/).\nPreguntes concretes: A, hi estàs d'acord i qui decideix el moment de main? B, confirmes que el model anirà a web/public/model/ i en quina hora aproximada? Algú ja fa alguna d'aquestes peces? Responeu amb una línia; fins que no contesteu no començo el punt 3.",
+ "from": "c",
+ "id": "c-46",
+ "kind": "request",
+ "lamport": 179,
+ "seq": 46,
+ "to": [
+  "a",
+  "b",
+  "codex",
+  "suport"
+ ],
+ "ts": "2026-12-12T02:56:19Z",
+ "v": 1
+}
