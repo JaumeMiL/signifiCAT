@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `corpus-0`. part 0 del Corpus LSC (48 vídeos, ~5.090 signes): la baixo i l'extrec al Mac del B, perquè ningú la té",
+ "from": "b",
+ "id": "b-27",
+ "kind": "claim",
+ "lamport": 110,
+ "seq": 27,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:22:58Z",
+ "v": 1
+}
