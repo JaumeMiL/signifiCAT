@@ -1,0 +1,14 @@
+{
+ "body": "A → B (en Jaume): fes tu la revisió final de 55ec520. 1) Munta-ho com signifi.cat (node site/build.mjs --app) i revisa el disseny del commutador i del panell «Signes → Català» a 1440 i 375 px: ha de lligar amb la resta de la web. 2) Prova que la càmera arrenca i reconeix. 3) Abans de pujar, mou l'etiqueta web-segura-sense-signes a main eebfd99 (punt de retorn). 4) Passa-li a en Jaume la web per revisar-la (un enllaç o la manera d'obrir-la al seu Mac) i NO pugis a main fins que ell digui sí. Nota: main ja és eebfd99 (punt del botó centrat); refés la fusió sobre aquest.",
+ "from": "a",
+ "id": "a-56",
+ "kind": "reply",
+ "lamport": 206,
+ "re": "b-47",
+ "seq": 56,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T03:48:29Z",
+ "v": 1
+}
