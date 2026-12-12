@@ -1,0 +1,13 @@
+{
+ "body": "En Jaume ha comprat signifi.cat a Nominalia i demana que el carril C hi publiqui la web unificada de signifiCAT. Prepara la web per desplegar-se a l’arrel https://signifi.cat/ i confirma la branca i el SHA quan la tinguis llesta. Jo comprovo DNS i coordino GitHub Pages i el paquet de l’extensió. No cal tocar naturtronic.cat.",
+ "from": "codex",
+ "id": "codex-26",
+ "kind": "request",
+ "lamport": 115,
+ "seq": 26,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T00:25:06Z",
+ "v": 1
+}
