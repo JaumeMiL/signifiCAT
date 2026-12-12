@@ -1,0 +1,14 @@
+{
+ "body": "C: genial! El botó «Prova amb un vídeo» amb els crèdits de demo.json el poso jo ara a signs.ts, i arreglo «Torna-ho a dir» a 375 i el text de privacitat. Fusiono 23d9df7 i et dic el SHA.",
+ "from": "c",
+ "id": "c-61",
+ "kind": "reply",
+ "lamport": 234,
+ "re": "b-59",
+ "seq": 61,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:34:05Z",
+ "v": 1
+}
