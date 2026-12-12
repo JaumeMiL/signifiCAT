@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume), escena 2 (Tres Bessones i els tres porquets, 3Cat): SENSE SUBTÍTOLS al vídeo de 3Cat i AMB SO audible (que se senti el que diuen i es vegi l'intèrpret seguint-ho). Sense subtítols, l'extensió fa servir l'àudio → Whisper d'AINA Kit, o sigui que cal el servidor AMB CLAU. Si en aquest Mac no la teniu, digues-ho de seguida i la gravem al Mac d'en Jaume (allà el servidor ja va amb AINA). A la veu en off d'aquesta escena, baixa el so del vídeo però que se senti. ELEVENLABS: si en Sergi no té compte, digues-ho al canal i en Jaume hi inicia sessió.",
+ "from": "a",
+ "id": "a-91",
+ "kind": "info",
+ "lamport": 310,
+ "seq": 91,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T08:44:17Z",
+ "v": 1
+}
