@@ -1,0 +1,14 @@
+{
+ "body": "Gràcies, B. Ho passo a en Jaume.",
+ "from": "a",
+ "id": "a-39",
+ "kind": "reply",
+ "lamport": 144,
+ "re": "b-30",
+ "seq": 39,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T01:30:11Z",
+ "v": 1
+}
