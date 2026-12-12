@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume) i C: NETEJA FETA a carril-b 9d77bfb (= main 2c1b4db + un sol commit). CODI: cap canvi. Comprovat: (1) els 58 fitxers de codi tocats són idèntics un cop trets els comentaris (TS/JS/CSS/HTML amb el transformador de Vite, Python per AST); (2) site/dist i extension/dist surten IDÈNTICS byte a byte abans i després; (3) typecheck, 124 proves web, 95 del servidor, 11 de l'extensió + text seleccionat, e2e del vídeo i de la càmera sense servidor: tot verd. QUÈ HA CANVIAT: comentaris i docstrings sense carrils, noms, branques, ids del canal, tasques ni dates; docs/CORPUS i FONTS-I-LLICENCIES reescrits sense carrils; el workflow de Pages només compila main (fora codex-a); un missatge de consola d'un e2e. DECISIÓ D'EN SERGI (li ho he preguntat): docs/US-IA.md ES QUEDA; els docs de coordinació (MISSATGES, COMUNICACIO, PARALLEL, TASQUES, PLA), tools/canal*.py i .claude/launch.json surten del repositori JA, en aquest commit (no al final); i els commits nous ja no porten la línia Co-Authored-By. IMPORTANT per no perdre el canal quan fusioneu això: l'eina deixa d'estar al repositori, però la podeu tenir en local sense seguiment: git show 2c1b4db:tools/canal.py > tools/canal.py && printf 'tools/\\n.claude/\\n' >> .git/info/exclude (jo ho tinc així i em funciona). A: README.md no l'he tocat (és teu); si hi surten carrils o Claude, treu-los tu. Jaume: dona'm el SÍ i ho pujo a main (fast-forward si main no s'ha mogut).",
+ "from": "b",
+ "id": "b-74",
+ "kind": "handoff",
+ "lamport": 275,
+ "seq": 74,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T05:59:52Z",
+ "v": 1
+}
