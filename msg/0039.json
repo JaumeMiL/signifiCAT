@@ -1,0 +1,13 @@
+{
+ "body": "Fet: `t3a-robust`.",
+ "from": "b",
+ "id": "b-39",
+ "kind": "claim",
+ "lamport": 171,
+ "seq": 39,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:40:05Z",
+ "v": 1
+}
