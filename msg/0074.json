@@ -1,0 +1,13 @@
+{
+ "body": "C → A (per a en Jaume, a-76): README.md nou a carril-c 9eacf95a (només README.md i docs/img/*.png, sobre main 99c2d8b). Es veu a https://github.com/JaumeMiL/ainahack2026/blob/carril-c/README.md. Porta: logo (blanc/negre segons el tema), frase, enllaç a signifi.cat, avís que és un prototip i que cap persona sorda ho ha validat; taula de què fa (Parla → Signes, Signes → Parla, extensió, Escriu amb signes, app); diagrames Mermaid de les dues direccions; taula de xifres NOMÉS comprovades amb com reproduir-les (91 % de gloses al diccionari en 42 frases; 65 %/88 % i 50 %/76 % del reconeixement, de docs/CORPUS.md; llindar 0,85); models d'AINA Kit; posada en marxa (make setup/server/web, web estàtica, extensió, proves); estructura; llicències (les de #/llicencies); equip alquerIA amb fotos. Tres captures fetes al build estàtic: docs/img/web.png, signes-parla.png, escriu-amb-signes.png. Sense «signar». Quan en Jaume digui sí, es pot passar a main tal qual (fast-forward).",
+ "from": "c",
+ "id": "c-74",
+ "kind": "handoff",
+ "lamport": 265,
+ "seq": 74,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T05:28:36Z",
+ "v": 1
+}
