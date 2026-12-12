@@ -1,4 +1,5 @@
 import { BODY_VALUES, HAND_VALUES, WORLD_BODY_VALUES, type Clip } from './clips';
+import { blendHand3d } from './steady';
 
 /**
  * The same instant in 3D, in metres, for avatars with depth (clip format version 3, docs/CLIPS.md).
@@ -193,8 +194,9 @@ export function sampleClip(clip: Clip, frame: number): Pose {
   if (clip.world) {
     const world: PoseWorld = { body: new Float32Array(WORLD_BODY_VALUES), right: new Float32Array(HAND_VALUES), left: new Float32Array(HAND_VALUES) };
     mix(clip.world.body, clip.world.body, k, world.body, low * WORLD_BODY_VALUES, high * WORLD_BODY_VALUES);
-    mix(clip.world.right, clip.world.right, k, world.right, low * HAND_VALUES, high * HAND_VALUES);
-    if (clip.world.left) mix(clip.world.left, clip.world.left, k, world.left, low * HAND_VALUES, high * HAND_VALUES);
+    const [from, to] = [low * HAND_VALUES, high * HAND_VALUES];
+    blendHand3d(clip.world.right.subarray(from, from + HAND_VALUES), clip.world.right.subarray(to, to + HAND_VALUES), k, world.right);
+    if (clip.world.left) blendHand3d(clip.world.left.subarray(from, from + HAND_VALUES), clip.world.left.subarray(to, to + HAND_VALUES), k, world.left);
     else restWorldArm(world, 'left');
     pose.world = world;
   }
@@ -242,11 +244,12 @@ export function blendPose(a: Pose, b: Pose, k: number): Pose {
   pose.body[BODY.leftWrist * 2] = pose.left[0];
   pose.body[BODY.leftWrist * 2 + 1] = pose.left[1];
   if (a.world && b.world) {
-    // Straight lines between the two: whoever turns these points into bone rotations keeps the bone lengths.
+    // The body in straight lines between the two: whoever turns these points into bone rotations
+    // keeps the bone lengths. The hands turn from one orientation to the other, as in the picture.
     const world: PoseWorld = { body: new Float32Array(WORLD_BODY_VALUES), right: new Float32Array(HAND_VALUES), left: new Float32Array(HAND_VALUES) };
     mix(a.world.body, b.world.body, k, world.body);
-    mix(a.world.right, b.world.right, k, world.right);
-    mix(a.world.left, b.world.left, k, world.left);
+    blendHand3d(a.world.right, b.world.right, k, world.right);
+    blendHand3d(a.world.left, b.world.left, k, world.left);
     // On its way the hand swings out in front of the body, as an arm does, instead of
     // cutting through the chest or the hip. The further it travels, the wider the arc.
     const swing = Math.sin(Math.PI * k);

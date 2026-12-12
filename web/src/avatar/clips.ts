@@ -1,4 +1,5 @@
 import type { GlossToken } from '../contracts';
+import { steadyHand } from './steady';
 
 /** Values per frame: 13 body points (x, y) and 21 hand points (x, y, z). */
 export const BODY_VALUES = 26;
@@ -80,11 +81,12 @@ function decodeWorld(raw: RawClip): ClipWorld | null {
   if (world.pose.length !== raw.count * WORLD_BODY_VALUES || world.right.length !== raw.count * HAND_VALUES) return null;
   // Millimetres to metres.
   const track = (values: number[]) => Float32Array.from(values, (value) => value / world.scale);
-  return {
-    body: track(world.pose),
-    right: track(world.right),
-    left: world.left && world.left.length === raw.count * HAND_VALUES ? track(world.left) : null,
-  };
+  const right = track(world.right);
+  const left = world.left && world.left.length === raw.count * HAND_VALUES ? track(world.left) : null;
+  // A figure with bones follows how the hand is turned: one misread frame makes it whip round.
+  steadyHand(right, raw.count, raw.fps);
+  if (left) steadyHand(left, raw.count, raw.fps);
+  return { body: track(world.pose), right, left };
 }
 
 const NOSE = 0;
