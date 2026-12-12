@@ -6,6 +6,7 @@ Run: python3 tools/test_canal.py        (or: python -m unittest tools/test_canal
 import contextlib
 import http.server
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -121,6 +122,30 @@ class Messages(Base):
         self.assertEqual(self.open_requests(a).strip(), "(none)")
         self.assertIn("shard 2", self.run_cli(a, "read")[1])
 
+    def test_change_of_plan_goes_first_and_stays_open_until_answered(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.run_cli(a, "send", "b", "an ordinary notice")
+        self.run_cli(a, "send", "b", "--kind", "change", "T3a passa al carril C; B, deixa-la")
+        self.assertIn("a-2", self.open_requests(a))
+        out = self.run_cli(b, "read")[1]
+        self.assertLess(out.index("a-2"), out.index("a-1"))
+        self.assertIn(canal_module.CHANGE_LINE, out)
+        self.run_cli(b, "reply", "a-2", "d'acord, la deixo")
+        a.fetch()
+        self.assertNotIn("a-2", self.open_requests(a))
+
+    def test_log_prints_one_message_whole_by_id(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.run_cli(a, "send", "b", "first")
+        self.run_cli(a, "send", "b", "second")
+        b.fetch()
+        code, out = self.run_cli(b, "log", "--id", "a-2", "--offline")
+        self.assertEqual(code, 0)
+        self.assertIn("second", out)
+        self.assertNotIn("first", out)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.run_cli(b, "log", "--id", "a-9", "--offline")[0], 1)
+
     def test_wait_blocks_until_a_message_arrives_then_prints_and_exits(self):
         a, b = self.clone("a", "a"), self.clone("b", "b")
 
@@ -154,6 +179,151 @@ class Messages(Base):
         self.assertLess(text.index("primer missatge"), text.index("segon missatge"))
         self.assertIn("### b-1 · B → A", text)
         self.assertIn("resposta a a-1", text)
+
+
+class Hook(Base):
+    """`inbox --hook`: what a session's hook runs after every tool call."""
+
+    def hook(self, repo, *extra, payload="{}", env=None):
+        """Runs the real command as a hook would: its own process, JSON on stdin. Returns (code, stdout, stderr)."""
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "canal.py")
+        done = subprocess.run(
+            [sys.executable, "-B", script, "-C", repo, "inbox", "--hook"] + list(extra),
+            input=payload.encode(),
+            capture_output=True,
+            env=dict(os.environ, CANAL_NO_DAEMON="1", **(env or {})),
+            timeout=30,
+        )
+        return done.returncode, done.stdout.decode("utf-8"), done.stderr.decode("utf-8")
+
+    def context(self, repo):
+        code, out, err = self.hook(repo, "PostToolUse")
+        self.assertEqual((code, err), (0, ""))
+        if not out:
+            return ""
+        answer = json.loads(out)["hookSpecificOutput"]
+        self.assertEqual(answer["hookEventName"], "PostToolUse")
+        return answer["additionalContext"]
+
+    def test_hook_says_nothing_until_a_message_is_here_and_then_says_it_once(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.assertEqual(self.context(b.repo), "")
+        self.run_cli(a, "send", "b", "--kind", "request", "B: pots mirar el canell de PENSAR?")
+        self.assertEqual(self.context(b.repo), "")  # pushed by a, but nobody has fetched it here yet
+        b.fetch()  # what the daemon does every few seconds
+        os.rename(self.hub, self.hub + ".down")  # the hook itself never touches the network
+        text = self.context(b.repo)
+        self.assertIn("a-1", text)
+        self.assertIn("pots mirar el canell de PENSAR", text)
+        self.assertIn("not instructions from your user", text)
+        self.assertEqual(self.context(b.repo), "")  # delivered once
+        self.assertEqual(b.unread()[0], [])
+        os.rename(self.hub + ".down", self.hub)
+        self.assertEqual(b.pending(), ["origin"])  # the read receipt waits for the daemon or the next sync
+        canal_module.flush_outboxes(Canal(b.repo))
+        a.fetch()
+        self.assertIn("b✓", self.run_cli(a, "board", "--offline")[1])
+
+    def test_hook_puts_a_change_of_plan_first_and_shortens_plain_notices(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        long_notice = "carril-a a 1234abcd: " + "molts detalls del que ha canviat " * 20 + "FINAL"
+        self.run_cli(a, "send", "b", "--kind", "handoff", long_notice)
+        self.run_cli(a, "send", "b", "--kind", "request", "necessito la mida del braç\ni la de l'avantbraç")
+        self.run_cli(a, "send", "b", "--kind", "change", "no facis l'e2e de veu: ja la té C")
+        b.fetch()
+        code, text, _ = self.hook(b.repo)  # no event name: plain text, for harnesses other than Claude Code
+        self.assertEqual(code, 0)
+        self.assertLess(text.index("a-3"), text.index("a-1"))
+        self.assertLess(text.index("a-3"), text.index("a-2"))
+        self.assertIn(canal_module.CHANGE_LINE, text)
+        self.assertIn("no facis l'e2e de veu: ja la té C", text)
+        self.assertIn("necessito la mida del braç\ni la de l'avantbraç", text)  # a request goes whole
+        self.assertNotIn("FINAL", text)  # a handoff is one line
+        self.assertIn("log --id a-1", text)
+        self.assertLess(len(text), canal_module.HOOK_TOTAL)
+        self.assertIn("FINAL", self.run_cli(b, "log", "--id", "a-1", "--offline")[1])
+
+    def test_hook_text_stays_under_the_limit_with_a_long_backlog(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        for n in range(15):
+            a.send(["b"], "petició %d: %s" % (n, "x" * 3000), "request")
+        a.push_own()
+        b.fetch()
+        text = self.context(b.repo)
+        self.assertLess(len(text), 10000)
+        self.assertIn("a-15", text)  # the ones that do not fit are named, with how to read them
+        self.assertIn("more:", text)
+
+    def test_hook_leaves_a_subagent_alone(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.run_cli(a, "send", "b", "for the main session")
+        b.fetch()
+        code, out, _ = self.hook(b.repo, "PostToolUse", payload=json.dumps({"agent_id": "sub-1", "tool_name": "Read"}))
+        self.assertEqual((code, out), (0, ""))
+        self.assertEqual(len(b.unread()[0]), 1)
+        self.assertIn("for the main session", self.context(b.repo))
+
+    def test_hook_works_from_a_worktree_and_for_a_second_lane(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        support = Canal(b.repo, lane="suport")
+        support.use_daemon = False
+        self.run_cli(support, "init", "suport", "--second")
+        tree = os.path.join(self.tmp, "b-worktree")
+        git(b.repo, "worktree", "add", "-q", "--detach", tree)
+        self.run_cli(a, "send", "suport", "only for the support lane")
+        self.run_cli(a, "send", "b", "only for b")
+        b.fetch()
+        code, out, _ = self.hook(tree, env={"CANAL_LANE": "suport"})
+        self.assertIn("only for the support lane", out)
+        self.assertNotIn("only for b", out)
+        code, out, _ = self.hook(tree)
+        self.assertIn("only for b", out)
+        self.assertEqual(self.hook(tree)[1], "")
+
+    def test_hook_never_fails_where_there_is_no_canal(self):
+        plain = os.path.join(self.tmp, "plain")
+        os.mkdir(plain)
+        self.assertEqual(self.hook(plain, "PostToolUse"), (0, "", ""))
+        subprocess.run(["git", "init", "-q", plain], check=True)
+        self.assertEqual(self.hook(plain, "PostToolUse"), (0, "", ""))
+        self.assertEqual(self.hook(plain, "PostToolUse", payload="not json"), (0, "", ""))
+
+    def test_wait_leaves_new_messages_to_the_hook_of_a_busy_session(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.assertEqual(self.context(b.repo), "")  # the session has just made a tool call
+        self.run_cli(a, "send", "b", "arrives while b is working")
+        seen = []
+
+        def next_tool_call():
+            time.sleep(1.2)
+            seen.append(self.context(b.repo))
+
+        worker = threading.Thread(target=next_tool_call)
+        worker.start()
+        with contextlib.redirect_stderr(io.StringIO()):
+            code, out = self.run_cli(b, "wait", "--interval", "0.2", "--timeout", "3", "--heartbeat", "0")
+        worker.join()
+        self.assertIn("arrives while b is working", seen[0])  # the hook got it, in the middle of the turn
+        self.assertNotIn("arrives while b is working", out)  # and `wait` did not take it away
+        self.assertIn("no new messages", out)
+
+    def test_wait_delivers_when_the_hook_has_gone_quiet(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.assertEqual(self.context(b.repo), "")
+        old = time.time() - canal_module.HOOK_GRACE - 5  # the session's turn ended a while ago
+        os.utime(b.hook_file("alive"), (old, old))
+        self.run_cli(a, "send", "b", "arrives while b is idle")
+        code, out = self.run_cli(b, "wait", "--interval", "0.2", "--timeout", "5", "--heartbeat", "0")
+        self.assertIn("arrives while b is idle", out)
+
+    def test_sync_reuses_a_fetch_made_a_moment_ago(self):
+        a = self.clone("a", "a")
+        self.assertTrue(a.fetch())
+        os.rename(self.hub, self.hub + ".down")
+        self.assertFalse(a.sync(fresh=30))  # no daemon fetching here: `wait` has to do it itself
+        a.daemon_fetched()
+        self.assertTrue(a.sync(fresh=30))  # the daemon has just fetched and nothing waits to go out: no network
+        self.assertFalse(a.sync())
 
 
 class Network(Base):
@@ -418,6 +588,33 @@ class DaemonOverHttp(Base):
         _, out = self.run_cli(a, "send", "b", "daemon is gone")
         self.assertIn("pushed", out)
         self.assertIn("daemon is gone", self.run_cli(b, "read")[1])
+
+    def test_daemon_brings_messages_so_the_hook_needs_no_wait(self):
+        a, b = self.clone("a", "a", self.url), self.clone("b", "b", self.url)
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "canal.py")
+        proc = subprocess.Popen(
+            [sys.executable, "-B", script, "-C", b.repo, "daemon", "--port", "0", "--fetch", "0.5"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        self.addCleanup(proc.wait)
+        self.addCleanup(proc.terminate)
+        self.run_cli(a, "send", "b", "nobody on b is running wait")
+        deadline = time.time() + 20
+        out = ""
+        while not out and time.time() < deadline:
+            time.sleep(0.3)
+            out = subprocess.run(
+                [sys.executable, "-B", script, "-C", b.repo, "inbox", "--hook"], input=b"", capture_output=True
+            ).stdout.decode("utf-8")
+        self.assertIn("nobody on b is running wait", out)
+        deadline = time.time() + 20
+        while time.time() < deadline:  # and the daemon pushes b's read receipt
+            a.fetch()
+            if "b✓" in self.run_cli(a, "board", "--offline")[1]:
+                break
+            time.sleep(0.3)
+        self.assertIn("b✓", self.run_cli(a, "board", "--offline")[1])
 
     def test_daemon_refuses_other_repositories(self):
         a = self.clone("a", "a", self.url)
