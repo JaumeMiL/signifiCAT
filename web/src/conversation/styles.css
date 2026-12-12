@@ -59,6 +59,13 @@
   gap: 4px;
 }
 
+.conversation .speed-label {
+  align-self: center;
+  margin-right: 4px;
+  font-size: 0.85rem;
+  color: var(--quiet, inherit);
+}
+
 .conversation .speed button.on {
   border-color: var(--accent);
   color: var(--text);
