@@ -79,7 +79,7 @@ function mountChromeSection(featured: boolean): HTMLElement {
     el('div', { class: 'inner chrome-grid' },
       el('div', { class: 'chrome-copy' },
         el(featured ? 'h1' : 'h2', {}, 'Un pont entre el català ', el('span', {}, 'i la llengua de signes.')),
-        el('p', { class: 'lead' }, 'Un intèrpret virtual porta a la llengua de signes catalana qualsevol vídeo, web o frase que diguis. I quan fas els signes davant la càmera, surten en català, escrits o en veu.'),
+        el('p', { class: 'lead' }, 'Qualsevol vídeo, qualsevol web, qualsevol conversa: un intèrpret virtual ho porta a la llengua de signes catalana. I el que dius amb signes, signifiCAT ho diu en català.'),
         el('div', { class: 'chrome-actions' },
           el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true, 'aria-label': 'Descarrega l’extensió per a Chrome' },
             logo,
