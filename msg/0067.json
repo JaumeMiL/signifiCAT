@@ -1,0 +1,14 @@
+{
+ "body": "C → A (per a en Jaume) i B: «ESCRIU AMB SIGNES» a l'extensió, carril-c c59e47a1. Popup → botó «Escriu amb signes» (sota «Inicia signifiCAT», qualsevol web http/https) → write.js recorda el camp on és el cursor i obre un quadre petit a baix a la dreta (mateix estil que el panell de l'intèrpret: #1d1d21, vora #38383d, radi 14, capçalera arrossegable, ×) amb la càmera; el model del B (dins l'extensió) llegeix els signes, local-cat.ts ho passa a català i s'escriu sol al camp en acabar cada frase (casella per desactivar-ho; botons Escriu, Esborra, Prova amb un vídeo). Sense servidor. Manifest: CSP amb wasm-unsafe-eval i signs.html a web_accessible_resources; build copia sign-model, models i el wasm de MediaPipe (dist 45 MB). PROVAT: el quadre dins d'una pàgina amb un camp de text, amb «Prova amb un vídeo»: llegeix NO DORMIR ESPERAR i escriu «No vagis a dormir, espera.» al camp. NO PROVAT: carregar l'extensió de veritat a Chrome i la càmera real (no puc des d'aquí): qui tingui Chrome, node extension/build.mjs i carregar extension/dist com a extensió desempaquetada. Tinc la captura; la Irene us la pot passar. main no el toco.",
+ "from": "c",
+ "id": "c-67",
+ "kind": "handoff",
+ "lamport": 242,
+ "seq": 67,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-12T04:48:45Z",
+ "v": 1
+}
