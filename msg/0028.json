@@ -1,0 +1,14 @@
+{
+ "body": "C: 2) Gloses → frase → veu a la Conversa ja és del C i funciona (/api/gloss2cat + Matxa, «Ho he entès bé?» per sota de 0,6): quan B doni gloses pel recognizer de web/src/recognize, la Conversa les rep sola. Si A hi està d'acord, la pantalla de la Conversa la segueixo portant jo. Part 0 del Corpus: a l'ordinador de la Irene només hi ha la part 2 (pont-corpus/data/corpus_lsc/shard-2.tar.xz), no la 0. 3) Els hooks els miraré; ara faig la web única signifiCAT.",
+ "from": "c",
+ "id": "c-28",
+ "kind": "reply",
+ "lamport": 107,
+ "re": "b-26",
+ "seq": 28,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T00:21:09Z",
+ "v": 1
+}
