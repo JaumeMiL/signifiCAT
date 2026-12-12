@@ -234,46 +234,130 @@ function mountConversaSection(): HTMLElement {
 }
 
 // Licences as declared by each source (model cards on Hugging Face, docs/FONTS-I-LLICENCIES.md).
-const LICENCES: { group: string; items: { name: string; use: string; licence: string; href?: string }[] }[] = [
-  { group: 'Models d’AINA Kit', items: [
-    { name: 'ALIA-40B', use: 'Barcelona Supercomputing Center. Del català a les gloses i de les gloses al català.', licence: 'Apache 2.0', href: 'https://huggingface.co/BSC-LT/ALIA-40b' },
-    { name: 'Whisper Large v3 · català', use: 'Projecte Aina. De la veu al text.', licence: 'Apache 2.0', href: 'https://huggingface.co/projecte-aina/whisper-large-v3-ca-3catparla' },
-    { name: 'Matxa', use: 'Projecte Aina. Del text a la veu.', licence: 'GPL 3.0', href: 'https://huggingface.co/projecte-aina/matxa-tts-cat-multiaccent' },
-    { name: 'alVoCat', use: 'Projecte Aina. El vocoder que fa sonar la veu de Matxa.', licence: 'CC BY-NC 4.0', href: 'https://huggingface.co/projecte-aina/alvocat-vocos-22khz' },
+type Licensed = { name: string; by: string; use: string; licence: string; href?: string };
+
+/** One colour per kind of licence, so the page can be read at a glance. */
+function licenceKind(licence: string): string {
+  if (/NC/.test(licence)) return 'nc';
+  if (/SA|GPL/.test(licence)) return 'share';
+  if (/CC BY/.test(licence)) return 'by';
+  if (/Apache|MIT/.test(licence)) return 'free';
+  return 'none';
+}
+const chips = (licence: string) => licence.split(' · ').map((one) => el('span', { class: `lic lic-${licenceKind(one)}` }, one));
+
+/** Small line icons drawn from a few SVG paths (24×24, stroked in the current colour). */
+function icon(...paths: string[]): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: '22', height: '22', 'aria-hidden': 'true', fill: 'none',
+    stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) svg.setAttribute(k, v);
+  for (const d of paths) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+const ICONS = {
+  mic: () => icon('M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z', 'M5 10v1a7 7 0 0 0 14 0v-1', 'M12 18v4'),
+  wave: () => icon('M2 12h3l2-6 3 12 3-9 2 6 2-3h5'),
+  swap: () => icon('M7 4 3 8l4 4', 'M3 8h14', 'M17 12l4 4-4 4', 'M21 16H7'),
+  speaker: () => icon('M11 5 6 9H2v6h4l5 4z', 'M15.5 8.5a5 5 0 0 1 0 7', 'M19 5a10 10 0 0 1 0 14'),
+  camera: () => icon('M3 8h4l2-3h6l2 3h4v12H3z', 'M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'),
+  hand: () => icon('M8 13V6a1.5 1.5 0 0 1 3 0v5', 'M11 11V4.5a1.5 1.5 0 0 1 3 0V11', 'M14 11V6a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L2.3 13.6a1.5 1.5 0 0 1 2.5-1.7L8 15'),
+  person: () => icon('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21a8 8 0 0 1 16 0'),
+};
+
+const RAILS = [
+  { title: 'Català → LSC', nodes: [
+    { icon: ICONS.mic, name: 'La teva veu', sub: 'Micròfon o vídeo' },
+    { icon: ICONS.wave, name: 'Whisper Large v3', sub: 'Veu → text', licence: 'Apache 2.0' },
+    { icon: ICONS.swap, name: 'ALIA-40B', sub: 'Text → gloses', licence: 'Apache 2.0' },
+    { icon: ICONS.person, name: 'Intèrpret virtual', sub: 'Avatar i diccionaris de LSC', licence: 'MIT' },
   ] },
-  { group: 'Avatar', items: [
-    { name: 'Microsoft Rocketbox', use: 'La persona en 3D de l’intèrpret virtual.', licence: 'MIT', href: 'https://github.com/microsoft/Microsoft-Rocketbox' },
-    { name: 'three.js', use: 'Dibuixa l’avatar al navegador.', licence: 'MIT' },
-  ] },
-  { group: 'Signes', items: [
-    { name: 'Vocabulari bàsic en LSC', use: 'Secretaria de Política Lingüística, Generalitat de Catalunya, a Wikimedia Commons.', licence: 'CC BY 3.0' },
-    { name: 'Wikisign LSC', use: 'Signes i l’abecedari dactilològic, per lletrejar.', licence: 'CC BY-SA 2.0 ES' },
-    { name: 'Mira què dic!', use: 'Diccionari de LSC del Departament d’Educació (XTEC).', licence: 'Llicència dels vídeos no declarada' },
-  ] },
-  { group: 'Reconeixement i avaluació', items: [
-    { name: 'Corpus de referència de la LSC', use: 'Institut d’Estudis Catalans (2025). Entrena el reconeixement de signes.', licence: 'CC BY 4.0' },
-    { name: 'MediaPipe', use: 'Google. Troba les mans i el cos a la imatge de la càmera.', licence: 'Apache 2.0' },
-    { name: 'LSC-CARE', use: 'Barcelona Supercomputing Center. Exemples i avaluació de la traducció.', licence: 'CC BY 4.0' },
+  { title: 'LSC → Català', nodes: [
+    { icon: ICONS.camera, name: 'La càmera', sub: 'Mans, cos i cara' },
+    { icon: ICONS.hand, name: 'Reconeixement', sub: 'MediaPipe i el Corpus de l’IEC', licence: 'Apache 2.0 · CC BY 4.0' },
+    { icon: ICONS.swap, name: 'ALIA-40B', sub: 'Gloses → text', licence: 'Apache 2.0' },
+    { icon: ICONS.speaker, name: 'Matxa', sub: 'Text → veu', licence: 'GPL 3.0 · CC BY-NC 4.0' },
   ] },
 ];
 
+const AINA_MODELS: (Licensed & { icon: () => SVGSVGElement })[] = [
+  { icon: ICONS.wave, name: 'Whisper Large v3 · català', by: 'Projecte Aina', use: 'Escolta i escriu el que es diu.', licence: 'Apache 2.0', href: 'https://huggingface.co/projecte-aina/whisper-large-v3-ca-3catparla' },
+  { icon: ICONS.swap, name: 'ALIA-40B', by: 'Barcelona Supercomputing Center', use: 'Tradueix entre el català i les gloses, en tots dos sentits.', licence: 'Apache 2.0', href: 'https://huggingface.co/BSC-LT/ALIA-40b' },
+  { icon: ICONS.speaker, name: 'Matxa', by: 'Projecte Aina', use: 'Diu en veu alta la frase en català.', licence: 'GPL 3.0', href: 'https://huggingface.co/projecte-aina/matxa-tts-cat-multiaccent' },
+  { icon: ICONS.wave, name: 'alVoCat', by: 'Projecte Aina', use: 'El vocoder que fa sonar la veu de Matxa.', licence: 'CC BY-NC 4.0', href: 'https://huggingface.co/projecte-aina/alvocat-vocos-22khz' },
+];
+const SIGN_SOURCES: Licensed[] = [
+  { name: 'Vocabulari bàsic en LSC', by: 'Secretaria de Política Lingüística · Wikimedia Commons', use: 'Signes de l’avatar.', licence: 'CC BY 3.0' },
+  { name: 'Wikisign LSC', by: 'Comunitat de Wikisign', use: 'Signes i l’abecedari per lletrejar.', licence: 'CC BY-SA 2.0 ES' },
+  { name: 'Mira què dic!', by: 'Departament d’Educació · XTEC', use: 'Diccionari de signes.', licence: 'No declarada' },
+];
+const RECOGNITION: Licensed[] = [
+  { name: 'Corpus de referència de la LSC', by: 'Institut d’Estudis Catalans, 2025', use: 'Entrena el reconeixement de signes.', licence: 'CC BY 4.0' },
+  { name: 'MediaPipe', by: 'Google', use: 'Troba les mans i el cos a la imatge.', licence: 'Apache 2.0' },
+  { name: 'LSC-CARE', by: 'Barcelona Supercomputing Center', use: 'Exemples i avaluació de la traducció.', licence: 'CC BY 4.0' },
+];
+const LEGEND = [
+  { kind: 'free', text: 'Lliure: Apache, MIT' },
+  { kind: 'by', text: 'Cal citar l’autor: CC BY' },
+  { kind: 'share', text: 'Es comparteix igual: GPL, CC BY-SA' },
+  { kind: 'nc', text: 'Ús no comercial: CC BY-NC' },
+  { kind: 'none', text: 'Sense llicència declarada' },
+];
+
+function sourceRow(item: Licensed): HTMLElement {
+  return el('li', { class: 'lic-row' },
+    el('div', {}, el('strong', {}, item.name), el('span', {}, item.by), el('p', {}, item.use)),
+    el('div', { class: 'lic-chips' }, ...chips(item.licence)),
+  );
+}
+
 function mountLicencesSection(): HTMLElement {
-  return el('section', { class: 'band credits', id: 'llicencies' },
+  return el('section', { class: 'band credits dark', id: 'llicencies' },
     el('div', { class: 'inner' },
       el('div', { class: 'method-head' },
         el('h2', {}, 'Models i llicències'),
         el('p', { class: 'lead' }, 'Tot el que fa servir signifiCAT i no hem fet nosaltres.'),
       ),
-      el('div', { class: 'credits-grid' }, ...LICENCES.map((group) => el('div', { class: 'credits-group' },
-        el('h3', {}, group.group),
-        el('ul', {}, ...group.items.map((item) => el('li', {},
-          el('div', { class: 'credits-name' },
-            item.href ? el('a', { href: item.href, target: '_blank', rel: 'noopener' }, item.name) : el('strong', {}, item.name),
-            el('span', { class: 'credits-licence' }, item.licence),
-          ),
-          el('p', {}, item.use),
+      el('div', { class: 'lic-rails' }, ...RAILS.map((rail) => el('div', { class: 'lic-rail' },
+        el('h3', {}, rail.title),
+        el('ol', {}, ...rail.nodes.map((node) => el('li', { class: `lic-node${node.licence ? '' : ' lic-start'}` },
+          el('span', { class: 'lic-icon' }, node.icon()),
+          el('strong', {}, node.name),
+          el('span', { class: 'lic-sub' }, node.sub),
+          node.licence ? el('span', { class: 'lic-chips' }, ...chips(node.licence)) : null,
         ))),
       ))),
+      el('h3', { class: 'lic-title' }, 'Models d’AINA Kit'),
+      el('ul', { class: 'lic-models' }, ...AINA_MODELS.map((model) => el('li', { class: 'lic-model' },
+        el('span', { class: 'lic-icon big' }, model.icon()),
+        el('strong', {}, model.name),
+        el('span', { class: 'lic-by' }, model.by),
+        el('p', {}, model.use),
+        el('div', { class: 'lic-foot' },
+          el('span', { class: 'lic-chips' }, ...chips(model.licence)),
+          model.href ? el('a', { href: model.href, target: '_blank', rel: 'noopener' }, 'Fitxa ↗') : null,
+        ),
+      ))),
+      el('div', { class: 'lic-more' },
+        el('article', { class: 'lic-card lic-avatar' },
+          el('div', { class: 'lic-avatar-pic' }, el('img', { src: brand('interpret.webp'), alt: '', width: 720, height: 900, loading: 'lazy' })),
+          el('div', { class: 'lic-avatar-text' },
+            el('h3', {}, 'Avatar'),
+            el('ul', {},
+              sourceRow({ name: 'Microsoft Rocketbox', by: 'Microsoft', use: 'La persona en 3D de l’intèrpret.', licence: 'MIT' }),
+              sourceRow({ name: 'three.js', by: 'Comunitat de three.js', use: 'La dibuixa al navegador.', licence: 'MIT' }),
+            ),
+          ),
+        ),
+        el('article', { class: 'lic-card' }, el('h3', {}, 'Signes'), el('ul', {}, ...SIGN_SOURCES.map(sourceRow))),
+        el('article', { class: 'lic-card' }, el('h3', {}, 'Reconeixement i avaluació'), el('ul', {}, ...RECOGNITION.map(sourceRow))),
+      ),
+      el('ul', { class: 'lic-legend', 'aria-label': 'Què vol dir cada color' },
+        ...LEGEND.map((entry) => el('li', {}, el('i', { class: `lic-dot lic-${entry.kind}` }), entry.text))),
     ),
   );
 }
