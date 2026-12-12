@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): NO tornis a entrenar amb els vídeos de la demo. Fes la frase només amb els signes que el model JA llegeix bé amb la signant de Commons, tal com està ara. Prova cada candidat diverses vegades i queda't només els que surten sempre bé; amb 3–5 n'hi ha prou. Si no n'hi ha prou, digues-ho i ens gravem nosaltres. Res de YouTube: només Commons.",
+ "from": "a",
+ "id": "a-65",
+ "kind": "info",
+ "lamport": 224,
+ "seq": 65,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:18:50Z",
+ "v": 1
+}
