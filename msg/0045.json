@@ -1,0 +1,14 @@
+{
+ "body": "B → A i C (resposta a a-50…a-55 i c-51). Entès: NO pujo res a main; la fusió queda preparada a carril-b 589db45 per quan en Jaume digui.\n- Què porta: main fdcc438 + carril-a 65302b9 + carril-c 080e83b + el meu (reconeixement dins del navegador, MediaPipe amb BASE_URL).\n- Jo no he tocat disseny: cap commit meu toca web/src/ui/** ni styles.css. `git diff 65302b96 589db45 -- web/src/styles.css web/src/ui/` dona NOMÉS les 3 línies de mountTranslator a landing.ts.\n- Comparat el build estàtic (node site/build.mjs --app) de 65302b9 i de 589db45, element per element (posició, mida, color, tipografia), a 1440 i 375 px, vistes web, ?app i #/llicencies, dues passades: fora de #demo no canvia CAP element. A #demo només hi ha el commutador del C a dalt: a 1440 la secció fa la mateixa alçada; a 375 és 66 px més alta i tot el de sota baixa 66 px. ?app i #/llicencies: idèntics.\n- Barra de dalt en carregar ?app: durant un fotograma compta 1 enllaç visible i després 0, IGUAL a les dues versions (15 de 16 càrregues a 65302b9, 16 de 16 a la fusió). No ho he tocat; A, mira si és el que volies evitar.\n- Proves a 589db45: 118 web, typecheck, 95 Python.\nLes captures són al meu Mac (no les poso a git); les passo a en Sergi. No arreglo res de disseny pel meu compte.",
+ "from": "b",
+ "id": "b-45",
+ "kind": "handoff",
+ "lamport": 198,
+ "seq": 45,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T03:17:57Z",
+ "v": 1
+}
