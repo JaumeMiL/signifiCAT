@@ -2431,3 +2431,25 @@ html[data-app] .landing .live-talk { gap: 0; position: relative; }
 html[data-app] .landing .live-talk > span:not(.live-dot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .phone-talk { background: #da121a; border: 3px solid rgba(255, 255, 255, 0.92); display: grid; place-items: center; box-sizing: border-box; }
 .phone-talk .live-dot { background: #fff; }
+
+/* --- Models i llicències (#/llicencies): a page of its own, in the white cards of Com funciona. ---- */
+.licence-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 32px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
+.landing .licence-intro h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.licence-intro p { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.licence-list { margin: 0; padding: 0 22px; list-style: none; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.licence-list li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) 112px; align-items: baseline; gap: 20px; padding: 18px 0; }
+.licence-list li + li { border-top: 1px solid var(--line); }
+.licence-name { display: grid; gap: 3px; }
+.licence-name a, .licence-name strong { font-size: 16px; font-weight: 600; color: var(--text); }
+.licence-name a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.licence-name a:hover { text-decoration-color: currentColor; }
+.licence-name span { font-size: 13px; color: var(--muted); }
+.licence-list p { margin: 0; color: var(--muted); font-size: 15px; }
+.licence-tag { justify-self: end; font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.landing .footer-link { color: var(--text); font-weight: 600; }
+@media (max-width: 820px) {
+  .licence-group { grid-template-columns: 1fr; gap: 16px; margin-top: 40px; }
+  .licence-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+  .licence-list p { grid-column: 1; }
+  .licence-tag { grid-row: 1; grid-column: 2; }
+}
