@@ -435,6 +435,26 @@ class Network(Base):
         self.run_cli(a, "reply", "codex-1", "merged")
         self.assertIn("merged", self.run_cli(codex, "read")[1])
 
+    def test_two_processes_of_one_clone_pushing_at_once_is_not_a_conflict(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        other = Canal(b.repo)  # the daemon or the hook: another process of the same clone
+        other.use_daemon = False
+        real, raced = b.net, []
+
+        def net(remote, args_for, timeout=None):
+            if "push" in args_for("x") and not raced:  # the other process commits and pushes first
+                raced.append(True)
+                other.send(["a"], "newer, pushed first")
+                self.assertTrue(other.push_own())
+            return real(remote, args_for, timeout)
+
+        b.net = net
+        b.send(["a"], "older, its push arrives late")
+        self.assertTrue(b.push_own())  # refused by the server, but the remote already holds it
+        self.assertEqual(b.pending(), [])
+        a.fetch()
+        self.assertEqual([m["body"] for m in a.unread()[0]], ["older, its push arrives late", "newer, pushed first"])
+
     def test_two_clones_writing_one_lane_get_a_clear_error(self):
         a = self.clone("a", "a")
         twin = self.clone("twin", "a")
