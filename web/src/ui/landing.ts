@@ -79,7 +79,6 @@ function mountChromeSection(featured: boolean): HTMLElement {
           ),
           featured && el('a', { class: 'scene-link', href: '#/demo' }, 'Prova-ho sense instal·lar res'),
         ),
-        el('p', { class: 'pause-note' }, el('strong', {}, 'Pausa per interpretar. '), 'El vídeo espera l’intèrpret i continua quan acaba.'),
         el('details', { class: 'install' },
           el('summary', {}, 'Com instal·lar-la'),
           el('ol', {},
@@ -96,24 +95,42 @@ function mountChromeSection(featured: boolean): HTMLElement {
 }
 
 function mountMobileSection(): HTMLElement {
-  return el('section', { id: 'mobil' },
-    el('div', {},
-      el('div', { class: 'mobile-copy' },
-        el('img', { src: brand('app-192.png'), alt: '', loading: 'lazy', width: 78, height: 78 }),
-        el('div', {},
-          el('h2', {}, 'signifiCAT al mòbil'),
-          el('p', { class: 'lead' }, 'Afegeix la web a la pantalla d’inici per obrir el traductor amb la seva icona.'),
-        ),
+  const step = (system: string, text: string) => el('li', {}, el('strong', {}, system), el('span', {}, text));
+  return el('section', { id: 'mobil', class: 'mobile-band' },
+    el('div', { class: 'mobile-text' },
+      el('h2', {}, 'Al mòbil, ', el('span', {}, 'com una app.')),
+      el('p', { class: 'lead' }, 'Afegeix signifiCAT a la pantalla d’inici i obre l’intèrpret amb la seva icona, sense botiga d’aplicacions.'),
+      el('ol', { class: 'mobile-steps' },
+        step('iPhone', 'Safari → Compartir → Afegeix a la pantalla d’inici'),
+        step('Android', 'Chrome → menú ⋮ → Afegeix a la pantalla d’inici'),
       ),
-      el('div', { class: 'mobile-instructions' },
-        el('details', { class: 'install' },
-          el('summary', {}, 'iPhone i iPad'),
-          el('p', {}, 'A Safari, obre el menú Compartir, tria «Afegeix a la pantalla d’inici» i activa «Obre com a app web» si apareix.'),
-        ),
-        el('details', { class: 'install' },
-          el('summary', {}, 'Android'),
-          el('p', {}, 'A Chrome, obre el menú de tres punts, tria «Afegeix a la pantalla d’inici» i confirma «Instal·la» o «Afegeix».'),
-        ),
+    ),
+    el('div', { class: 'phone', 'aria-hidden': 'true' },
+      el('div', { class: 'phone-screen' },
+        el('div', { class: 'phone-top' }, el('img', { src: brand('simbol.svg'), alt: '', width: 16, height: 16 }), 'signifiCAT'),
+        el('img', { class: 'phone-avatar', src: brand('interpret.webp'), alt: '', width: 720, height: 900, loading: 'lazy' }),
+        el('div', { class: 'phone-talk' }, el('span', { class: 'live-dot' }), 'Parla'),
+      ),
+    ),
+  );
+}
+
+/** The team, briefly: who built what. */
+function mountTeamSection(): HTMLElement {
+  const person = (name: string, role: string, url: string) => el('li', { class: 'person' },
+    el('span', { class: 'person-initial', 'aria-hidden': 'true' }, name.split(' ').map((w) => w[0]).join('').slice(0, 2)),
+    el('strong', {}, name),
+    el('span', {}, role),
+    el('a', { href: url, target: '_blank', rel: 'noopener' }, 'LinkedIn'),
+  );
+  return el('section', { class: 'band team-band', id: 'qui-som' },
+    el('div', { class: 'inner' },
+      el('h2', {}, 'Qui som'),
+      el('p', { class: 'lead' }, 'Som alquerIA, un equip de tres. Hem fet signifiCAT a l’AINA Hack 2026.'),
+      el('ul', { class: 'team' },
+        person('Jaume Mora', 'Intèrpret 3D, web i coordinació', 'https://www.linkedin.com/in/jaumemil'),
+        person('Sergi Adrover', 'Reconeixement de signes amb la càmera', 'https://www.linkedin.com/in/sergi-adrover/'),
+        person('Irene Pumares', 'Del català als signes, amb ALIA i la veu', 'https://www.linkedin.com/in/irenepumares/'),
       ),
     ),
   );
@@ -124,9 +141,9 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   const live = el('span', { class: 'live', id: 'language-status', role: 'status' }, demo ? 'Demostració pública' : 'Connectant…');
   const tool = el('div', { class: 'translator' });
   const introduction = el('div', { class: 'speak-intro' },
-    el(demo ? 'h2' : 'h1', {}, demo ? 'Prova-ho aquí. ' : 'El català, ', el('span', {}, demo ? 'Una escena en LSC.' : 'en signes.')),
+    el(demo ? 'h2' : 'h1', {}, demo ? 'Prova-ho aquí. ' : 'El català, ', el('span', {}, demo ? 'Parla-li i t’interpreta.' : 'en signes.')),
     el('p', { class: 'lead' }, demo
-      ? 'Segueix una escena en llengua de signes catalana i decideix com continua.'
+      ? 'Digues una frase en català: el navegador l’escriu i l’intèrpret virtual la fa en llengua de signes catalana.'
       : 'Parla o escriu en català i l’intèrpret virtual ho tradueix a la llengua de signes catalana.'),
     live,
   );
@@ -153,15 +170,18 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
       ),
     ),
     el('div', { class: 'band more-band' },
-      el('div', { class: 'inner more-grid' },
+      el('div', { class: 'inner' },
         mountMobileSection(),
-        el('section', { id: 'conversa' },
-          el('h2', {}, 'Conversa en LSC'),
-          el('p', { class: 'lead' }, 'El mode de conversa incorpora un reconeixedor experimental de signes amb la càmera.'),
-          el('a', { class: 'button primary', href: '#/conversa' }, 'Obre el mode de conversa'),
+        el('section', { id: 'conversa', class: 'conversa-row' },
+          el('div', {},
+            el('h2', {}, 'Conversa en LSC'),
+            el('p', {}, 'Tu parles i l’intèrpret signa; l’altra persona signa i la càmera ho llegeix. Experimental.'),
+          ),
+          el('a', { class: 'scene-link', href: '#/conversa' }, 'Obre el mode de conversa'),
         ),
       ),
     ),
+    mountTeamSection(),
     el('footer', {},
       el('div', { class: 'inner footer-grid' },
         el('a', { href: '#/' }, el('img', { src: brand('significat-negre.svg'), alt: 'signifiCAT', width: 106, height: 32 })),

@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { captionDelta, createCaptionReader, preferences, rateForCue, supportedPage, trimLiveQueue } from '../core.mjs';
+import { captionDelta, createCaptionReader, preferences, rateForCue, sentences, supportedPage, trimLiveQueue } from '../core.mjs';
 import { encodeWav } from '../wav.mjs';
 
 test('allows only the three supported HTTPS sites', () => {
   assert(supportedPage('https://www.youtube.com/watch?v=123'));
   assert(supportedPage('https://www.tiktok.com/@pont/video/123'));
   assert(supportedPage('https://www.3cat.cat/3cat/t1xc1-qui-soc/video/6400206/'));
-  assert(!supportedPage('https://www.3cat.cat.invalid/video'));
-  assert(!supportedPage('https://youtube.com.invalid/watch'));
-  assert(!supportedPage('http://www.youtube.com/watch'));
+  assert(supportedPage('https://www.ccma.cat/video/123'));
+  assert(supportedPage('https://web.gencat.cat/ca/tramits'));
+  assert(!supportedPage('https://chromewebstore.google.com/detail/x'));
+  assert(!supportedPage('file:///tmp/a.html'));
   assert(!supportedPage('chrome://extensions'));
 });
 
@@ -67,4 +68,10 @@ test('bounds live latency and discards whole waiting fragments in order', () => 
   assert.deepEqual(queue.map(x => x.receivedAt), [2200, 3000, 4000, 4500]);
   assert.equal(trimLiveQueue(queue, 9000), 3);
   assert.deepEqual(queue.map(x => x.receivedAt), [4500]);
+});
+
+test('selected text is cut into sentences to interpret one by one', () => {
+  assert.deepEqual(sentences('Per demanar-lo, cal presentar el contracte.  I l’últim rebut!  123.'),
+    ['Per demanar-lo, cal presentar el contracte.', 'I l’últim rebut!']);
+  assert.deepEqual(sentences(''), []);
 });

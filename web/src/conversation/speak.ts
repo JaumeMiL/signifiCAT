@@ -6,8 +6,10 @@ import { el, readStored, writeStored } from '../ui/dom';
 import { catalanToGlosses, type SentenceKind, type SignToken } from './api';
 import { isDemo } from './demo';
 import { createTalkButton } from './talk';
+import { createBrowserTalkButton } from './browser-talk';
+import { localGlosses } from './local-gloss';
 import { record } from '../../../site/history.mjs';
-import { scene, type SceneLine } from '../../../site/samples.mjs';
+import type { SceneLine } from '../../../site/samples.mjs';
 import './styles.css';
 
 const HISTORY_KEY = 'pont.history';
@@ -55,7 +57,8 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
       introduction,
       el('section', { class: 'speak-stage' },
         stage,
-        el('div', { class: 'speak-caption' }, said, glosses),
+        // The public demo shows the interpreter only: no glosses or subtitles under it.
+        demo ? null : el('div', { class: 'speak-caption' }, said, glosses),
       ),
       el('section', { class: 'speak-controls' },
         ...(talkButton ? [talkButton.element, form] : [sceneControls]),
@@ -135,58 +138,37 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
   let lastKind: SentenceKind = 'statement';
   let request = 0;
 
+  /** Public site: speak (or type) a sentence; the browser writes it down and the interpreter signs it. */
   function createSceneControls(): HTMLElement {
-    const cue = el('p', { class: 'scene-cue', role: 'status' }, 'Algú busca l’hospital. Li indiques el camí?');
-    const start = el('button', { type: 'button', class: 'scene-action' }, 'Comença l’escena');
-    const directions = el('div', { class: 'scene-directions', hidden: true, role: 'group', 'aria-label': 'Indica el camí' });
-    const choices = scene.choices.map(({ label, line }) => el('button', {
-      type: 'button',
-      class: 'scene-action',
-      onclick: async () => {
-        directions.hidden = true;
-        start.hidden = false;
-        cue.textContent = 'L’intèrpret indica la direcció que has triat.';
-        await playLines([line, scene.closing]);
-        if (!alive) return;
-        cue.textContent = 'Has indicat el camí.';
-        start.textContent = 'Torna a començar';
-        if (document.activeElement === document.body) start.focus();
-      },
-    }, label));
-    directions.append(...choices);
-    start.addEventListener('click', async () => {
-      cue.textContent = 'L’avatar et saluda i et demana una adreça.';
-      await playLines(scene.opening);
-      if (!alive) return;
-      cue.textContent = 'Cap a on és l’hospital?';
-      start.hidden = true;
-      directions.hidden = false;
-      if (document.activeElement === start || document.activeElement === document.body) choices[0]?.focus();
+    let lookup: Record<string, string> = {};
+    void fetch('/api/clips').then((r) => r.json()).then((index: { lookup?: Record<string, string> }) => { lookup = index.lookup ?? {}; }).catch(() => {});
+    const heard = el('p', { class: 'live-heard', 'aria-live': 'polite' }, 'Prova-ho: «Hola, tinc mal de cap» o «On és l’hospital?»');
+    const interpret = async (text: string): Promise<void> => {
+      heard.textContent = `«${text}»`;
+      heard.classList.add('said-now');
+      await sign(text, performance.now(), undefined, lookup);
+    };
+    const talk = createBrowserTalkButton({
+      onStart: () => avatar.stop(),
+      onHeard: (text) => { heard.textContent = `«${text}»`; heard.classList.add('said-now'); },
+      onText: interpret,
     });
-
-    async function playLines(lines: SceneLine[]): Promise<void> {
-      start.disabled = true;
-      start.textContent = 'Interpretant…';
-      modeButton.disabled = true;
-      for (const button of speedButtons) button.disabled = true;
-      for (const line of lines) {
-        if (!alive) return;
-        await sign(line.phrase, performance.now(), line);
-      }
-      start.disabled = false;
-      modeButton.disabled = false;
-      for (const button of speedButtons) button.disabled = false;
-    }
-
-    return el('div', { class: 'scene-controls' },
-      el('h2', { class: 'scene-title' }, 'Una trobada al carrer'),
-      cue,
-      start,
-      directions,
+    const typed = el('input', { type: 'text', placeholder: talk ? 'O escriu una frase…' : 'Escriu una frase…', autocomplete: 'off', 'aria-label': 'Frase en català' });
+    const typedForm = el('form', { class: 'live-form' }, typed, el('button', { type: 'submit', class: 'scene-action ghost-on-dark' }, 'Interpreta'));
+    typedForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = typed.value.trim();
+      if (text) { typed.value = ''; void interpret(text); }
+    });
+    return el('div', { class: 'scene-controls live' },
+      el('h2', { class: 'scene-title' }, 'Parla-li en català'),
+      heard,
+      talk?.element ?? null,
+      typedForm,
     );
   }
 
-  async function sign(text: string, started = performance.now(), prepared?: SceneLine): Promise<void> {
+  async function sign(text: string, started = performance.now(), prepared?: SceneLine, local?: Record<string, string>): Promise<void> {
     const mine = ++request;
     said.textContent = text;
     said.classList.remove('hint');
@@ -196,7 +178,9 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
     try {
       const value = prepared
         ? { glosses: prepared.glosses.map((label) => ({ id: label, label })), sentence: prepared.kind }
-        : (await catalanToGlosses(text)).value;
+        : local
+          ? { glosses: localGlosses(text, local), sentence: (/\?\s*$/.test(text) ? 'yesno' : 'statement') as SentenceKind }
+          : (await catalanToGlosses(text)).value;
       if (!alive || mine !== request) return;
       remember(text);
       lastSigned = value.glosses;

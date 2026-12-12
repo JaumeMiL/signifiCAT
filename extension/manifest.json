@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
   "name": "signifiCAT · Signes al vídeo",
-  "description": "Mostra un avatar en LSC a partir dels subtítols o de l’àudio de YouTube, TikTok i 3Cat.",
-  "version": "0.1.4",
+  "description": "Un intèrpret virtual de llengua de signes catalana per a qualsevol vídeo i per al text que seleccionis.",
+  "version": "0.2.0",
   "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",
     "scripting",
     "offscreen",
     "tabCapture",
-    "storage"
+    "storage",
+    "contextMenus"
   ],
   "host_permissions": [
     "http://localhost/*",
@@ -48,9 +49,7 @@
         "icons/32.png"
       ],
       "matches": [
-        "https://*.youtube.com/*",
-        "https://*.tiktok.com/*",
-        "https://*.3cat.cat/*"
+        "<all_urls>"
       ]
     }
   ],

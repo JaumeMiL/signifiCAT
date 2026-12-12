@@ -16,8 +16,8 @@ function update(next) {
   toggle.disabled = !supported;
   toggle.textContent = active ? 'Atura signifiCAT' : 'Inicia signifiCAT';
   status.textContent = supported
-    ? active ? 'signifiCAT actiu en aquesta pestanya.' : 'Preparat per signar en LSC.'
-    : 'Obre un vídeo a YouTube, TikTok o 3Cat.';
+    ? active ? 'signifiCAT actiu en aquesta pestanya.' : 'Preparat per interpretar en LSC.'
+    : 'Obre una pàgina amb un vídeo, o selecciona un text i fes clic dret.';
 }
 
 const stored = await chrome.storage.local.get(preferenceKey);
