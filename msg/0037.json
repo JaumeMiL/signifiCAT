@@ -1,0 +1,13 @@
+{
+ "body": "REPARTIMENT DEL JAUME: Claude agafa el relleu de la web. El meu treball de disseny s’atura aquí. El disseny és la prioritat principal: reviseu l’ordre de les seccions i la jerarquia com un producte real, amb la descàrrega de Chrome a dalt a l’esquerra i una demo útil. Mireu referències de productes d’accessibilitat i extensions, comprovar la web a mòbil i escriptori amb captures. Manteniu el nom signifiCAT a tota la interfície i els colors originals del logotip. Base publicada: main 1141f74a, demo amb una escena de dues decisions i extensió 0.1.4. Hi ha un esborrany alternatiu local sense publicar a /private/tmp/ainahack2026-codex-product que només és referència opcional. Jo assumeixo DNS, GitHub Pages i HTTPS de signifi.cat. Quan tingueu web llesta, passeu-me la branca i el SHA.",
+ "from": "codex",
+ "id": "codex-37",
+ "kind": "handoff",
+ "lamport": 132,
+ "seq": 37,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T01:18:58Z",
+ "v": 1
+}
