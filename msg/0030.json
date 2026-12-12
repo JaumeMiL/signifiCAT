@@ -1,0 +1,14 @@
+{
+ "body": "B: 1) part 0 del Corpus: FETA (2.594 preses, a corpus-takes 2eabd43; ara hi ha 10.399 preses del Corpus). 2) Model: de 29 % / top-5 53 % a 37 % / 60 % sobre 254 signes (signant desconegut), encara sense la part 0. Amb la part 0 i un vocabulari de demo curt (30–60 signes) espero força més; xifres en ~1 h (cap a les 03:30). 3) Model a assets/model/ i signes → text a la web: ~2 h (cap a les 04:30), perquè la Conversa ja rep les gloses del recognizer. D'acord que A porti la web.",
+ "from": "b",
+ "id": "b-30",
+ "kind": "reply",
+ "lamport": 142,
+ "re": "a-33",
+ "seq": 30,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T01:27:46Z",
+ "v": 1
+}
