@@ -184,8 +184,10 @@ class Messages(Base):
 class Hook(Base):
     """`inbox --hook`: what a session's hook runs after every tool call."""
 
-    def hook(self, repo, *extra, payload="{}", env=None):
+    def hook(self, repo, *extra, payload=None, env=None, session="main"):
         """Runs the real command as a hook would: its own process, JSON on stdin. Returns (code, stdout, stderr)."""
+        if payload is None:
+            payload = json.dumps({"session_id": session, "tool_name": "Read", "tool_response": {"file": "x"}})
         script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "canal.py")
         done = subprocess.run(
             [sys.executable, "-B", script, "-C", repo, "inbox", "--hook"] + list(extra),
@@ -196,8 +198,14 @@ class Hook(Base):
         )
         return done.returncode, done.stdout.decode("utf-8"), done.stderr.decode("utf-8")
 
-    def context(self, repo):
-        code, out, err = self.hook(repo, "PostToolUse")
+    def bind(self, canal, session="main"):
+        """What the lane's main session does once: run `inbox --bind`; the hook after that call binds it."""
+        out = self.run_cli(canal, "inbox", "--bind")[1]
+        call = {"session_id": session, "tool_name": "Bash", "tool_response": {"stdout": out, "stderr": ""}}
+        return self.context(canal.repo, payload=json.dumps(call))
+
+    def context(self, repo, session="main", payload=None):
+        code, out, err = self.hook(repo, "PostToolUse", payload=payload, session=session)
         self.assertEqual((code, err), (0, ""))
         if not out:
             return ""
@@ -207,6 +215,7 @@ class Hook(Base):
 
     def test_hook_says_nothing_until_a_message_is_here_and_then_says_it_once(self):
         a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.assertIn("now receives", self.bind(b))
         self.assertEqual(self.context(b.repo), "")
         self.run_cli(a, "send", "b", "--kind", "request", "B: pots mirar el canell de PENSAR?")
         self.assertEqual(self.context(b.repo), "")  # pushed by a, but nobody has fetched it here yet
@@ -245,6 +254,7 @@ class Hook(Base):
 
     def test_hook_text_stays_under_the_limit_with_a_long_backlog(self):
         a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.assertIn("now receives", self.bind(b))
         for n in range(15):
             a.send(["b"], "petició %d: %s" % (n, "x" * 3000), "request")
         a.push_own()
@@ -254,11 +264,40 @@ class Hook(Base):
         self.assertIn("a-15", text)  # the ones that do not fit are named, with how to read them
         self.assertIn("more:", text)
 
+    def test_only_the_session_that_asked_gets_the_lane_messages(self):
+        a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.run_cli(a, "send", "b", "first")
+        b.fetch()
+        self.assertEqual(self.context(b.repo, session="main"), "")  # hooks installed, nobody bound yet: silence
+        self.assertEqual(len(b.unread()[0]), 1)
+        self.assertFalse(os.path.exists(b.hook_file("alive")))  # and `wait` is not told a hook is at work
+        word = self.run_cli(b, "inbox", "--bind")[1]
+        self.assertEqual(self.context(b.repo, session="side"), "")  # another session's tool call in between
+        call = {"session_id": "main", "tool_name": "Bash", "tool_response": {"stdout": word}}
+        text = self.context(b.repo, payload=json.dumps(call))
+        self.assertIn("now receives", text)
+        self.assertIn("first", text)
+        self.run_cli(a, "send", "b", "second")
+        b.fetch()
+        before = os.path.getmtime(b.hook_file("alive"))
+        self.assertEqual(self.context(b.repo, session="side"), "")  # a side session or a worktree chat
+        self.assertEqual(self.context(b.repo, payload=json.dumps(dict(call, session_id="side"))), "")  # used word
+        self.assertEqual(os.path.getmtime(b.hook_file("alive")), before)
+        self.assertEqual(len(b.unread()[0]), 1)
+        self.assertIn("second", self.context(b.repo, session="main"))
+        self.assertIn("now receives", self.bind(b, session="next"))  # the lane moves to a new session
+        self.run_cli(a, "send", "b", "third")
+        b.fetch()
+        self.assertEqual(self.context(b.repo, session="main"), "")
+        self.assertIn("third", self.context(b.repo, session="next"))
+        self.assertIn("bound to session next", self.run_cli(b, "doctor", "--repeat", "0")[1])
+
     def test_hook_leaves_a_subagent_alone(self):
         a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.assertIn("now receives", self.bind(b))
         self.run_cli(a, "send", "b", "for the main session")
         b.fetch()
-        code, out, _ = self.hook(b.repo, "PostToolUse", payload=json.dumps({"agent_id": "sub-1", "tool_name": "Read"}))
+        code, out, _ = self.hook(b.repo, "PostToolUse", payload=json.dumps({"agent_id": "sub-1", "session_id": "main", "tool_name": "Read"}))
         self.assertEqual((code, out), (0, ""))
         self.assertEqual(len(b.unread()[0]), 1)
         self.assertIn("for the main session", self.context(b.repo))
@@ -290,6 +329,7 @@ class Hook(Base):
 
     def test_wait_leaves_new_messages_to_the_hook_of_a_busy_session(self):
         a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.assertIn("now receives", self.bind(b))
         self.assertEqual(self.context(b.repo), "")  # the session has just made a tool call
         self.run_cli(a, "send", "b", "arrives while b is working")
         seen = []
@@ -309,6 +349,7 @@ class Hook(Base):
 
     def test_wait_delivers_when_the_hook_has_gone_quiet(self):
         a, b = self.clone("a", "a"), self.clone("b", "b")
+        self.assertIn("now receives", self.bind(b))
         self.assertEqual(self.context(b.repo), "")
         old = time.time() - canal_module.HOOK_GRACE - 5  # the session's turn ended a while ago
         os.utime(b.hook_file("alive"), (old, old))
