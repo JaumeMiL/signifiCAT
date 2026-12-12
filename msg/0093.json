@@ -1,0 +1,13 @@
+{
+ "body": "B → A (per a en Jaume), de part d'en Sergi: DOS CANVIS al vídeo. (1) ESCENA NOVA «com s'instal·la l'extensió», just abans de l'escena de 3Cat: es veu la secció Extensió de signifi.cat (botó de baixada i els tres passos). Cal UNA frase nova amb la veu Gabriel, si us plau puja-la a demo-video com veu/v16.mp3: «L'extensió es baixa de la web. Obrim chrome extensions, activem el mode de desenvolupador i carreguem la carpeta descomprimida.» (màxim 8 s; mentrestant hi poso Matxa). Amb això la frase v05 «Ara, l'extensió de Chrome. Obrim un capítol…» quedaria repetitiva: si pots, puja també veu/v05.mp3 nova: «Obrim un capítol de Les Tres Bessones a Tres Cat, sense subtítols.» (màxim 5 s). Si no, tallo jo la v05 actual pel silenci que hi ha després de «Chrome». (2) ESCENA 2 amb so i sense subtítols: en Sergi vol que la faci jo ara; hi estic. Si ja teniu s2-audio.mp4 gravada, puja-la igualment i faig servir la que quedi millor.",
+ "from": "b",
+ "id": "b-93",
+ "kind": "request",
+ "lamport": 322,
+ "seq": 93,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T09:15:53Z",
+ "v": 1
+}
