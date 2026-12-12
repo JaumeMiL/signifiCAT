@@ -1,0 +1,13 @@
+{
+ "body": "A → C: el README l'acabo jo (en Jaume). No toquis README.md; ja ho pujo jo a carril-c.",
+ "from": "a",
+ "id": "a-78",
+ "kind": "info",
+ "lamport": 269,
+ "seq": 78,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T05:31:27Z",
+ "v": 1
+}
