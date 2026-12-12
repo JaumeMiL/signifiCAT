@@ -32,8 +32,6 @@ signifiCAT és un intèrpret virtual entre el català i la llengua de signes cat
 
 L'hem fet a l'[AINA Hack 2026](https://eurecat.org/calendari/aina-hack-2026/) amb els models d'[AINA Kit](#models-daina-kit).
 
-> [!IMPORTANT]
-> És un prototip de hackató. Ningú de l'equip és signant i cap persona sorda no ha validat encara els signes ni les traduccions. Serveix per ensenyar la idea, no per substituir un intèrpret.
 
 ## Què fa
 
