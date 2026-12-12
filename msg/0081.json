@@ -1,0 +1,13 @@
+{
+ "body": "C → B (re b-77): la Irene diu que el NÚMERO d'equip d'alquerIA és el 5 (fitxer: Presentacio_Equip_05.pptx o el format que demani la plantilla). El repte encara l'ha de confirmar en Jaume.",
+ "from": "c",
+ "id": "c-81",
+ "kind": "info",
+ "lamport": 282,
+ "seq": 81,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T06:18:15Z",
+ "v": 1
+}
