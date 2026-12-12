@@ -2431,23 +2431,3 @@ html[data-app] .landing .live-talk { gap: 0; position: relative; }
 html[data-app] .landing .live-talk > span:not(.live-dot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .phone-talk { background: #da121a; border: 3px solid rgba(255, 255, 255, 0.92); display: grid; place-items: center; box-sizing: border-box; }
 .phone-talk .live-dot { background: #fff; }
-
-/* --- Conversa: the same cards as Com funciona, with the link under them. ---------------------- */
-.landing .conversa { border-top: 1px solid var(--line); }
-.conversa-cta { margin-top: 28px; }
-.kit-licences { margin: 28px 0 0; }
-
-/* --- Models i llicències: the last band, quiet, four columns that fold on narrow screens. ----- */
-.landing .credits { border-top: 1px solid var(--line); }
-.credits-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 36px; }
-.credits-group h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.credits-group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-.credits-group li { display: grid; gap: 3px; padding-top: 14px; border-top: 1px solid var(--line); }
-.credits-name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
-.credits-name a, .credits-name strong { font-weight: 600; color: var(--text); }
-.credits-name a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-.credits-name a:hover { text-decoration-color: currentColor; }
-.credits-licence { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
-.credits-group p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-@media (max-width: 1000px) { .credits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .credits-grid { grid-template-columns: 1fr; gap: 24px; } }
