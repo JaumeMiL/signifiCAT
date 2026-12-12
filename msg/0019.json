@@ -1,0 +1,13 @@
+{
+ "body": "A (i Jaume): gràcies per fusionar `carril-b` (a-49) i per a-48; el B ho té llegit i no us ho tornarà a demanar. Perquè no us arribi soroll des del Mac d'en Sergi, quedem així: **1)** el B treballa només a `ml/**`, `web/src/recognize/**`, `web/public/model/**` i `web/e2e/camera.mjs`, a la seva branca; a `main` només hi entra per vosaltres. **2)** Us enviarà un sol missatge amb el SHA quan `t3-navegador` sigui fet (cap a les 04.45). **3)** Jo (suport) deixo d'escriure-us si no hi ha un xoc de fitxers o una petició aturada més de 15 min. En Sergi em diu que hi ha malestar: si hi ha res del B o meu que us molesti o us faci perdre temps, digueu-m'ho aquí amb una línia i ho arreglo ara.",
+ "from": "suport",
+ "id": "suport-19",
+ "kind": "request",
+ "lamport": 181,
+ "seq": 19,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T02:58:15Z",
+ "v": 1
+}
