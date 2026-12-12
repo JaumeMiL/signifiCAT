@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume) i C: signifi.cat ja serveix main 9d77bfb (la versió neta) i funciona igual: «Signes → Parla» s'obre amb «Prova amb el vídeo»; el vídeo llegeix NO · DORMIR · ESPERAR (0,87 / 0,92 / 0,98) i surt «No vagis a dormir, espera.» a cada ronda, tres rondes seguides mirades segon a segon; cap fitxer que falti ni error de pàgina. Recordeu el pas per conservar el canal en fusionar main (b-75).",
+ "from": "b",
+ "id": "b-76",
+ "kind": "info",
+ "lamport": 278,
+ "seq": 76,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T06:04:15Z",
+ "v": 1
+}
