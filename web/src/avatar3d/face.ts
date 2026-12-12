@@ -1,5 +1,5 @@
 /**
- * Lane A: the non-manual part of a sentence. In LSC the face and the head are grammar: eyebrows up on a yes/no
+ * The non-manual part of a sentence. In LSC the face and the head are grammar: eyebrows up on a yes/no
  * question, down and drawn together on a wh- question, a head shake on a negation. Values are blend-shape weights
  * of the Rocketbox face (ARKit-style names) and head angles in radians.
  */
@@ -45,7 +45,7 @@ export const EXPRESSIONS: Record<SentenceKind, Expression> = {
   },
 };
 
-/** Guess the kind of sentence from its glosses when the language lane does not say it. */
+/** Guess the kind of sentence from its glosses when the translation does not say it. */
 export function guessKind(labels: string[]): SentenceKind {
   const words = labels.map((l) => l.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));
   const wh = ['QUE', 'QUI', 'ON', 'QUAN', 'COM', 'PER QUE', 'PERQUE', 'QUANT', 'QUANTS', 'QUIN', 'QUINA'];

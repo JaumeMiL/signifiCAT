@@ -1,5 +1,5 @@
 /**
- * Lane A: mouthing. Signers of LSC often mouth the Catalan word while they sign it; the avatar does the same
+ * Mouthing. Signers of LSC often mouth the Catalan word while they sign it; the avatar does the same
  * with the model's viseme blend shapes (Rocketbox AA_VI_*), one viseme per sound, spread over the sign.
  */
 

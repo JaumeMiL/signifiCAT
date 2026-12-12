@@ -28,7 +28,7 @@ await cp(resolve(here, 'icons'), resolve(out, 'icons'), { recursive: true });
 const avatar = resolve(here, '../web/public/avatar3d');
 await mkdir(resolve(out, 'avatar3d'), { recursive: true });
 await cp(avatar, resolve(out, 'avatar3d'), { recursive: true });
-// Escriu amb signes: the sign model (lane B) and MediaPipe's models and runtime, next to signs.html.
+// Escriu amb signes: the sign model and MediaPipe's models and runtime, next to signs.html.
 for (const folder of ['sign-model', 'models']) {
   await cp(resolve(here, '../web/public', folder), resolve(out, folder), { recursive: true });
 }

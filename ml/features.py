@@ -1,4 +1,4 @@
-"""Landmark frames of one sign -> one fixed-length feature vector. Lane A (recognition).
+"""Landmark frames of one sign -> one fixed-length feature vector.
 
 Shared by training (ml/train.py) and the live server (server/app/recognition_api.py),
 so the model always sees features computed the same way. Pure numpy.

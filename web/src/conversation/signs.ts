@@ -67,7 +67,7 @@ const SCREENS = {
 };
 
 /**
- * Lane C: "Signes → Parla". The page reads the signs (lane B's recognizer and model), ALIA-40B turns
+ * "Signes → Parla". The page reads the signs (the recognizer and its model), ALIA-40B turns
  * the glosses into a Catalan sentence and Matxa says it aloud. It opens on a choice: the recorded
  * demo video first, the visitor's own camera second; the camera is asked for only when chosen.
  */
@@ -80,10 +80,7 @@ export function mountSigns(root: HTMLElement): () => void {
   const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, HINT_CAMERA);
   const confirmBox = el('div', { class: 'confirm', id: 'signs-confirm', hidden: true });
   const speakAgain = el('button', { type: 'button', class: 'ghost small', disabled: true }, 'Torna-ho a dir');
-  const undo = el('button', { type: 'button', class: 'ghost small' }, 'Desfés');
-  const clear = el('button', { type: 'button', class: 'ghost small' }, 'Esborra');
-  const translateNow = el('button', { type: 'button', class: 'ghost small on' }, 'Tradueix');
-  // A recorded sentence (lane B: web/public/sign-model/demo.mp4 and demo.json) is the first choice;
+  // A recorded sentence (web/public/sign-model/demo.mp4 and demo.json) is the first choice;
   // the visitor's own camera, the second.
   const videoFirst = el('button', { type: 'button', class: 'scene-action live-talk', id: 'signs-try-video' }, 'Prova amb el vídeo');
   const cameraSecond = el('button', { type: 'button', class: 'ghost', id: 'signs-try-camera' }, SCREENS.choose.camera);
@@ -104,21 +101,27 @@ export function mountSigns(root: HTMLElement): () => void {
   let stageSection: HTMLElement;
   root.replaceChildren(
     el('main', { class: 'conversation speak signs' },
+      // The same title and lead as «Parla → Signes», so both directions read as one page.
+      el('div', { class: 'speak-intro' },
+        el('h2', {}, 'Prova-ho aquí. ', el('span', {}, 'Fes els signes i et parla.')),
+        el('p', { class: 'lead' }, 'La càmera, o el vídeo, llegeix la llengua de signes catalana i el navegador ho diu en català.'),
+      ),
       stageSection = el('section', { class: 'speak-stage signs-stage' },
         cam,
         el('div', { class: 'speak-caption' }, recStatus),
       ),
       el('section', { class: 'speak-controls' },
         el('h2', { class: 'scene-title' }, 'Signes llegits'),
+        el('p', { class: 'live-heard' }, 'Prova-ho amb el vídeo, o fes-ho tu amb la càmera.'),
         chips,
         confirmBox,
         sentence,
-        el('div', { class: 'row' }, undo, clear, el('span', { class: 'grow' }), speakAgain, translateNow),
+        el('div', { class: 'row' }, el('span', { class: 'grow' }), speakAgain),
         el('div', { class: 'row' }, videoButton),
         credits,
         el('p', { class: 'demo-note' }, demo
-          ? 'Els signes es llegeixen al teu navegador: el vídeo de la càmera no s’envia enlloc. Mans avall i quietes mig segon abans de començar; un signe, mans avall, i el següent. Experimental: coneix 49 signes i encerta aproximadament la meitat dels d’una persona nova.'
-          : 'Mans avall i quietes mig segon abans de començar. Un signe, mans avall, i el següent. Experimental: encerta aproximadament la meitat dels signes d’una persona nova.'),
+          ? 'El vídeo no surt del teu navegador. Un signe, mans avall, i el següent.'
+          : 'Un signe, mans avall, i el següent.'),
       ),
     ),
   );
@@ -130,6 +133,8 @@ export function mountSigns(root: HTMLElement): () => void {
   let lastSentence = '';
   let audio: HTMLAudioElement | null = null;
   let pauseTimer = 0;
+  /** The signs on screen already became the sentence: they stay until the next sign starts a new one. */
+  let translated = false;
 
   function render(): void {
     chips.replaceChildren(...pending.map((g, index) => {
@@ -150,6 +155,13 @@ export function mountSigns(root: HTMLElement): () => void {
   function add(gloss: RecognizedGloss): void {
     clearTimeout(pauseTimer);
     confirmBox.hidden = true;
+    if (translated) {
+      // A new sentence starts: the last one leaves the screen with its signs.
+      pending = [];
+      translated = false;
+      sentence.classList.add('hint');
+      sentence.textContent = usingVideo ? HINT_VIDEO : HINT_CAMERA;
+    }
     const candidates = gloss.confidence < CONFIRM_THRESHOLD && lastCandidates.some((c) => c.id === gloss.id)
       ? lastCandidates : undefined;
     pending.push({ ...gloss, candidates });
@@ -186,7 +198,7 @@ export function mountSigns(root: HTMLElement): () => void {
       lastSentence = value.text;
       sentence.textContent = value.text;
       speakAgain.disabled = false;
-      pending = [];
+      translated = true;
       render();
       await speak(value.text);
     } catch {
@@ -200,27 +212,14 @@ export function mountSigns(root: HTMLElement): () => void {
   /** The signer rested: wait a little for another sign, then translate or ask first. */
   function utteranceEnded(): void {
     clearTimeout(pauseTimer);
-    if (pending.length === 0) return;
-    pauseTimer = window.setTimeout(() => {
-      if (!pending.some((g) => g.confidence < CONFIRM_THRESHOLD)) {
-        void translate();
-        return;
-      }
-      confirmBox.hidden = false;
-      confirmBox.replaceChildren(
-        el('span', { class: 'question' }, 'Ho he entès bé?'),
-        el('button', { type: 'button', class: 'primary', onclick: () => void translate() }, 'Sí'),
-        el('button', { type: 'button', onclick: () => { confirmBox.hidden = true; pending = []; render(); } }, 'No, torna-hi'),
-      );
-    }, SENTENCE_PAUSE_MS);
+    if (pending.length === 0 || translated) return;
+    // Automatic: the signs read stay on screen, then the sentence comes and is said aloud.
+    pauseTimer = window.setTimeout(() => void translate(), SENTENCE_PAUSE_MS);
   }
 
-  undo.addEventListener('click', () => { pending.pop(); render(); confirmBox.hidden = true; });
-  clear.addEventListener('click', () => { pending = []; render(); confirmBox.hidden = true; });
-  translateNow.addEventListener('click', () => void translate());
   speakAgain.addEventListener('click', () => { if (lastSentence) void speak(lastSentence); });
 
-  // The camera and lane B's recognizer. On signifi.cat (no server) it classifies with the model the
+  // The camera and the recognizer. On signifi.cat (no server) it classifies with the model the
   // page carries (web/public/sign-model/); the sentence is then shown large on the camera picture.
   if (demo) cam.append(el('div', { class: 'signs-subtitle' }, sentence));
   stageSection.append(cameraNeeded);
@@ -281,8 +280,16 @@ export function mountSigns(root: HTMLElement): () => void {
     cam.querySelectorAll('video').forEach((v) => v.remove());
     clearTimeout(pauseTimer);
     pending = [];
+    translated = false;
     render();
     confirmBox.hidden = true;
+    // A new run starts clean: the last sentence goes, the hint comes back.
+    audio?.pause();
+    speechSynthesis?.cancel();
+    lastSentence = '';
+    speakAgain.disabled = true;
+    sentence.classList.remove('working');
+    sentence.classList.add('hint');
     usingVideo = video !== null;
     showChoice();
     if (started) recognizer.stop();

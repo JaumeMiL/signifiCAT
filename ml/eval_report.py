@@ -1,4 +1,4 @@
-"""Evaluation report for the presentation: docs/AVALUACIO.md and docs/figures/confusio.svg. Lane A (written by lane C).
+"""Evaluation report for the presentation: docs/AVALUACIO.md and docs/figures/confusio.svg.
 
     uv run --project server python ml/eval_report.py [--report assets/model/report.json]
 

@@ -1,6 +1,6 @@
-"""Language steps backed by the Aina Kit: gloss <-> Catalan, speech in, speech out. Lane C.
+"""Language steps backed by the Aina Kit: gloss <-> Catalan, speech in, speech out.
 
-Contract (see docs/PARALLEL.md):
+Contract:
 
     POST /api/gloss2cat  {"glosses": ["MAL", "PANXA", "AHIR"], "context"?: "urgències d'un hospital"}
         -> {"text": "Em fa mal la panxa des d'ahir.", "engine": "alia-40b" | "demo" | "fallback"}
@@ -9,7 +9,7 @@ Contract (see docs/PARALLEL.md):
         -> {"glosses": [{"id": "TU", "label": "TU", "fingerspell": false}, ...],
             "unknown": ["IBUPROFEN"], "engine": "alia-40b" | "demo" | "fallback"}
         Not limited to a fixed list: every gloss is matched against the whole sign dictionary
-        (lane B's clips first, then server/lexicon/signs.json). "fingerspell": true means no
+        (the avatar clips first, then server/lexicon/signs.json). "fingerspell": true means no
         known sign: the avatar spells the label. "unknown" lists those words.
 
     POST /api/stt  (audio body, WAV/MP3/OGG)               -> {"text": "...", "engine": "whisper-large-v3-ca"}
@@ -77,7 +77,7 @@ def _vocabulary() -> dict[str, dict]:
 
 
 def _clips(clips_dir: Path) -> dict[str, dict]:
-    """Lane B's clips by plain label: these the avatar can sign for sure."""
+    """The avatar clips by plain label: these the avatar can sign for sure."""
     index = clips_dir / "index.json"
     if not index.is_file():
         return {}
@@ -231,7 +231,7 @@ def router(client: AinaClient | None = None, clips_dir: Path | None = None, lexi
         threading.Thread(target=build_in_background, daemon=True).start()
 
     def resolve(word: str, clips: dict[str, dict]) -> dict:
-        """One gloss -> a token the avatar can play. Prefers lane B's clips, then the dictionary."""
+        """One gloss -> a token the avatar can play. Prefers the avatar clips, then the dictionary."""
         for key in _candidates(word):
             if key in clips:
                 return {**clips[key], "fingerspell": False}

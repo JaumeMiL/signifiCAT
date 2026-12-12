@@ -5,7 +5,7 @@ import { mountSpeak } from './speak';
 type Direction = 'speak' | 'signs';
 
 /**
- * Lane C: both directions of the translator behind one switch, for the main page (lane A's landing).
+ * Both directions of the translator behind one switch, for the main page.
  * "Parla → Signes" is mountSpeak (voice or text to the avatar); "Signes → Parla" is mountSigns
  * (camera to a Catalan sentence and voice). Only one runs at a time: the camera and the avatar are heavy.
  */
@@ -30,7 +30,7 @@ export function mountTranslator(root: HTMLElement, introduction: HTMLElement): (
       tab.setAttribute('aria-selected', String(name === next));
       tab.classList.toggle('on', name === next);
     }
-    // The introduction (lane A's title and lead) stays with the voice direction, where it was.
+    // The introduction (title and lead) stays with the voice direction.
     unmount = next === 'speak' ? mountSpeak(panel, introduction) : mountSigns(panel);
   }
   tabs.speak.addEventListener('click', () => { if (direction !== 'speak') show('speak'); });

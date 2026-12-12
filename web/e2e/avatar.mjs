@@ -1,4 +1,4 @@
-// End-to-end check of the signing avatar (lane B) against the clips in assets/clips.
+// End-to-end check of the signing avatar against the clips in assets/clips.
 //
 //   node e2e/avatar.mjs
 //

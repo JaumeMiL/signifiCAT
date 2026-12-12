@@ -1,4 +1,4 @@
-"""Lane A, written by lane C: the evaluation report for the presentation, with 12 and with 250 signs."""
+"""The evaluation report for the presentation, with 12 and with 250 signs."""
 
 import json
 import sys

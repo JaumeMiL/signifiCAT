@@ -1,4 +1,4 @@
-"""Evaluates both translation directions against the AINA API. Lane C.
+"""Evaluates both translation directions against the AINA API.
 
     cd server && uv run python -m app.language_eval              # glosses -> Catalan (LSC-CARE + demo)
     cd server && uv run python -m app.language_eval --cat2gloss  # Catalan -> glosses (free sentences)

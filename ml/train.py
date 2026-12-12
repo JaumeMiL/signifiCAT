@@ -1,4 +1,4 @@
-"""Check the recordings, evaluate, train and save the sign classifier. Lane A (recognition).
+"""Check the recordings, evaluate, train and save the sign classifier.
 
     uv run --project server python ml/train.py            # data/ -> assets/model/
     uv run --project server python ml/train.py --check    # only the dataset report, no training

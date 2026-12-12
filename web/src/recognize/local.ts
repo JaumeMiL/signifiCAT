@@ -3,7 +3,7 @@ import { extract, FEATURE_SIZE, FEATURE_VERSION } from './features';
 import type { ClassifyResponse } from './index';
 
 /**
- * Lane B: the sign model inside the page, for when there is no server to ask (the public site).
+ * The sign model inside the page, for when there is no server to ask (the public site).
  *
  * ml/export_model.py writes it to public/sign-model/: model.json says what is in model.bin, which
  * holds the mean and scale of every feature as float32 and then each layer of each network as

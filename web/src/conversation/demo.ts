@@ -2,7 +2,7 @@ import { languageStatus } from './api';
 
 /**
  * Demo mode for the published site (https://signifi.cat/, GitHub Pages): there is no Python server,
- * so no Whisper and no ALIA. The build (site/build.mjs, Codex) bundles the clips of a few sentences
+ * so no Whisper and no ALIA. The build (site/build.mjs) bundles the clips of a few sentences
  * as demo-clips/index.json and demo-clips/<ref>.json; the avatar reads them as if they came from /api/clips.
  */
 

@@ -7,7 +7,7 @@ import { classifyLocal, loadLocalModel, type LocalModel } from './local';
 import { Segmenter, type SegmenterState } from './segmenter';
 
 /**
- * Lane A: live sign recognition.
+ * Live sign recognition.
  *
  *   landmark frames -> Segmenter (cuts at pauses with the hands at rest) -> POST /api/classify,
  *   or the model inside the page (local.ts) where there is no server

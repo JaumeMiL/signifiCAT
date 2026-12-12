@@ -1,4 +1,4 @@
-"""Sign classifier: standardised features -> softmax regression. Lane A (recognition).
+"""Sign classifier: standardised features -> softmax regression.
 
 Pure numpy, trains in seconds on a few thousand takes, so it can be retrained in the
 presentation room. Saved as assets/model/model.npz plus a readable model.json.

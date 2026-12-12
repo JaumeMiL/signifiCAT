@@ -1,4 +1,4 @@
-"""Lane C: language endpoints with a fake AINA client (no network), plus the offline demo."""
+"""Language endpoints with a fake AINA client (no network), plus the offline demo."""
 
 from __future__ import annotations
 

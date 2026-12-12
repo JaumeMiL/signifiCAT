@@ -1,9 +1,9 @@
 """signifiCAT local server.
 
-Each lane owns one router module, so parallel work does not meet in this file:
-    takes_api, recognition_api  lane A (recognition)
-    clips_api                   lane B (avatar)
-    language_api                lane C (language and conversation)
+Each area has its own router module:
+    takes_api, recognition_api  recognition
+    clips_api                   avatar clips
+    language_api                language and conversation
 """
 
 from __future__ import annotations

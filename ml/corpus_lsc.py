@@ -1,4 +1,4 @@
-"""Corpus LSC (IEC) -> isolated sign takes for recognition. Lane A.
+"""Corpus LSC (IEC) -> isolated sign takes for recognition.
 
 The IEC corpus (CC BY 4.0, https://corpuslsc.iec.cat) has spontaneous signing videos with
 ELAN files (.eaf) that time-align a gloss for every sign of the active hand. Cutting each

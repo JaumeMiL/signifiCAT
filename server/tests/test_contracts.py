@@ -1,4 +1,4 @@
-"""The endpoints the three lanes agreed on exist and answer in the agreed shape."""
+"""The API endpoints exist and answer in the agreed shape."""
 
 from pathlib import Path
 

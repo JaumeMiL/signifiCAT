@@ -1,4 +1,4 @@
-"""Recorded takes: save, list, load, delete. Lane A (recognition)."""
+"""Recorded takes: save, list, load, delete."""
 
 from __future__ import annotations
 

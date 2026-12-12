@@ -1,6 +1,6 @@
 # signifiCAT · Fonts, llicències i atribucions
 
-Què fa servir signifiCAT que no hem fet nosaltres, amb quina llicència i com s'atribueix. Redactat pel carril C el divendres 11/12 a les 23.25. **Cal que l'equip el revisi**: sobretot el punt de Mira què dic!
+Què fa servir signifiCAT que no hem fet nosaltres, amb quina llicència i com s'atribueix. **Cal que l'equip el revisi**: sobretot el punt de Mira què dic!
 
 ## Models d'IA (Aina Kit, via l'API de l'AINA Hack 2026)
 
@@ -23,7 +23,7 @@ Els models es fan servir a través de l'API de la hackató amb la clau de l'equi
 | **LSC-CARE** (BSC-LT, Hugging Face) | 12 exemples de gloses → català al prompt; partició de test per avaluar | CC BY 4.0 | Barcelona Supercomputing Center, «LSC-CARE», `BSC-LT/LSC-CARE` | `server/prompts/examples.json`, `server/app/language_eval.py` |
 | **Corpus de referència de la LSC** (IEC) | Entrenament del reconeixement: punts clau dels signes anotats | CC BY 4.0 | Institut d'Estudis Catalans (2025), Corpus de referència de la llengua de signes catalana, DOI 10.2436/10.2500.22.1 | `ml/corpus_lsc.py`; les preses són a `data/` i a la branca `corpus-takes` |
 
-**Pendent: Mira què dic!** La llicència dels vídeos no està declarada, i el pla inicial (PARALLEL.md) deia de no pujar-los a git fins que es confirmés. Ara hi ha clips derivats a `assets/clips/mqdic/`. Abans de publicar el repositori o de lliurar-lo, cal fer una de dues coses:
+**Pendent: Mira què dic!** La llicència dels vídeos no està declarada, i el pla inicial deia de no pujar-los a git fins que es confirmés. Ara hi ha clips derivats a `assets/clips/mqdic/`. Abans de publicar el repositori o de lliurar-lo, cal fer una de dues coses:
 1. preguntar a l'XTEC o als mentors si se'n pot fer aquest ús;
 2. si no hi ha resposta, treure `assets/clips/mqdic/` del que es publica i deixar que l'avatar faci servir Commons i Wikisign, o lletregi.
 

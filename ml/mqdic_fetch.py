@@ -2,7 +2,7 @@
 
 The dictionary does not state a licence for its videos. The videos stay in
 data/mqdic, outside git. The clips built from them (hand and body points only)
-are committed by decision of the team; each one records "not stated" as its licence.
+are committed; each one records "not stated" as its licence.
 
     python ml/mqdic_fetch.py            # download everything
     python ml/mqdic_fetch.py --list     # only show what is available

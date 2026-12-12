@@ -1,4 +1,4 @@
-"""Lane A: synthetic takes -> trained model -> /api/classify recognises a sign it has not seen."""
+"""Synthetic takes -> trained model -> /api/classify recognises a sign it has not seen."""
 
 import sys
 from pathlib import Path

@@ -15,7 +15,7 @@ const sourceKind = params.get('source') === 'mock' ? 'mock' : 'camera';
 const delegate = params.get('delegate')?.toUpperCase() === 'CPU' ? ('CPU' as Delegate) : undefined;
 const speed = Math.min(10, Math.max(1, Number(params.get('speed')) || 1));
 
-// One entry per screen. Each lane mounts its own view from its own folder.
+// One entry per screen.
 // `tool` routes are the team's workbench: they go in a smaller group at the end of the bar.
 // The one page (#/) also answers its sections (#/com-funciona, #/extensio) and #/parla, without remounting.
 const ROUTES: { hash: string; label: string; tool?: boolean; unlisted?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [

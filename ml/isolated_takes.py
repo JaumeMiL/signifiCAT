@@ -1,4 +1,4 @@
-"""Dictionary videos (one sign each) -> extra takes for recognition. Lane B, for lane A.
+"""Dictionary videos (one sign each) -> extra takes for recognition.
 
     uv run --project server python -I ml/isolated_takes.py --eaf <folder with the corpus .eaf> [--out data]
 

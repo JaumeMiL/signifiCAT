@@ -1,4 +1,4 @@
-// Lane B: the demo sentence (public/sign-model/demo.mp4) is read right, round after round.
+// The demo sentence (public/sign-model/demo.mp4) is read right, round after round.
 //
 // The video is dictionary signs joined by ml/demo_video.py; the page reads it instead of the camera
 // (`?video=`), with no server: MediaPipe and the sign model run inside the page, as on the public site.

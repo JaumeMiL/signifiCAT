@@ -1,4 +1,4 @@
-"""Lane A, written by lane C: the Corpus LSC reader on real gloss strings and a small .eaf. No videos, no network."""
+"""The Corpus LSC reader on real gloss strings and a small .eaf. No videos, no network."""
 
 import sys
 from pathlib import Path

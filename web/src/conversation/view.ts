@@ -14,10 +14,10 @@ import './styles.css';
 export const CONFIRM_THRESHOLD = 0.6;
 
 /**
- * Lane C: the two-way conversation.
+ * The two-way conversation.
  *
- *   patient signs  -> recognizer (lane A) -> glosses -> ALIA-40B -> Catalan sentence -> Matxa voice
- *   nurse speaks   -> Whisper ca -> text -> ALIA-40B -> glosses -> avatar (lane B)
+ *   patient signs  -> recognizer -> glosses -> ALIA-40B -> Catalan sentence -> Matxa voice
+ *   nurse speaks   -> Whisper ca -> text -> ALIA-40B -> glosses -> avatar
  *
  * Without camera, the "Signes" palette (or window.__pontSign) stands in for the recognizer.
  */
@@ -99,7 +99,7 @@ export function mountConversation(root: HTMLElement): () => void {
     ),
   );
 
-  // The realistic 3D signer (lane A) when WebGL works; lane B's 2D signer otherwise or on request.
+  // The realistic 3D signer when WebGL works; the 2D signer otherwise or on request.
   let avatar: AvatarPlayer = mode === '3d' ? createAvatar3d(stage) : createAvatar(stage);
   function useAvatar(next: '3d' | '2d'): void {
     fallback.disconnect();
@@ -220,7 +220,7 @@ export function mountConversation(root: HTMLElement): () => void {
   const offGloss = recognizer.onGloss(addGloss);
   const offEnd = recognizer.onUtteranceEnd(endUtterance);
 
-  // Camera and landmarks from lane A's recognizer, with what it is doing right now.
+  // Camera and landmarks from the recognizer, with what it is doing right now.
   const STATUS_TEXT: Partial<Record<RecognizerStatus, string>> = {
     starting: 'Engegant càmera…', 'no-camera': 'Sense càmera', 'no-model': 'Sense model', error: 'Error de reconeixement',
     classifying: 'Reconeixent…', calibrating: 'Calibrant: mans en repòs', signing: 'Llegint els signes…', rest: 'Mans en repòs',
@@ -302,7 +302,7 @@ export function mountConversation(root: HTMLElement): () => void {
     let first = true;
     const options = {
       speed,
-      // Lane A's 3D signer reads it for the face: eyebrows up for yes/no questions, down for wh-questions.
+      // The 3D signer reads it for the face: eyebrows up for yes/no questions, down for wh-questions.
       sentence: lastKind,
       onToken: (index: number) => {
         if (first && started !== null) {
