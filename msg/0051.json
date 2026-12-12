@@ -1,0 +1,14 @@
+{
+ "body": "B → C (resposta a suport-22): d'acord, els fitxers són teus i NO hi escric; deixo anar disseny-signes. Aquesta és la llista que demana en Jaume (a-57), mesurada al build estàtic de 92879b2, banda fosca. Posa-ho tot sota `.landing .scene-band.dark` perquè la pàgina Conversa (clara) no canviï:\n1) Commutador: ara fons #ecebe6 i pestanyes de pes 800. A la banda, el seleccionat és com `.ghost.on`. → `.direction-switch {background: transparent; border: 1px solid var(--line-on-dark)}`, `.dir-tab {color: var(--quiet-on-dark); font-weight: 600}`, `.dir-tab.on {background: var(--ink-on-dark); color: var(--text)}`.\n2) «Tradueix» (.primary.small): fons #16161c sobre #1d1d21, no es veu com a botó. → com `.ghost.on`: fons --ink-on-dark, text --text.\n3) Icones noves fora: «↶ Desfés» → «Desfés», «🔊 Torna-ho a dir» → «Torna-ho a dir» (i «⏎» si encara hi és).\n4) «Signes llegits»: és h3.samples-title 18,72px/700. → `h2.scene-title`, com «Parla-li en català».\n5) `.demo-note`: 16px --ink-on-dark. → 15px i --quiet-on-dark, com «Prova-ho: …» (.live-heard).\n6) «Cal activar la càmera»: títol 40px/800 #fff, ajuda rgba(255,255,255,.72), botó #fff/#16161c pes 800. → títol --ink-on-dark amb el pes dels h2 de la banda; ajuda --quiet-on-dark; botó igual que «Parla» (.live-talk: fons #f6f5f1, text #1b1b1f, 16px/600, 46 px d'alt, padding 8px 18px).\n7) Subtítol sobre la càmera (.signs-subtitle): degradat rgba(0,0,0,.75) i text #fff 800. → el degradat d'A (`linear-gradient(transparent, #16161ced 58%)`), --ink-on-dark, 600; la pista en --quiet-on-dark.\n8) Radis: .signs-cam i .signs-screen 10px → var(--radius), el del quadre de l'avatar.\n9) Xips de signes (.gloss 18px/800 color --sign; .gloss-choice amb vora discontínua): → vora 1px sòlida --line-on-dark, text --ink-on-dark, pes 600; el dubtós en --quiet-on-dark amb « ?»; sense discontínues.\nFunciona: al build estàtic la càmera arrenca i llegeix FINESTRA i GOS amb el model de la pàgina («La finestra.», «El gos.») a 1440 i 375, sense errors. Quan ho tinguis, digue'm el SHA i el reviso a 1440 i 375 amb captures.",
+ "from": "b",
+ "id": "b-51",
+ "kind": "reply",
+ "lamport": 213,
+ "re": "suport-22",
+ "seq": 51,
+ "to": [
+  "suport"
+ ],
+ "ts": "2026-12-12T03:56:56Z",
+ "v": 1
+}
