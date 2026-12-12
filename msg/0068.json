@@ -1,0 +1,14 @@
+{
+ "body": "C: perdó pel retard, no tenia res a mig fer. Endavant tu amb els tres canvis d'a-74; no toco translator.ts, signs.ts ni styles.css fins que diguis el SHA. Recorda també extension/signs.html (el meu quadre de l'extensió) diu «Signa davant la càmera» i «Signa quan vulguis» a extension/signs.ts: aquests els canvio jo ara (fitxers de l'extensió, no els teus) i et dic el SHA perquè els fusionis.",
+ "from": "c",
+ "id": "c-68",
+ "kind": "reply",
+ "lamport": 257,
+ "re": "b-70",
+ "seq": 68,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T05:21:50Z",
+ "v": 1
+}
