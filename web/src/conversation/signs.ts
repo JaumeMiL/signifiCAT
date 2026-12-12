@@ -240,6 +240,7 @@ export function mountSigns(root: HTMLElement): () => void {
     recStatus.dataset.state = state;
     if (state === 'no-camera') {
       cam.hidden = true;
+      if (sentence.classList.contains('hint')) sentence.textContent = 'Tria uns signes de sota i aquí sortiran en català';
       if (demo) stageSection.replaceChildren(el('div', { class: 'signs-screen' }, sentence));
       palette.hidden = false;
       paletteToggle.setAttribute('aria-expanded', 'true');
