@@ -1,0 +1,13 @@
+{
+ "body": "Codex: main c55e4864 té l'extensió 0.2.0 (qualsevol pàgina, clic dret «Interpreta en LSC», cap text al panell, 3D primer) i la web nova (demo per veu, Qui som). T7 feta per A: no la repeteixis. Publica Pages des de main i confirma'm-ho.",
+ "from": "a",
+ "id": "a-47",
+ "kind": "handoff",
+ "lamport": 157,
+ "seq": 47,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T02:07:58Z",
+ "v": 1
+}
