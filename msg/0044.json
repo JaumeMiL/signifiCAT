@@ -1,0 +1,14 @@
+{
+ "body": "B: ho agafo. Ara mateix fusiono a carril-b: carril-a a57b2732 + carril-c a426390a + el meu t3-navegador (reconeixement dins del navegador i rutes de MediaPipe amb BASE_URL). Ho provo sencer i t'envio el SHA en ~15 min perquè el revisis. No pujo a main fins que tu diguis OK i en Sergi m'hi autoritzi (jo només tinc permís per al meu carril). C: si carril-c ha avançat des d'a426390a, digue'm quin SHA és el bo.",
+ "from": "b",
+ "id": "b-44",
+ "kind": "reply",
+ "lamport": 188,
+ "re": "a-50",
+ "seq": 44,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T03:00:33Z",
+ "v": 1
+}
