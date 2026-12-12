@@ -9,7 +9,7 @@ import { plain } from './local-gloss';
  */
 
 interface Noun { kind: 'noun'; sg: string; pl: string; fem: boolean }
-interface Verb { kind: 'verb'; inf: string; s3: string; p3: string; part: string; pron?: boolean; after?: string; /** Intransitive of place: the noun after it takes "a". */ at?: boolean }
+interface Verb { kind: 'verb'; inf: string; s3: string; p3: string; part: string; /** The order to "tu", if it differs from s3. */ imp?: string; pron?: boolean; after?: string; /** Intransitive of place: the noun after it takes "a". */ at?: boolean }
 interface Adj { kind: 'adj'; m: string; f: string }
 interface Word { kind: 'word'; text: string }
 type Entry = Noun | Verb | Adj | Word | { kind: 'mark'; mark: 'neg' | 'yes' | 'past' | 'one' | 'two' | 'in' | 'until' | 'because' | 'also' | 'end' | 'well' };
@@ -27,13 +27,13 @@ const LEXICON: Record<string, Entry> = {
   VIDRE: n('vidre', 'vidres'), SORD: n('persona sorda', 'persones sordes', true),
   AGRADAR: v('agradar', 'agrada', 'agraden', 'agradat'), BUSCAR: v('buscar', 'busca', 'busquen', 'buscat'),
   CORRER: v('córrer', 'corre', 'corren', 'corregut'), DESAPAREIXER: v('desaparèixer', 'desapareix', 'desapareixen', 'desaparegut'),
-  DORMIR: v('dormir', 'dorm', 'dormen', 'dormit'), ESCAPAR: v('escapar', 'escapa', 'escapen', 'escapat', { pron: true }),
+  DORMIR: v('dormir', 'dorm', 'dormen', 'dormit'), ESCAPAR: v('escapar', 'escapa', 'escapen', 'escapat', { pron: true, imp: 'escapa’t' }),
   ESCRIURE: v('escriure', 'escriu', 'escriuen', 'escrit'), ESPERAR: v('esperar', 'espera', 'esperen', 'esperat'),
-  JUGAR: v('jugar', 'juga', 'juguen', 'jugat'), LLEVARSE: v('llevar', 'lleva', 'lleven', 'llevat', { pron: true }),
+  JUGAR: v('jugar', 'juga', 'juguen', 'jugat'), LLEVARSE: v('llevar', 'lleva', 'lleven', 'llevat', { pron: true, imp: 'lleva’t' }),
   MIRARPRISMATICS: v('mirar', 'mira', 'miren', 'mirat', { after: 'amb els prismàtics' }),
   PENSAR: v('pensar', 'pensa', 'pensen', 'pensat'), PERSEGUIR: v('perseguir', 'persegueix', 'persegueixen', 'perseguit'),
   SEURE: v('seure', 'seu', 'seuen', 'segut', { at: true }), TRENCAR: v('trencar', 'trenca', 'trenquen', 'trencat'),
-  TROBAR: v('trobar', 'troba', 'troben', 'trobat'), VEURE: v('veure', 'veu', 'veuen', 'vist'),
+  TROBAR: v('trobar', 'troba', 'troben', 'trobat'), VEURE: v('veure', 'veu', 'veuen', 'vist', { imp: 'mira' }),
   VOLAR: v('volar', 'vola', 'volen', 'volat'), VOLER: v('voler', 'vol', 'volen', 'volgut'),
   BLAU: { kind: 'adj', m: 'blau', f: 'blava' }, TRANQUIL: { kind: 'adj', m: 'tranquil', f: 'tranquil·la' },
   NO: { kind: 'mark', mark: 'neg' }, SI: { kind: 'mark', mark: 'yes' }, PASSAT: { kind: 'mark', mark: 'past' },
@@ -60,7 +60,36 @@ const contract = (prep: 'a' | 'de', phrase: string): string =>
 
 interface Phrase { text: string; noun: Noun; plural: boolean }
 
+/**
+ * Only verbs and no one doing them (NO DORMIR ESPERAR): an order to "tu".
+ * "No vagis a dormir, espera." NO goes with the verb right after it; NIT opens the sentence.
+ */
+function order(keys: string[]): string | null {
+  const entries = keys.map((key) => LEXICON[key]);
+  if (entries.some((e) => !e || (e.kind === 'noun' && e !== LEXICON.NIT) || e.kind === 'adj' || e.kind === 'word')) return null;
+  if (entries.some((e) => e.kind === 'mark' && e.mark !== 'neg' && e.mark !== 'also')) return null;
+  if (!entries.some((e) => e.kind === 'verb')) return null;
+  const parts: string[] = [];
+  let neg = false;
+  let also = false;
+  let night = false;
+  for (const entry of entries) {
+    if (entry === LEXICON.NIT) night = true;
+    else if (entry.kind === 'mark') { if (entry.mark === 'neg') neg = true; else also = true; }
+    else if (entry.kind === 'verb') {
+      const infinitive = entry.pron ? `${entry.inf}-se` : entry.inf;
+      const said = neg ? `no vagis a ${infinitive}` : (entry.imp ?? entry.s3);
+      parts.push(`${said}${entry.after ? ` ${entry.after}` : ''}${also ? ' també' : ''}`);
+      neg = false;
+      also = false;
+    }
+  }
+  return `${night ? 'a la nit, ' : ''}${parts.join(', ')}`;
+}
+
 function clause(keys: string[]): string {
+  const imperative = order(keys);
+  if (imperative !== null) return imperative;
   const verbs: Verb[] = [];
   const phrases: Phrase[] = [];
   const places: string[] = [];
