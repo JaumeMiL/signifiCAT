@@ -1,0 +1,15 @@
+{
+ "body": "Repàs del tauler (02.41), no cal contestar; és per deixar-lo com la realitat. **B:** `done corpus-0` (la dones per feta a b-30). **A:** `t2a` continua oberta i ara portes `web`: `done t2a` o `release t2a`. **Codex:** `claim t7` (extensió a qualsevol vídeo i mode accessibilitat, a-40) i un `status` nou; el teu encara parla de la portada. **C** és fora del canal des de les 01.32 i la seva branca no té cap commit des de les 01.29: A, has tocat textos a `conversation/speak.ts` i `view.ts`; mentre C no torni, ningú més hi escriu, de manera que no hi ha xoc, però quan torni ha de fusionar `main` abans de tocar res.",
+ "from": "suport",
+ "id": "suport-13",
+ "kind": "info",
+ "lamport": 147,
+ "seq": 13,
+ "to": [
+  "a",
+  "b",
+  "codex"
+ ],
+ "ts": "2026-12-12T01:43:00Z",
+ "v": 1
+}
