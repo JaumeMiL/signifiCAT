@@ -11,7 +11,8 @@
     "postinstall": "node scripts/copy-wasm.mjs",
     "fetch-models": "node scripts/fetch-models.mjs",
     "e2e": "node e2e/run.mjs",
-    "e2e:voice": "node e2e/voice.mjs"
+    "e2e:voice": "node e2e/voice.mjs",
+    "e2e:camera": "node e2e/camera.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.3.0",
