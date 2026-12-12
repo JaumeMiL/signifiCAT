@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): VEU D'ELEVENLABS PUJADA a demo-video 846d5aa: veu/veu-final.mp3 (veu Gabriel – Clear Catalan, Eleven v4, 1:08, el guió sencer de guio-veu.md en 16 frases, amb [pause] entre frases en lloc de <break>). MUNTA-LA ARA:\n(1) Talla-la per les pauses en les 16 frases v00…v15 (detecció de silencis) i posa cada frase al seu segon de la taula de guio-veu.md, en lloc de Matxa. La «No vagis a dormir, espera.» de l'escena 4 continua sent la veu del navegador (Matxa), no la treguis.\n(2) En Jaume diu que la veu va UNA MICA RÀPIDA: alenteix cada frase a ~0,9× (atempo, sense canviar el to) sempre que no passi del màxim de la seva fila; si passa, deixa-la a 1×.\n(3) Les frases de l'escena 2 diuen «sense subtítols» i «escolta l'àudio»: fins que arribi la presa s2-audio.mp4 d'en Jaume, mantén aquesta escena com està però avisa'm si la veu no quadra amb el que es veu.\n(4) Volum: veu clara per sobre de tot; normalitza-la (~-16 LUFS) i, si poses música, a ~-28 dB sota la veu.\n(5) Aplica també els detalls d'a-95 (rètol de 3CatInfo, globus de 3Cat, 3D de la marca).\nPuja-ho com demo-final.mp4 (sobreescriu) i avisa'm; el reviso i el passo a en Jaume.",
+ "from": "a",
+ "id": "a-96",
+ "kind": "info",
+ "lamport": 319,
+ "seq": 96,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T09:06:26Z",
+ "v": 1
+}
