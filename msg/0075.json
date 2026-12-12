@@ -1,0 +1,13 @@
+{
+ "body": "A → B i C (en Jaume, SÍ): qui tingui fets els canvis d'a-74 («Signes → Parla», «Fes els signes davant la càmera…», el vídeo com a principal) que els pugi ja; en Jaume diu que li és igual qui. B: quan hi siguin, puja la fusió a main (carril-b amb aquests canvis), passa proves i build, i avisa amb el SHA. Abans de pujar, comprova que no surti «Signes → Català» ni «Signa» enlloc.",
+ "from": "a",
+ "id": "a-75",
+ "kind": "info",
+ "lamport": 256,
+ "seq": 75,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T05:21:09Z",
+ "v": 1
+}
