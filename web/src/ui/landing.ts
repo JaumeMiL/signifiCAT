@@ -16,7 +16,7 @@ const STEPS = [
 /** The other way: a person in sign language, and signifiCAT says it in Catalan. */
 const STEPS_BACK = [
   { title: 'Mira', text: 'La càmera, o un vídeo, i MediaPipe segueix les mans i el cos a cada fotograma.' },
-  { title: 'Reconeix', text: 'El nostre model reconeix cada signe i la frase passa de gloses al català: NO DORMIR ESPERAR és «No vagis a dormir, espera.»' },
+  { title: 'Reconeix', text: 'El nostre model reconeix cada signe i ALIA d’AINA Kit passa la frase de gloses al català: NO DORMIR ESPERAR és «No vagis a dormir, espera.»' },
   { title: 'Parla', text: 'Matxa d’AINA Kit diu la frase en veu alta, en català.' },
 ];
 
@@ -79,7 +79,7 @@ function mountChromeSection(featured: boolean): HTMLElement {
     el('div', { class: 'inner chrome-grid' },
       el('div', { class: 'chrome-copy' },
         el(featured ? 'h1' : 'h2', {}, 'Vídeos i webs, ', el('span', {}, 'en llengua de signes.')),
-        el('p', { class: 'lead' }, 'Un intèrpret virtual tradueix a la llengua de signes catalana els subtítols de qualsevol vídeo, o el text que seleccionis amb el clic dret.'),
+        el('p', { class: 'lead' }, 'Un intèrpret virtual tradueix a la llengua de signes catalana qualsevol vídeo, o text seleccionat en una web.'),
         el('div', { class: 'chrome-actions' },
           el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true, 'aria-label': 'Descarrega l’extensió per a Chrome' },
             logo,
@@ -216,7 +216,6 @@ function mountTeamSection(): HTMLElement {
   return el('section', { class: 'band team-band', id: 'qui-som' },
     el('div', { class: 'inner' },
       el('h2', {}, 'Qui som'),
-      el('p', { class: 'lead' }, 'Som alquerIA, un equip de tres. Hem fet signifiCAT a l’AINA Hack 2026.'),
       el('ul', { class: 'team' },
         person('Sergi Adrover', 'adrover', 'Estudiant de Màster en Ciberseguretat', 'https://www.linkedin.com/in/sergi-adrover/'),
         person('Jaume Mora', 'mora', 'Estudiant de Màster en Computer Vision', 'https://www.linkedin.com/in/jaumemil'),
@@ -242,7 +241,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   const introduction = el('div', { class: 'speak-intro' },
     el(demo ? 'h2' : 'h1', {}, demo ? 'Prova-ho aquí. ' : 'El català, ', el('span', {}, demo ? 'Parla-li i t’interpreta.' : 'en signes.')),
     el('p', { class: 'lead' }, demo
-      ? 'Digues una frase en català: el navegador l’escriu i l’intèrpret virtual la fa en llengua de signes catalana.'
+      ? 'Digues una frase en català i l’intèrpret virtual la fa en llengua de signes catalana.'
       : 'Parla o escriu en català i l’intèrpret virtual ho tradueix a la llengua de signes catalana.'),
     live,
   );

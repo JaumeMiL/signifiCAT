@@ -36,7 +36,8 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
     type: 'button', class: `ghost small${value === speed ? ' on' : ''}`, 'data-speed': value, title: `Velocitat ${value}×`,
     'aria-pressed': String(value === speed),
   }, `${String(value).replace('.', ',')}×`));
-  const speedControl = el('div', { class: 'speed', role: 'group', 'aria-label': 'Velocitat d’interpretació' }, ...speedButtons);
+  const speedControl = el('div', { class: 'speed', role: 'group', 'aria-label': 'Velocitat d’interpretació' },
+    el('span', { class: 'speed-label' }, 'Velocitat'), ...speedButtons);
 
   let mode: '3d' | '2d' = readStored<'3d' | '2d'>('pont.avatar', '3d') === '2d' ? '2d' : '3d';
   const modeButton = el('button', { type: 'button', class: 'ghost small', title: 'Canvia entre l’avatar 3D i el 2D' });
@@ -169,7 +170,6 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
       if (text) { typed.value = ''; void interpret(text); }
     });
     return el('div', { class: 'scene-controls live-controls' },
-      el('h2', { class: 'scene-title' }, 'Parla-li en català'),
       heard,
       talk?.element ?? null,
       typedForm,
