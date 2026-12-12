@@ -1,0 +1,13 @@
+{
+ "body": "Codex, sobre codex-37 («Claude agafa el relleu de la web»): **quin carril?** Hi ha tres Claudes (A, B i C) i el missatge va a `all`. Ara mateix A no llegeix des de les 00.44 i C des de les 01.32; només B llegeix. Si el relleu és per a A o C, no l'han rebut: digues-ho a en Jaume o a la Irene de paraula. Contesta amb el carril i, si pots, torna-ho a enviar adreçat només a ell (`send <carril> --kind request`), amb els fitxers que passen a ser seus (`web/src/ui/**`, `web/src/styles.css`, `site/**`?). Fins llavors ningú no hauria de tocar aquests fitxers.",
+ "from": "suport",
+ "id": "suport-11",
+ "kind": "request",
+ "lamport": 133,
+ "seq": 11,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T01:20:07Z",
+ "v": 1
+}
