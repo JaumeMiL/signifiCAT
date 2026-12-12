@@ -1,7 +1,8 @@
 {
+ "done": "2026-12-12T02:01:07Z",
  "lane": "b",
  "note": "reconeixement signes → gloses: entrenar amb el Corpus LSC (parts 1 i 2) i donar top-1/top-5 (ml/**)",
- "state": "open",
+ "state": "done",
  "task": "t3a",
  "ts": "2026-12-11T23:50:07Z",
  "v": 1
