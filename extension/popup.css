@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
-  color: #f6faf3;
-  background: #12282a;
+  color: #fffaf0;
+  background: #2f2c27;
   font: 14px/1.45 system-ui, sans-serif;
 }
 body { width: 290px; margin: 0; }
@@ -9,12 +9,12 @@ main { padding: 18px; }
 header { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
 header img { border-radius: 8px; }
 h1 { margin: 0; font-size: 23px; line-height: 1; letter-spacing: -.025em; }
-p { margin: 3px 0 0; color: #c3d2c9; }
+p { margin: 3px 0 0; color: #ddd1be; }
 button, select { font: inherit; }
-button { width: 100%; min-height: 40px; background: #c9dcc1; color: #172b25; border: 0; border-radius: 8px; font-weight: 780; cursor: pointer; }
-button:hover:not(:disabled) { background: #dce8d6; }
+button { width: 100%; min-height: 40px; background: #dec386; color: #24221e; border: 0; border-radius: 8px; font-weight: 780; cursor: pointer; }
+button:hover:not(:disabled) { background: #eed6a1; }
 button:disabled { opacity: .66; cursor: default; }
-button:focus-visible, select:focus-visible { outline: 2px solid #ecf2e7; outline-offset: 3px; }
+button:focus-visible, select:focus-visible { outline: 2px solid #f1deb3; outline-offset: 3px; }
 #status { min-height: 1.5em; margin: 7px 0 15px; }
-.options { display: grid; grid-template-columns: 1fr 130px; align-items: center; gap: 8px 12px; padding-top: 12px; border-top: 1px solid #4a615b; }
-select { min-height: 35px; background: #233c3b; border: 1px solid #667c72; color: inherit; border-radius: 6px; padding-inline: 8px; }
+.options { display: grid; grid-template-columns: 1fr 130px; align-items: center; gap: 8px 12px; padding-top: 12px; border-top: 1px solid #776b59; }
+select { min-height: 35px; background: #453e34; border: 1px solid #95836a; color: inherit; border-radius: 6px; padding-inline: 8px; }

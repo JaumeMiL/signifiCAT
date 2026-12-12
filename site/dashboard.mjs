@@ -22,12 +22,12 @@ for (const entry of entries) {
 }
 
 async function catalog() {
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  if (!import.meta.env.VITE_PONT_STATIC && ['localhost', '127.0.0.1'].includes(location.hostname)) {
     try {
       const result = await fetch('/api/language/status', { signal: AbortSignal.timeout(1500) });
       if (result.ok) {
         const { clips } = await result.json();
-        if (Number.isFinite(clips)) return { clips, source: 'Catàleg del servidor PONT' };
+        if (Number.isFinite(clips)) return { clips, source: 'Catàleg del servidor signifiCAT' };
       }
     } catch { /* Local static previews use the packaged catalog. */ }
   }

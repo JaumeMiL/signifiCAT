@@ -43,7 +43,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   const scene = new THREE.Scene();
   // A portrait lens, as a camera filming an interpreter would use: flatters and flattens like a photo.
   const camera = new THREE.PerspectiveCamera(16, 1, 1, 4000);
-  scene.background = studioBackdrop();
+  scene.background = studioBackdrop(container);
   // Soft studio light: a warm key, a cool fill, a rim to separate the hands from the background.
   // A soft studio around her: reflections and light from every side, as in a photo studio.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -271,16 +271,17 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
 }
 
 /** A photographer's backdrop: dark grey-blue, lighter behind the head, so the hands stand out. */
-function studioBackdrop(): THREE.Texture {
+function studioBackdrop(container: HTMLElement): THREE.Texture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const g = canvas.getContext('2d');
   if (g) {
+    const palette = getComputedStyle(container);
     const r = g.createRadialGradient(256, 170, 20, 256, 230, 380);
-    r.addColorStop(0, '#5a6270');
-    r.addColorStop(0.55, '#333a46');
-    r.addColorStop(1, '#1b1f27');
+    r.addColorStop(0, palette.getPropertyValue('--avatar-light').trim() || '#5a6270');
+    r.addColorStop(0.55, palette.getPropertyValue('--avatar-mid').trim() || '#333a46');
+    r.addColorStop(1, palette.getPropertyValue('--avatar-dark').trim() || '#1b1f27');
     g.fillStyle = r;
     g.fillRect(0, 0, 512, 512);
   }

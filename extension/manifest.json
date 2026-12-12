@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "PONT · Signes al vídeo",
-  "description": "Mostra un avatar en LSC a partir dels subtítols o de l’àudio de YouTube i TikTok.",
-  "version": "0.1.1",
+  "name": "signifiCAT · Signes al vídeo",
+  "description": "Mostra un avatar en LSC a partir dels subtítols o de l’àudio de YouTube, TikTok i 3Cat.",
+  "version": "0.1.4",
   "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",
@@ -20,7 +20,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "PONT per a Chrome",
+    "default_title": "signifiCAT per a Chrome",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/16.png",
@@ -33,7 +33,8 @@
     {
       "matches": [
         "https://*.youtube.com/*",
-        "https://*.tiktok.com/*"
+        "https://*.tiktok.com/*",
+        "https://*.3cat.cat/*"
       ],
       "js": [
         "content.js"
@@ -48,7 +49,8 @@
       ],
       "matches": [
         "https://*.youtube.com/*",
-        "https://*.tiktok.com/*"
+        "https://*.tiktok.com/*",
+        "https://*.3cat.cat/*"
       ]
     }
   ],

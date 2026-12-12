@@ -1,6 +1,6 @@
 """Client for the AINA Hack API (OpenAI-compatible). Lane C.
 
-Three calls, one per Aina Kit component used by PONT:
+Three calls, one per Aina Kit component used by signifiCAT:
 
     chat(model, messages, ...)   ALIA-40B: glosses <-> Catalan
     transcribe(audio, ...)       Whisper Large v3 ca: nurse's voice -> text

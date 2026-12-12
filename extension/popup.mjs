@@ -3,6 +3,7 @@ import './popup.css';
 
 const toggle = document.querySelector('#toggle');
 const status = document.querySelector('#status');
+const sync = document.querySelector('#sync');
 const speed = document.querySelector('#speed');
 const display = document.querySelector('#display');
 const source = document.querySelector('#source');
@@ -13,20 +14,21 @@ let supported = false;
 function update(next) {
   active = next;
   toggle.disabled = !supported;
-  toggle.textContent = active ? 'Atura PONT' : 'Inicia PONT';
+  toggle.textContent = active ? 'Atura signifiCAT' : 'Inicia signifiCAT';
   status.textContent = supported
-    ? active ? 'PONT actiu en aquesta pestanya.' : 'Preparat per signar en LSC.'
-    : 'Obre un vídeo a YouTube o TikTok.';
+    ? active ? 'signifiCAT actiu en aquesta pestanya.' : 'Preparat per signar en LSC.'
+    : 'Obre un vídeo a YouTube, TikTok o 3Cat.';
 }
 
 const stored = await chrome.storage.local.get(preferenceKey);
 const saved = preferences(stored[preferenceKey]);
+sync.value = saved.sync;
 speed.value = String(saved.speed);
 display.value = saved.display;
 source.value = saved.source;
-for (const select of [speed, display, source]) {
+for (const select of [sync, speed, display, source]) {
   select.addEventListener('change', async () => {
-    const next = preferences({ speed: Number(speed.value), display: display.value, source: source.value });
+    const next = preferences({ speed: Number(speed.value), display: display.value, source: source.value, sync: sync.value });
     await chrome.storage.local.set({ [preferenceKey]: next });
     if (select === source && active) {
       await chrome.runtime.sendMessage({ kind: 'pont-source', tabId: tab.id, source: next.source });
@@ -47,6 +49,6 @@ toggle.addEventListener('click', async () => {
     update(next === true);
   } catch (error) {
     update(false);
-    status.textContent = error.message || 'No s’ha pogut iniciar PONT.';
+    status.textContent = error.message || 'No s’ha pogut iniciar signifiCAT.';
   }
 });

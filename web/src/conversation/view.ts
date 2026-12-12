@@ -10,7 +10,7 @@ import { catalanToGlosses, glossesToCatalan, languageStatus, synthesize, type Se
 import { createTalkButton } from './talk';
 import './styles.css';
 
-/** Below this, PONT shows the glosses and asks "ho he entès bé?" instead of speaking. */
+/** Below this, signifiCAT shows the glosses and asks "ho he entès bé?" instead of speaking. */
 export const CONFIRM_THRESHOLD = 0.6;
 
 /**
@@ -43,7 +43,7 @@ export function mountConversation(root: HTMLElement): () => void {
 
   // --- Nurse half --------------------------------------------------------------------------
   const nurseInput = el('input', { type: 'text', id: 'nurse-text', placeholder: 'O escriu la frase', autocomplete: 'off' });
-  const form = el('form', { class: 'nurse-form' }, nurseInput, el('button', { class: 'primary', type: 'submit' }, 'Signa'));
+  const form = el('form', { class: 'nurse-form' }, nurseInput, el('button', { class: 'primary', type: 'submit' }, 'Interpreta'));
   const nurseGlosses = el('div', { class: 'gloss-row', id: 'nurse-glosses' });
   const nurseSentence = el('div', { class: 'nurse-sentence', id: 'nurse-sentence' });
   const replay = el('button', { type: 'button', class: 'ghost', disabled: true }, '↻ Torna a signar');

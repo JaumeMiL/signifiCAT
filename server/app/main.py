@@ -1,4 +1,4 @@
-"""PONT local server.
+"""signifiCAT local server.
 
 Each lane owns one router module, so parallel work does not meet in this file:
     takes_api, recognition_api  lane A (recognition)
@@ -32,7 +32,7 @@ def create_app(
     if allow_mock is None:
         allow_mock = os.environ.get("PONT_ALLOW_MOCK") == "1"
 
-    app = FastAPI(title="PONT")
+    app = FastAPI(title="signifiCAT")
 
     @app.get("/api/health")
     def health() -> dict:

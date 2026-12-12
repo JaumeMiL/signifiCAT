@@ -4,7 +4,10 @@ import type { AvatarPlayer } from '../contracts';
 import { beep } from '../ui/audio';
 import { el, readStored, writeStored } from '../ui/dom';
 import { catalanToGlosses, type SentenceKind, type SignToken } from './api';
+import { isDemo } from './demo';
 import { createTalkButton } from './talk';
+import { record } from '../../../site/history.mjs';
+import { scene, type SceneLine } from '../../../site/samples.mjs';
 import './styles.css';
 
 const HISTORY_KEY = 'pont.history';
@@ -15,22 +18,23 @@ const SPEEDS = [0.7, 1, 1.3];
  * Lane C: "Parla → Signes", the general screen. Any Catalan sentence, said or typed,
  * becomes LSC on the large avatar, with the sentence underneath and the last ones to sign again.
  */
-export function mountSpeak(root: HTMLElement): () => void {
+export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => void {
   const stage = el('div', { class: 'avatar-stage', id: 'avatar-stage' });
   const said = el('p', { class: 'said', id: 'speak-sentence', 'aria-live': 'polite' }, 'Digues o escriu una frase en català');
   const glosses = el('div', { class: 'gloss-row', id: 'speak-glosses' });
   const total = el('span', { class: 'total', id: 'total-time' });
 
   const input = el('input', { type: 'text', id: 'speak-text', placeholder: 'Escriu una frase…', autocomplete: 'off', 'aria-label': 'Frase en català' });
-  const form = el('form', { class: 'nurse-form' }, input, el('button', { class: 'primary', type: 'submit' }, 'Signa'));
-  const replay = el('button', { type: 'button', class: 'ghost small', disabled: true, title: 'Torna a signar la frase' }, '↻ Repeteix');
+  const form = el('form', { class: 'nurse-form' }, input, el('button', { class: 'primary', type: 'submit' }, 'Interpreta'));
+  const replay = el('button', { type: 'button', class: 'ghost small', disabled: true, title: 'Torna a interpretar la frase' }, '↻ Repeteix');
 
   let speed = readStored<number>('pont.speed', 1);
   if (!SPEEDS.includes(speed)) speed = 1;
   const speedButtons = SPEEDS.map((value) => el('button', {
     type: 'button', class: `ghost small${value === speed ? ' on' : ''}`, 'data-speed': value, title: `Velocitat ${value}×`,
+    'aria-pressed': String(value === speed),
   }, `${String(value).replace('.', ',')}×`));
-  const speedControl = el('div', { class: 'speed', role: 'group', 'aria-label': 'Velocitat de signat' }, ...speedButtons);
+  const speedControl = el('div', { class: 'speed', role: 'group', 'aria-label': 'Velocitat d’interpretació' }, ...speedButtons);
 
   let mode: '3d' | '2d' = readStored<'3d' | '2d'>('pont.avatar', '3d') === '2d' ? '2d' : '3d';
   const modeButton = el('button', { type: 'button', class: 'ghost small', title: 'Canvia entre l’avatar 3D i el 2D' });
@@ -38,32 +42,47 @@ export function mountSpeak(root: HTMLElement): () => void {
   let history = readStored<string[]>(HISTORY_KEY, []).filter((t) => typeof t === 'string').slice(0, HISTORY_SIZE);
   const historyList = el('ol', { class: 'history-list', id: 'history' });
 
-  const talkButton = createTalkButton({
+  const demo = isDemo();
+  const sceneControls = demo ? createSceneControls() : null;
+  const talkButton = demo ? null : createTalkButton({
     onStart: () => avatar.stop(),
     onText: (text, _ms, _engine, released) => { input.value = text; return sign(text, released); },
     onError: () => input.focus(),
   });
 
   root.replaceChildren(
-    el('main', { class: 'conversation speak' },
+    el('div', { class: 'conversation speak' },
+      introduction,
       el('section', { class: 'speak-stage' },
         stage,
         el('div', { class: 'speak-caption' }, said, glosses),
       ),
       el('section', { class: 'speak-controls' },
-        talkButton.element,
-        form,
-        el('div', { class: 'row' }, speedControl, el('span', { class: 'grow' }), total, modeButton, replay),
+        ...(talkButton ? [talkButton.element, form] : [sceneControls]),
+        el('div', { class: 'row' }, speedControl, el('span', { class: 'grow' }), total, modeButton, demo ? null : replay),
         el('div', { class: 'history' }, el('h3', {}, 'Últimes frases'), historyList),
       ),
     ),
   );
 
   // --- Avatar: the realistic 3D signer, the 2D one if WebGL fails or on request ----------------
-  let avatar: AvatarPlayer = mode === '3d' ? createAvatar3d(stage) : createAvatar(stage);
+  let avatar: AvatarPlayer = startAvatar(mode);
   const fallback = new MutationObserver(() => {
     if (mode === '3d' && stage.dataset.avatar === 'error') useAvatar('2d');
   });
+  function startAvatar(requested: '3d' | '2d'): AvatarPlayer {
+    mode = requested;
+    if (mode === '3d') {
+      try {
+        return createAvatar3d(stage);
+      } catch {
+        stage.replaceChildren();
+        stage.className = 'avatar-stage';
+        mode = '2d';
+      }
+    }
+    return createAvatar(stage);
+  }
   function useAvatar(next: '3d' | '2d'): void {
     fallback.disconnect();
     avatar.destroy();
@@ -71,9 +90,8 @@ export function mountSpeak(root: HTMLElement): () => void {
     stage.className = 'avatar-stage';
     delete stage.dataset.avatar;
     delete stage.dataset.token;
-    mode = next;
-    avatar = next === '3d' ? createAvatar3d(stage) : createAvatar(stage);
-    modeButton.textContent = next === '3d' ? '2D' : '3D';
+    avatar = startAvatar(next);
+    modeButton.textContent = mode === '3d' ? '2D' : '3D';
     fallback.observe(stage, { attributes: true, attributeFilter: ['data-avatar'] });
   }
   modeButton.textContent = mode === '3d' ? '2D' : '3D';
@@ -87,7 +105,10 @@ export function mountSpeak(root: HTMLElement): () => void {
     if (!button) return;
     speed = Number(button.dataset.speed);
     writeStored('pont.speed', speed);
-    speedButtons.forEach((b) => b.classList.toggle('on', b === button));
+    speedButtons.forEach((b) => {
+      b.classList.toggle('on', b === button);
+      b.setAttribute('aria-pressed', String(b === button));
+    });
   });
 
   // --- History -----------------------------------------------------------------------------------
@@ -97,11 +118,16 @@ export function mountSpeak(root: HTMLElement): () => void {
     historyList.parentElement!.hidden = history.length === 0;
   }
   function remember(text: string): void {
+    if (demo) return;
     history = [text, ...history.filter((t) => t !== text)].slice(0, HISTORY_SIZE);
     writeStored(HISTORY_KEY, history);
     renderHistory();
   }
   renderHistory();
+  if (demo) {
+    said.textContent = '';
+    historyList.parentElement!.hidden = true;
+  }
 
   // --- Sentence -> signs ---------------------------------------------------------------------------
   let alive = true;
@@ -109,7 +135,58 @@ export function mountSpeak(root: HTMLElement): () => void {
   let lastKind: SentenceKind = 'statement';
   let request = 0;
 
-  async function sign(text: string, started = performance.now()): Promise<void> {
+  function createSceneControls(): HTMLElement {
+    const cue = el('p', { class: 'scene-cue', role: 'status' }, 'Algú busca l’hospital. Li indiques el camí?');
+    const start = el('button', { type: 'button', class: 'scene-action' }, 'Comença l’escena');
+    const directions = el('div', { class: 'scene-directions', hidden: true, role: 'group', 'aria-label': 'Indica el camí' });
+    const choices = scene.choices.map(({ label, line }) => el('button', {
+      type: 'button',
+      class: 'scene-action',
+      onclick: async () => {
+        directions.hidden = true;
+        start.hidden = false;
+        cue.textContent = 'L’intèrpret indica la direcció que has triat.';
+        await playLines([line, scene.closing]);
+        if (!alive) return;
+        cue.textContent = 'Has indicat el camí.';
+        start.textContent = 'Torna a començar';
+        if (document.activeElement === document.body) start.focus();
+      },
+    }, label));
+    directions.append(...choices);
+    start.addEventListener('click', async () => {
+      cue.textContent = 'L’avatar et saluda i et demana una adreça.';
+      await playLines(scene.opening);
+      if (!alive) return;
+      cue.textContent = 'Cap a on és l’hospital?';
+      start.hidden = true;
+      directions.hidden = false;
+      if (document.activeElement === start || document.activeElement === document.body) choices[0]?.focus();
+    });
+
+    async function playLines(lines: SceneLine[]): Promise<void> {
+      start.disabled = true;
+      start.textContent = 'Interpretant…';
+      modeButton.disabled = true;
+      for (const button of speedButtons) button.disabled = true;
+      for (const line of lines) {
+        if (!alive) return;
+        await sign(line.phrase, performance.now(), line);
+      }
+      start.disabled = false;
+      modeButton.disabled = false;
+      for (const button of speedButtons) button.disabled = false;
+    }
+
+    return el('div', { class: 'scene-controls' },
+      el('h2', { class: 'scene-title' }, 'Una trobada al carrer'),
+      cue,
+      start,
+      directions,
+    );
+  }
+
+  async function sign(text: string, started = performance.now(), prepared?: SceneLine): Promise<void> {
     const mine = ++request;
     said.textContent = text;
     said.classList.remove('hint');
@@ -117,7 +194,9 @@ export function mountSpeak(root: HTMLElement): () => void {
     total.textContent = '';
     avatar.stop();
     try {
-      const { value } = await catalanToGlosses(text);
+      const value = prepared
+        ? { glosses: prepared.glosses.map((label) => ({ id: label, label })), sentence: prepared.kind }
+        : (await catalanToGlosses(text)).value;
       if (!alive || mine !== request) return;
       remember(text);
       lastSigned = value.glosses;
@@ -144,10 +223,21 @@ export function mountSpeak(root: HTMLElement): () => void {
       sentence: lastKind,
       onToken: (index: number) => {
         if (first && started !== null) {
-          const seconds = (performance.now() - started) / 1000;
-          total.textContent = `${seconds.toFixed(1).replace('.', ',')} s`;
-          total.title = 'Del final de la frase al primer signe';
-          total.dataset.slow = String(seconds > 3);
+          const delay = performance.now() - started;
+          const seconds = delay / 1000;
+          if (demo) {
+            record({
+              phrase: said.textContent ?? '',
+              kind: 'sample',
+              glosses: tokens.length,
+              spelled: tokens.filter((token) => token.fingerspell).length,
+              delay,
+            });
+          } else {
+            total.textContent = `${seconds.toFixed(1).replace('.', ',')} s`;
+            total.title = 'Del final de la frase al primer signe';
+            total.dataset.slow = String(seconds > 3);
+          }
         }
         first = false;
         chips.forEach((chip, i) => chip.classList.toggle('current', i === index));
@@ -169,6 +259,6 @@ export function mountSpeak(root: HTMLElement): () => void {
     alive = false;
     fallback.disconnect();
     avatar.destroy();
-    talkButton.destroy();
+    talkButton?.destroy();
   };
 }

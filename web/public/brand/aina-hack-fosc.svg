@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 660" width="1280" height="660">
+  <!-- Aina Hack (2a edició) logo, dark version for light backgrounds. -->
+  <g fill="#ee4135">
+    <!-- A -->
+    <path fill-rule="evenodd" d="M15 420 L112 172 L203 172 L300 420 L222 420 L203 366 L112 366 L93 420 Z M130 304 L185 304 L157.5 226 Z"/>
+    <!-- i: stem and dot -->
+    <rect x="320" y="190" width="82" height="230"/>
+    <circle cx="361" cy="98" r="38"/>
+    <!-- four bars, cut on a slant at the bottom -->
+    <path d="M1020 15 H1058 V188 L1020 200 Z"/>
+    <path d="M1086 15 H1124 V246 L1086 258 Z"/>
+    <path d="M1152 15 H1190 V223 L1152 235 Z"/>
+    <path d="M1218 15 H1256 V160 L1218 172 Z"/>
+  </g>
+  <g fill="none" stroke="#16161c" stroke-width="80">
+    <!-- n -->
+    <path d="M480 420 V296 A75 75 0 0 1 630 296 V420"/>
+    <!-- a (single storey): bowl and stem -->
+    <circle cx="797" cy="305" r="77" stroke-width="76"/>
+    <path d="M922 188 V420"/>
+  </g>
+  <g fill="#16161c" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+    <text x="446" y="106" font-size="104" font-weight="700" letter-spacing="-1">2a edició</text>
+    <text x="8" y="632" font-size="178" font-weight="400">Hack</text>
+  </g>
+</svg>

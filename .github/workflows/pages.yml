@@ -6,10 +6,7 @@ on:
       - '.github/workflows/pages.yml'
       - 'site/**'
       - 'extension/**'
-      - 'web/package*.json'
-      - 'web/src/avatar/**'
-      - 'web/src/avatar3d/**'
-      - 'web/public/avatar3d/**'
+      - 'web/**'
       - 'assets/clips/**'
   workflow_dispatch:
 
@@ -17,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pont-pages
+  group: pont-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -32,7 +29,9 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci --prefix web
       - run: node --test extension/test/*.test.mjs
-      - run: node site/build.mjs
+      - run: npm run typecheck --prefix web
+      - run: npm test --prefix web
+      - run: node site/build.mjs --app
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

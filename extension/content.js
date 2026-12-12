@@ -6,7 +6,8 @@
   let video;
   let position = NaN;
   let locationAtStart;
-  let enabledButton;
+  let restoreSiteCaptions;
+  let heldVideo;
   let attemptedButton;
   let lastMessage;
   let lastSent = 0;
@@ -14,7 +15,7 @@
 
   function dock() {
     const full = document.fullscreenElement;
-    const container = full && full.tagName !== 'VIDEO' ? full : document.body;
+    const container = full && full.tagName !== 'VIDEO' ? full : document.documentElement;
     if (overlay && overlay.parentNode !== container) container?.append(overlay);
   }
 
@@ -22,26 +23,32 @@
     if (overlay) return;
     overlay = document.createElement('div');
     overlay.id = 'pont-video-overlay';
+    // Keep the host in the viewport even on pages that reset positioning on injected elements.
+    overlay.style.setProperty('position', 'fixed', 'important');
+    overlay.style.setProperty('z-index', '2147483647', 'important');
+    overlay.style.setProperty('display', 'block', 'important');
+    Object.assign(overlay.style, {
+      right: '22px', bottom: '70px', width: 'min(340px, calc(100vw - 20px))',
+      color: '#fffaf0', font: '500 14px system-ui',
+    });
     const shadow = overlay.attachShadow({ mode: 'closed' });
     shadow.innerHTML = `
       <style>
-        :host { position:fixed !important; right:22px; bottom:70px; width:min(340px,calc(100vw - 20px));
-          z-index:2147483647 !important; color:#f6faf3; font:500 14px system-ui; }
-        section { background:#12282a; border:1px solid #667f76; border-radius:11px; overflow:hidden;
+        section { background:#2f2c27; border:1px solid #8d7a60; border-radius:11px; overflow:hidden;
           box-shadow:0 12px 40px #0008; }
         header { padding:5px 8px 5px 12px; display:flex; align-items:center; justify-content:space-between;
-          cursor:move; touch-action:none; user-select:none; background:#1c3433; }
+          cursor:move; touch-action:none; user-select:none; background:#423a30; }
         header span { display:flex; align-items:center; gap:9px; font-weight:740; }
         header img { width:20px; height:20px; border-radius:5px; }
         button { color:inherit; border:0; border-radius:6px; background:transparent; min-width:32px;
           min-height:32px; cursor:pointer; font:inherit; font-size:21px; }
-        button:hover, button:focus-visible { background:#3e5a56; }
+        button:hover, button:focus-visible { background:#5a4e3d; }
         iframe { display:block; width:100%; height:min(365px,55vh); border:0; }
-        footer { display:flex; justify-content:flex-end; background:#1c3433; }
+        footer { display:flex; justify-content:flex-end; background:#423a30; }
         footer button { display:grid; place-items:center; min-height:26px; cursor:nwse-resize; touch-action:none; }
       </style>
       <section>
-        <header><span><img alt="">PONT · Signes al vídeo</span><button aria-label="Atura PONT" type="button">×</button></header>
+        <header><span><img alt="">signifiCAT · Signes al vídeo</span><button aria-label="Atura signifiCAT" type="button">×</button></header>
         <iframe title="Avatar de llengua de signes catalana"></iframe>
         <footer><button aria-label="Canvia la mida del panell" type="button"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14 14 2m-8 12 8-8m-4 8 4-4"/></svg></button></footer>
       </section>`;
@@ -94,15 +101,35 @@
   }
 
   function restoreCaptions() {
-    if (enabledButton?.isConnected && enabledButton.getAttribute('aria-pressed') === 'true') enabledButton.click();
-    enabledButton = undefined;
+    restoreSiteCaptions?.();
+    restoreSiteCaptions = undefined;
     attemptedButton = undefined;
+  }
+
+  function forgetHold() {
+    heldVideo?.removeEventListener('play', forgetHold);
+    heldVideo = undefined;
+  }
+
+  function holdVideo(hold) {
+    if (hold) {
+      if (!heldVideo && video?.isConnected && !video.paused && !video.ended) {
+        heldVideo = video;
+        heldVideo.addEventListener('play', forgetHold, { once: true });
+        heldVideo.pause();
+      }
+      return;
+    }
+    const owned = heldVideo;
+    forgetHold();
+    if (owned?.isConnected && owned.paused && !owned.ended) void owned.play().catch(() => {});
   }
 
   function hide() {
     clearInterval(interval);
     interval = undefined;
     restoreCaptions();
+    holdVideo(false);
     overlay?.remove();
     overlay = undefined;
     document.removeEventListener('fullscreenchange', dock);
@@ -142,11 +169,34 @@
       if (button && attemptedButton !== button && !button.disabled && button.getAttribute('aria-pressed') === 'false') {
         attemptedButton = button;
         button.click();
-        if (button.getAttribute('aria-pressed') === 'true') enabledButton = button;
+        if (button.getAttribute('aria-pressed') === 'true') {
+          restoreSiteCaptions = () => {
+            if (button.isConnected && button.getAttribute('aria-pressed') === 'true') button.click();
+          };
+        }
       }
       return {
         text: Array.from(root.querySelectorAll('.ytp-caption-segment'), el => el.textContent).join(' '),
         hasTrack,
+      };
+    }
+    const threeCat = /(?:^|\.)3cat\.cat$/.test(location.hostname);
+    if (threeCat) {
+      const root = player.closest('.bitmovinplayer-container');
+      if (!root) return { text: '', hasTrack };
+      const options = Array.from(root.querySelectorAll('button.bmpui-ui-listbox-button'));
+      const label = button => (button.getAttribute('aria-label') || button.textContent).trim();
+      const catalan = options.find(button => /^català(?:\s|$)/i.test(label(button)));
+      const off = options.find(button => /^sense subtítols$/i.test(label(button)));
+      const selected = button => button?.classList.contains('bmpui-selected');
+      if (catalan && selected(off) && attemptedButton !== catalan && !catalan.disabled) {
+        attemptedButton = catalan;
+        catalan.click();
+        restoreSiteCaptions = () => { if (off?.isConnected && selected(catalan)) off.click(); };
+      }
+      return {
+        text: Array.from(root.querySelectorAll('.bmpui-ui-subtitle-label'), el => el.textContent).join(' '),
+        hasTrack: hasTrack || options.some(button => button !== off && selected(button)),
       };
     }
     const holder = player.closest('[data-e2e="feed-video"], [data-e2e="browse-video"], [data-e2e="search-video-item"]')
@@ -160,14 +210,18 @@
     const moved = location.href !== locationAtStart;
     const jump = current && Math.abs(current.currentTime - position) > 2;
     const reset = moved || current !== video || Boolean(jump);
-    if (moved || current !== video) restoreCaptions();
+    if (moved || current !== video) {
+      restoreCaptions();
+      holdVideo(false);
+    }
     locationAtStart = location.href;
     video = current;
     position = current?.currentTime ?? NaN;
     const { text, hasTrack } = captions(current, source);
     const message = {
       kind: 'pont-video', playing: Boolean(current && !current.paused && !current.ended),
-      caption: text.trim().slice(0, 1000), captionTrack: hasTrack, reset, rate: current?.playbackRate ?? 1,
+      caption: text.trim().slice(0, 1000), captionTrack: hasTrack, held: Boolean(current && current === heldVideo),
+      reset, rate: current?.playbackRate ?? 1,
     };
     const encoded = JSON.stringify(message);
     lastSample = message;
@@ -182,6 +236,7 @@
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (sender.id !== chrome.runtime.id) return;
     if (message.kind === 'pont-stop') hide();
+    if (message.kind === 'pont-hold' && interval !== undefined) holdVideo(message.hold);
     if (message.kind === 'pont-start') {
       if (interval !== undefined) hide();
       source = message.source ?? 'auto';

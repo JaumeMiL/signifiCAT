@@ -1,10 +1,10 @@
-# PONT · Signes al vídeo
+# signifiCAT · Signes al vídeo
 
-Extensió de Chrome per veure l’avatar de PONT al costat d’un vídeo de YouTube o TikTok.
+Extensió de Chrome per veure l’avatar de signifiCAT al costat d’un vídeo de YouTube, TikTok o 3Cat.
 
 ## Instal·lació local
 
-1. Engega el servidor PONT a `http://127.0.0.1:8000`. L’extensió hi consulta els clips i hi envia les peticions de traducció.
+1. Engega el servidor signifiCAT a `http://127.0.0.1:8000`. L’extensió hi consulta els clips i hi envia les peticions de traducció.
 2. Des de l’arrel del repositori, executa les ordres següents.
 
    ```sh
@@ -13,16 +13,16 @@ Extensió de Chrome per veure l’avatar de PONT al costat d’un vídeo de YouT
    ```
 
 3. Obre `chrome://extensions`, activa **Mode de desenvolupador** i prem **Carrega l’extensió desempaquetada**. Tria `extension/dist`.
-4. Obre un vídeo en català, prem PONT a la barra d’extensions i tria **Inicia PONT**. El mateix menú permet aturar-lo, canviar la velocitat i triar entre l’avatar 3D i el 2D. La velocitat automàtica s’ajusta al ritme del vídeo i a la llargada de la frase.
-5. Arrossega la capçalera per moure el panell o la nansa inferior per canviar-ne la mida. La finestra mostra el text i les gloses a mesura que l’avatar signa.
+4. Obre un vídeo en català, prem signifiCAT a la barra d’extensions i tria **Inicia signifiCAT**. El mateix menú permet aturar-lo, canviar la velocitat i triar entre l’avatar 3D i el 2D. La velocitat automàtica d’**En directe** no passa d’1,25×. Si hi ha massa frases a la cua, signifiCAT salta fragments complets i ho indica al panell.
+5. Arrossega la capçalera per moure el panell o la nansa inferior per canviar-ne la mida. La finestra mostra el text i les gloses a mesura que l’avatar signa. El botó **Pausa per signar** atura el vídeo mentre l’avatar signa i el reprèn quan acaba. En aquest mode, la velocitat automàtica és 1×.
 
 ## Subtítols i àudio
 
-PONT comença llegint la pista de subtítols del vídeo o els subtítols que el reproductor mostra en pantalla. Si YouTube ofereix el botó de subtítols, PONT els activa i els torna a deixar com estaven quan tanca el panell.
+signifiCAT comença llegint la pista de subtítols del vídeo o els subtítols que el reproductor mostra en pantalla. Si YouTube ofereix el botó de subtítols, signifiCAT els activa. A 3Cat selecciona **Català (SPS)** quan els subtítols estan desactivats i la pista catalana és disponible. En tancar el panell, signifiCAT desfà la selecció si l’ha feta i encara és activa.
 
-En mode **Automàtica**, PONT dona prioritat als subtítols que contenen text. Si el vídeo està en marxa i no apareix text, passa a capturar l’àudio de la pestanya, fins i tot si el reproductor anuncia una pista buida. També pots triar **Àudio del vídeo** al menú **Font**. L’àudio es continua sentint i el panell indica quan PONT escolta.
+En mode **Automàtica**, signifiCAT dona prioritat als subtítols que contenen text. Si el vídeo està en marxa i no apareix text, passa a capturar l’àudio de la pestanya, fins i tot si el reproductor anuncia una pista buida. També pots triar **Àudio del vídeo** al menú **Font**. L’àudio es continua sentint i el panell indica quan signifiCAT escolta.
 
-El servidor PONT transcriu l’àudio amb Whisper Large v3 català d’AINA Kit i fa la traducció a gloses amb ALIA. La clau de la hackató ha d’estar configurada al servidor a `server/.env` com a `AINA_API_KEY`; cal engegar el servidor amb AINA actiu. En mode 3D, el primer fragment pot començar en 2D mentre Chrome prepara el model i les textures.
+El servidor signifiCAT transcriu l’àudio amb Whisper Large v3 català d’AINA Kit i fa la traducció a gloses amb ALIA. La clau de la hackató ha d’estar configurada al servidor a `server/.env` com a `AINA_API_KEY`; cal engegar el servidor amb AINA actiu. En mode 3D, el primer fragment pot començar en 2D mentre Chrome prepara el model i les textures.
 
 Requereix Chrome 116 o posterior. El resultat depèn del tipus de subtítols, del temps de resposta del servidor i de quant triga l’avatar a carregar els primers clips.
 
@@ -33,4 +33,4 @@ node --test extension/test/*.test.mjs
 node extension/build.mjs
 ```
 
-El build reutilitza l’avatar 3D de PONT i en copia el model Rocketbox i la llicència MIT. El panell mostra els crèdits dels clips durant la reproducció.
+El build reutilitza l’avatar 3D de signifiCAT i en copia el model Rocketbox i la llicència MIT. El panell mostra els crèdits dels clips durant la reproducció.

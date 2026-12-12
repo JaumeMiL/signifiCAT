@@ -123,7 +123,7 @@ def markdown(name: str, s: dict, labels: list[str], m: np.ndarray) -> str:
         return "\n".join(lines + ["No hi ha prou grups per fer aquesta prova.", ""])
     lines.append(
         f"Encert: **{s['accuracy']:.0%}** (entre els 5 primers: {s.get('top5') or 0:.0%}) sobre {s['n']} preses. "
-        f"Amb el llindar {s['threshold']}: PONT respon el {s['acceptedShare']:.0%} de les vegades "
+        f"Amb el llindar {s['threshold']}: signifiCAT respon el {s['acceptedShare']:.0%} de les vegades "
         f"i encerta el {s['acceptedPrecision'] or 0:.0%} de les que respon."
     )
     lines.append("")

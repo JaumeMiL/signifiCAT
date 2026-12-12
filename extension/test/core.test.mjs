@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { captionDelta, createCaptionReader, preferences, rateForCue, supportedPage } from '../core.mjs';
+import { captionDelta, createCaptionReader, preferences, rateForCue, supportedPage, trimLiveQueue } from '../core.mjs';
 import { encodeWav } from '../wav.mjs';
 
-test('limits capture to the two requested HTTPS sites', () => {
+test('allows only the three supported HTTPS sites', () => {
   assert(supportedPage('https://www.youtube.com/watch?v=123'));
   assert(supportedPage('https://www.tiktok.com/@pont/video/123'));
+  assert(supportedPage('https://www.3cat.cat/3cat/t1xc1-qui-soc/video/6400206/'));
+  assert(!supportedPage('https://www.3cat.cat.invalid/video'));
   assert(!supportedPage('https://youtube.com.invalid/watch'));
   assert(!supportedPage('http://www.youtube.com/watch'));
   assert(!supportedPage('chrome://extensions'));
@@ -49,11 +51,20 @@ test('sends a mono PCM WAV with the rate and sample count the server expects', a
   assert.deepEqual([44, 46, 48].map(offset => bytes.readInt16LE(offset)), [-32768, 0, 32767]);
 });
 
-test('adjusts automatic signing speed and preserves an explicitly chosen speed', () => {
-  assert.deepEqual(preferences(undefined), { speed: 'auto', display: '3d', source: 'auto' });
-  assert.equal(rateForCue(0.7, 9, 800, 2, 4000), 0.7);
-  assert.equal(rateForCue('auto', 1, 2000, 1, 0), 1);
-  assert.equal(rateForCue('auto', 1, 2000, 1.5, 0), 1.5);
-  assert(rateForCue('auto', 4, 2500, 1, 1300) > rateForCue('auto', 4, 2500, 1, 0));
-  assert.equal(rateForCue('auto', 12, 400, 2, 5800), 2.4);
+test('limits automatic speed, keeps the natural pace in pause mode and honors manual speed', () => {
+  assert.deepEqual(preferences(undefined), { speed: 'auto', display: '3d', source: 'auto', sync: 'live' });
+  assert.equal(preferences({ sync: 'pause' }).sync, 'pause');
+  assert.equal(rateForCue(0.7, 9, 800, 2, 'pause'), 0.7);
+  assert.equal(rateForCue('auto', 1, 2000, 1, 'live'), 1);
+  assert.equal(rateForCue('auto', 1, 2000, 1.5, 'live'), 1.25);
+  assert.equal(rateForCue('auto', 12, 400, 2, 'live'), 1.25);
+  assert.equal(rateForCue('auto', 12, 400, 2, 'pause'), 1);
+});
+
+test('bounds live latency and discards whole waiting fragments in order', () => {
+  const queue = [900, 1100, 2200, 3000, 4000, 4500].map(receivedAt => ({ receivedAt }));
+  assert.equal(trimLiveQueue(queue, 5500), 2);
+  assert.deepEqual(queue.map(x => x.receivedAt), [2200, 3000, 4000, 4500]);
+  assert.equal(trimLiveQueue(queue, 9000), 3);
+  assert.deepEqual(queue.map(x => x.receivedAt), [4500]);
 });
