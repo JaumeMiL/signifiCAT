@@ -47,7 +47,7 @@ const VOWEL = /^[aeiouàèéíòóúh]/i;
 function article(noun: Noun, plural: boolean, det: 'def' | 'one' | 'two'): string {
   if (det === 'two') return `${noun.fem ? 'dues' : 'dos'} ${noun.pl}`;
   if (det === 'one') return `${noun.fem ? 'una' : 'un'} ${noun.sg}`;
-  if (plural) return `${noun.fem ? 'les' : 'els'} ${noun.pl}`;
+  if (plural || noun.sg === noun.pl) return `${noun.fem ? 'les' : 'els'} ${noun.pl}`;
   if (VOWEL.test(noun.sg)) return `l'${noun.sg}`;
   return `${noun.fem ? 'la' : 'el'} ${noun.sg}`;
 }

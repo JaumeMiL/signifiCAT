@@ -1,0 +1,50 @@
+:root {
+  color-scheme: dark;
+  color: #f7f7f2;
+  background: #1d1d21;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+body { margin: 0; }
+main { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+
+.camera { position: relative; min-height: 0; overflow: hidden; background: #1d1d21; }
+.camera video, .camera canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.camera video { transform: scaleX(-1); }
+
+.sentence {
+  position: absolute; right: 0; bottom: 0; left: 0; z-index: 2; margin: 0; padding: 26px 14px 12px;
+  background: linear-gradient(transparent, #16161ced 58%);
+  color: #f7f7f2; font-size: 17px; font-weight: 600; text-align: center;
+}
+.sentence.hint { color: #b9b8b2; font-weight: 500; font-size: 14px; }
+
+.notice {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 8px;
+  padding: 18px; background: #1d1d21; text-align: center;
+}
+.notice[hidden] { display: none; }
+.notice p { margin: 0; color: #b9b8b2; }
+.notice .notice-title { color: #f7f7f2; font-size: 17px; font-weight: 600; }
+
+.controls { display: grid; gap: 8px; padding: 10px; border-top: 1px solid #38383d; }
+.field { margin: 0; color: #b9b8b2; font-size: 12px; }
+.field[data-ready='true'] { color: #f7f7f2; }
+.glosses { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
+.glosses:empty { display: none; }
+.gloss { padding: 2px 8px; border: 1px solid #38383d; border-radius: 999px; color: #f7f7f2; font-size: 12px; font-weight: 600; }
+.gloss.unsure { color: #b9b8b2; }
+.row { display: flex; align-items: center; gap: 6px; }
+.grow { flex: 1; }
+
+button {
+  min-height: 30px; padding: 4px 12px; border: 1px solid #38383d; border-radius: 999px;
+  background: transparent; color: #b9b8b2; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap;
+}
+button:hover:not(:disabled) { color: #f7f7f2; border-color: #66656a; }
+button.light { color: #1d1d21; background: #f7f7f2; border-color: #f7f7f2; font-weight: 600; }
+button.light:hover:not(:disabled) { color: #1d1d21; background: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid #f7f7f2; outline-offset: 2px; }
+
+.auto { display: flex; align-items: center; gap: 6px; color: #b9b8b2; font-size: 12px; }
+.auto input { accent-color: #f7f7f2; margin: 0; }

@@ -41,6 +41,16 @@ supported = Boolean(tab?.id && supportedPage(tab.url));
 const state = supported ? await chrome.runtime.sendMessage({ kind: 'pont-state', tabId: tab.id }) : undefined;
 update(state?.active === true);
 
+// Escriu amb signes: any web page, a camera panel that writes Catalan in the field the cursor is in.
+const writeButton = document.querySelector('#write');
+writeButton.disabled = !/^https?:/.test(tab?.url ?? '');
+writeButton.addEventListener('click', async () => {
+  writeButton.disabled = true;
+  const { error } = await chrome.runtime.sendMessage({ kind: 'pont-write', tab }) ?? {};
+  if (error) { status.textContent = error; writeButton.disabled = false; return; }
+  window.close();
+});
+
 toggle.addEventListener('click', async () => {
   toggle.disabled = true;
   try {

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>signifiCAT · Escriu amb signes</title>
+</head>
+<body>
+  <main>
+    <div id="camera" class="camera" aria-label="Càmera">
+      <canvas id="overlay"></canvas>
+      <div id="notice" class="notice" hidden>
+        <p class="notice-title">Cal activar la càmera</p>
+        <p>Permet-hi l’accés i torna-ho a provar. Els signes es llegeixen al teu ordinador.</p>
+        <button id="retry" type="button" class="light">Activa la càmera</button>
+      </div>
+      <p id="sentence" class="sentence hint" aria-live="polite">Signa davant la càmera</p>
+    </div>
+    <section class="controls" aria-label="Controls">
+      <p id="field" class="field" role="status">Posa el cursor en un camp de text de la pàgina</p>
+      <div class="glosses" id="glosses" aria-live="polite"></div>
+      <div class="row">
+        <button id="video" type="button" class="ghost">Prova amb un vídeo</button>
+        <span class="grow"></span>
+        <button id="clear" type="button" class="ghost">Esborra</button>
+        <button id="write" type="button" class="light" disabled>Escriu</button>
+      </div>
+      <label class="auto"><input id="auto" type="checkbox" checked> Escriu sol en acabar cada frase</label>
+    </section>
+  </main>
+  <script type="module" src="./signs.ts"></script>
+</body>
+</html>
