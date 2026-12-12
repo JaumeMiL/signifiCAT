@@ -96,4 +96,9 @@ vegades: es perden les mans massa sovint. A la demo cal MediaPipe amb GPU i veur
 amb `?delegate=CPU` el reconeixement no és fiable.
 
 **Com signar davant la càmera.** Mans avall i quietes mig segon abans de començar (el reconeixedor hi aprèn el repòs);
-un signe, mans avall, el següent abans d'1,5 s; mans avall més d'1,5 s tanca la frase. Un signe de més de 4 s es talla.
+un signe, mans avall, el següent abans de 2,5 s; mans avall més de 2,5 s tanca la frase. Un signe de més de 4 s es talla.
+
+**Provat i descartat:** entrenar també amb còpies de cada presa «com les filma una màquina lenta» (un fotograma de
+cada 2 a 4, mans perdudes a estones). Amb dades netes no canvia res (66 % / 88 %) i a la prova de càmera sense GPU
+tampoc (1 de 10 llegits, contra 2 de 10): a 8 fotogrames per segon el problema és que el signe es talla malament i
+MediaPipe perd les mans, no el model. El reconeixedor diu ara a quina velocitat va (`recognizer.fps`).

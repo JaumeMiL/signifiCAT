@@ -47,12 +47,18 @@ export interface LiveRecognizer extends Recognizer {
   /** The landmark source in use once started, to show the video or draw the landmarks. */
   readonly source: LandmarkSource | null;
   readonly status: RecognizerStatus;
+  /**
+   * Landmark frames per second over the last two seconds; 0 until the camera gives frames.
+   * The model learnt from 25: under about 15 the hands are lost too often and signs are misread.
+   */
+  readonly fps: number;
   onStatus(listener: (status: RecognizerStatus, detail?: string) => void): () => void;
   /** Every classified movement, including the ones that are not a sign. */
   onAnswer(listener: (answer: ClassifyResponse) => void): () => void;
 }
 
 const REJECT = '_REBUIG';
+const RATE_WINDOW_MS = 2000;
 
 const LABELS = new Map<string, string>();
 for (const set of vocabSets) for (const gloss of set.glosses) if (!LABELS.has(gloss.id)) LABELS.set(gloss.id, gloss.label);
@@ -105,9 +111,17 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
   const debug = {
     status: status as RecognizerStatus,
     segments: 0,
+    fps: 0,
     last: null as ClassifyResponse | null,
     /** Last answers with the segment length, newest last. */
     history: [] as { frames: number; ms: number; answer: ClassifyResponse }[],
+  };
+
+  /** Times of the latest frames, to say how fast the camera and MediaPipe really go. */
+  const stamps: number[] = [];
+  const rate = () => {
+    const span = stamps.length > 1 ? stamps[stamps.length - 1] - stamps[0] : 0;
+    return span > 0 ? Math.round(((stamps.length - 1) * 10000) / span) / 10 : 0;
   };
 
   const setStatus = (next: RecognizerStatus, detail?: string) => {
@@ -168,7 +182,12 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
     // The segmenter measures in shoulder widths; correct image x for the video's aspect ratio.
     const size = videoSize();
     if (size) segmenter.aspect = size.width / size.height;
-    unsubscribe = source.onFrame((frame) => segmenter.push(frame));
+    unsubscribe = source.onFrame((frame) => {
+      stamps.push(frame.t);
+      while (stamps.length > 2 && frame.t - stamps[0] > RATE_WINDOW_MS) stamps.shift();
+      debug.fps = rate();
+      segmenter.push(frame);
+    });
     setStatus(segmenter.currentState);
   }
 
@@ -178,6 +197,9 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
     },
     get status() {
       return status;
+    },
+    get fps() {
+      return rate();
     },
     start() {
       if (running) return;
@@ -191,6 +213,7 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
     },
     stop() {
       running = false;
+      stamps.length = 0;
       unsubscribe?.();
       unsubscribe = null;
       if (ownsSource) {
