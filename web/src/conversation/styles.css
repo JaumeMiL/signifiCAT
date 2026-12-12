@@ -737,3 +737,31 @@
   font-size: 18px;
   font-weight: 600;
 }
+
+.conversation .camera-needed[hidden] {
+  display: none;
+}
+
+.conversation .camera-needed > div {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 440px;
+}
+
+.conversation .camera-needed .camera-help {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.conversation .camera-needed .primary {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--yellow, #fcdd09);
+  color: #16161c;
+  font-weight: 800;
+}
