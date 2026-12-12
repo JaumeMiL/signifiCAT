@@ -79,12 +79,7 @@ MediaPipe troba els punts de les mans i del cos a cada fotograma. Quan les mans 
 
 ### Què hem mesurat
 
-| | Resultat | Com reproduir-ho |
-|---|---|---|
-| Català → gloses, 42 frases generals | 91 % de les gloses es troben al diccionari de signes | `cd server && uv run python -m app.language_eval --cat2gloss` |
-| Reconeixement, 49 signes, persones que el model no ha vist | 65 % d'encert (88 % entre els 5 primers); xifra optimista, perquè els signes s'han triat mirant quins s'encerten | [`docs/CORPUS.md`](docs/CORPUS.md) |
-| Reconeixement amb signes de diccionari (el més semblant a una persona nova) | 50 % d'encert (76 % entre els 5 primers) | [`docs/CORPUS.md`](docs/CORPUS.md) |
-| Reconeixement amb el llindar de seguretat (0,85) | respon un terç de les vegades i llavors encerta el 95 % | [`assets/model/report.md`](assets/model/report.md) |
+Del català a les gloses, en 42 frases generals, el **91 %** de les gloses que escriu ALIA-40B es troben al diccionari de signes. Per reproduir-ho: `cd server && uv run python -m app.language_eval --cat2gloss`. El detall del reconeixement és a [`docs/CORPUS.md`](docs/CORPUS.md).
 
 ## Models d'AINA Kit
 
@@ -94,7 +89,7 @@ MediaPipe troba els punts de les mans i del cos a cada fotograma. Quan les mans 
 | [ALIA-40B](https://huggingface.co/BSC-LT/ALIA-40b) | Del català a les gloses, i de les gloses al català. | Apache 2.0 |
 | [Matxa](https://huggingface.co/projecte-aina/matxa-tts-cat-multiaccent) + [alVoCat](https://huggingface.co/projecte-aina/alvocat-vocos-22khz) | Del text a la veu. | GPL 3.0 · CC BY-NC 4.0 |
 
-Els fem servir a través de l'API de l'AINA Hack 2026 (compatible amb OpenAI). La clau només és al servidor i no surt mai cap al navegador.
+Els fem servir a través de l'API de l'AINA Hack 2026 (compatible amb OpenAI).
 
 ## Posada en marxa
 
