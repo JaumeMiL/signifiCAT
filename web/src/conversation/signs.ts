@@ -80,9 +80,6 @@ export function mountSigns(root: HTMLElement): () => void {
   const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, HINT_CAMERA);
   const confirmBox = el('div', { class: 'confirm', id: 'signs-confirm', hidden: true });
   const speakAgain = el('button', { type: 'button', class: 'ghost small', disabled: true }, 'Torna-ho a dir');
-  const undo = el('button', { type: 'button', class: 'ghost small' }, 'Desfés');
-  const clear = el('button', { type: 'button', class: 'ghost small' }, 'Esborra');
-  const translateNow = el('button', { type: 'button', class: 'ghost small on' }, 'Tradueix');
   // A recorded sentence (lane B: web/public/sign-model/demo.mp4 and demo.json) is the first choice;
   // the visitor's own camera, the second.
   const videoFirst = el('button', { type: 'button', class: 'scene-action live-talk', id: 'signs-try-video' }, 'Prova amb el vídeo');
@@ -113,7 +110,7 @@ export function mountSigns(root: HTMLElement): () => void {
         chips,
         confirmBox,
         sentence,
-        el('div', { class: 'row' }, undo, clear, el('span', { class: 'grow' }), speakAgain, translateNow),
+        el('div', { class: 'row' }, el('span', { class: 'grow' }), speakAgain),
         el('div', { class: 'row' }, videoButton),
         credits,
         el('p', { class: 'demo-note' }, demo
@@ -130,6 +127,8 @@ export function mountSigns(root: HTMLElement): () => void {
   let lastSentence = '';
   let audio: HTMLAudioElement | null = null;
   let pauseTimer = 0;
+  /** The signs on screen already became the sentence: they stay until the next sign starts a new one. */
+  let translated = false;
 
   function render(): void {
     chips.replaceChildren(...pending.map((g, index) => {
@@ -150,6 +149,7 @@ export function mountSigns(root: HTMLElement): () => void {
   function add(gloss: RecognizedGloss): void {
     clearTimeout(pauseTimer);
     confirmBox.hidden = true;
+    if (translated) { pending = []; translated = false; }
     const candidates = gloss.confidence < CONFIRM_THRESHOLD && lastCandidates.some((c) => c.id === gloss.id)
       ? lastCandidates : undefined;
     pending.push({ ...gloss, candidates });
@@ -186,7 +186,7 @@ export function mountSigns(root: HTMLElement): () => void {
       lastSentence = value.text;
       sentence.textContent = value.text;
       speakAgain.disabled = false;
-      pending = [];
+      translated = true;
       render();
       await speak(value.text);
     } catch {
@@ -200,24 +200,11 @@ export function mountSigns(root: HTMLElement): () => void {
   /** The signer rested: wait a little for another sign, then translate or ask first. */
   function utteranceEnded(): void {
     clearTimeout(pauseTimer);
-    if (pending.length === 0) return;
-    pauseTimer = window.setTimeout(() => {
-      if (!pending.some((g) => g.confidence < CONFIRM_THRESHOLD)) {
-        void translate();
-        return;
-      }
-      confirmBox.hidden = false;
-      confirmBox.replaceChildren(
-        el('span', { class: 'question' }, 'Ho he entès bé?'),
-        el('button', { type: 'button', class: 'primary', onclick: () => void translate() }, 'Sí'),
-        el('button', { type: 'button', onclick: () => { confirmBox.hidden = true; pending = []; render(); } }, 'No, torna-hi'),
-      );
-    }, SENTENCE_PAUSE_MS);
+    if (pending.length === 0 || translated) return;
+    // Automatic: the signs read stay on screen, then the sentence comes and is said aloud.
+    pauseTimer = window.setTimeout(() => void translate(), SENTENCE_PAUSE_MS);
   }
 
-  undo.addEventListener('click', () => { pending.pop(); render(); confirmBox.hidden = true; });
-  clear.addEventListener('click', () => { pending = []; render(); confirmBox.hidden = true; });
-  translateNow.addEventListener('click', () => void translate());
   speakAgain.addEventListener('click', () => { if (lastSentence) void speak(lastSentence); });
 
   // The camera and lane B's recognizer. On signifi.cat (no server) it classifies with the model the

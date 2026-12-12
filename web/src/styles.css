@@ -2356,6 +2356,8 @@ html[data-app] .live-heard { min-height: 1.5em; }
 .signer { background: var(--stage); }
 .landing .signer img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; border: 0; box-shadow: none; filter: none; transition: transform 300ms; }
 .flow-step:hover .signer img { transform: scale(1.03); }
+.method-back { margin-top: clamp(56px, 7vw, 96px); }
+.watch video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 
 .proof {
   display: grid;

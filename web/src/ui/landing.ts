@@ -13,6 +13,13 @@ const STEPS = [
   { title: 'Interpreta', text: 'L’intèrpret virtual encadena signes del diccionari de LSC i lletreja els noms que hi falten.' },
 ];
 
+/** The other way: a person in sign language, and signifiCAT says it in Catalan. */
+const STEPS_BACK = [
+  { title: 'Mira', text: 'La càmera, o un vídeo, i MediaPipe segueix les mans i el cos a cada fotograma.' },
+  { title: 'Reconeix', text: 'El nostre model reconeix cada signe i la frase passa de gloses al català: NO DORMIR ESPERAR és «No vagis a dormir, espera.»' },
+  { title: 'Parla', text: 'Matxa d’AINA Kit diu la frase en veu alta, en català.' },
+];
+
 // Results measured on the development setup, using a suite of 42 phrases for dictionary coverage.
 const FIGURES = [
   { value: '0,27 s', text: 'Del final de la frase al primer signe en una prova de veu.' },
@@ -130,18 +137,36 @@ function mountMethodSection(_demo: boolean): HTMLElement {
   const signer = el('div', { class: 'step-visual signer', 'aria-hidden': 'true' },
     el('img', { src: brand('interpret.webp'), alt: '', width: 720, height: 900, loading: 'lazy' }));
   const visuals = [wave, words, signer];
+  // Muted as a property too: without it Safari and Chrome will not start the video on their own.
+  const clip = el('video', { src: `${base}sign-model/demo.mp4`, muted: true, autoplay: true, loop: true, playsinline: true, preload: 'metadata' }) as HTMLVideoElement;
+  clip.muted = true;
+  const camera = el('div', { class: 'step-visual signer watch', 'aria-hidden': 'true' }, clip);
+  const back = el('div', { class: 'step-visual words', 'aria-hidden': 'true' },
+    el('span', { class: 'words-glosses' }, el('b', {}, 'NO'), el('b', {}, 'DORMIR'), el('b', {}, 'ESPERAR')),
+    el('span', { class: 'words-arrow' }),
+    el('span', { class: 'words-said' }, '«No vagis a dormir, espera.»'),
+  );
+  const voice = el('div', { class: 'step-visual wave', 'aria-hidden': 'true' },
+    ...Array.from({ length: 18 }, (_, i) => el('i', { style: `--i:${i}` })));
+  const visualsBack = [camera, back, voice];
+  const flow = (steps: typeof STEPS, pictures: HTMLElement[]) => el('ol', { class: 'flow' }, ...steps.map((step, i) => el('li', { class: 'flow-step' },
+    pictures[i],
+    el('span', { class: 'flow-index' }, String(i + 1).padStart(2, '0')),
+    el('h3', {}, step.title),
+    el('p', {}, step.text),
+  )));
   return el('section', { class: 'band method', id: 'com-funciona' },
     el('div', { class: 'inner' },
       el('div', { class: 'method-head' },
         el('h2', {}, 'De la veu a la interpretació'),
         el('p', { class: 'lead' }, 'Tres passos, de la veu al signe.'),
       ),
-      el('ol', { class: 'flow' }, ...STEPS.map((step, i) => el('li', { class: 'flow-step' },
-        visuals[i],
-        el('span', { class: 'flow-index' }, String(i + 1).padStart(2, '0')),
-        el('h3', {}, step.title),
-        el('p', {}, step.text),
-      ))),
+      flow(STEPS, visuals),
+      el('div', { class: 'method-head method-back' },
+        el('h2', {}, 'De la interpretació a la veu'),
+        el('p', { class: 'lead' }, 'I al revés, del signe a la veu.'),
+      ),
+      flow(STEPS_BACK, visualsBack),
       el('div', { class: 'proof' },
         ...FIGURES.map((figure) => el('div', { class: 'proof-figure' }, el('strong', {}, figure.value), el('span', {}, figure.text))),
       ),
