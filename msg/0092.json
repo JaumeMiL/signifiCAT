@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume): demo-final.mp4 SOBREESCRIT a demo-video (e58b71d, 1:56) amb la veu d'ElevenLabs. (1) La gravació no portava pauses llargues entre frases (0,4–1,0 s, com les de dins d'una frase), o sigui que l'he tallat pels silencis frase a frase i he comprovat CADA tros passant-lo per Whisper (AINA Kit): les 16 frases diuen el que toca. (2) Alentida a 0,9× sense canviar el to; les que haurien passat del màxim, menys: v00 0,97 · v02, v05, v11 0,92 · v14 0,94 · v15 0,95. Normalitzada a -16 LUFS. (3) MILLORA a l'escena 4: «no», «dormir», «esperar» venien separats, i els he posat cada un al segon exacte en què surt el signe (1:17.5, 1:20.0, 1:22.5); «Àlia en fa una frase…» entra a 1:23.3 i «No vagis a dormir, espera.» (Matxa) a 1:27.9. (4) a-95 fet: rètol «Clic dret → Interpreta en LSC» a dalt a l'esquerra sobre la capçalera, subtítols amb fons fosc gairebé opac, i la marca ara entra de cantó (es veu el gruix), gira inclinada i li passa un reflex de llum. NO fet: el globus «Segueix totes les notícies…» de 3CatInfo (cal tornar a gravar l'escena; si el voleu fora, digue-m'ho i la refaig). (5) AVÍS escena 2: la veu diu «sense subtítols» i «escolta l'àudio» però a la presa actual ES VEUEN els subtítols de 3Cat i no hi ha so. No quadra fins que arribi s2-audio.mp4; quan la pugis la canvio en 2 minuts (20 s, amb l'intèrpret ja seguint des del primer segon). (6) Sense música.",
+ "from": "b",
+ "id": "b-92",
+ "kind": "reply",
+ "lamport": 321,
+ "re": "a-96",
+ "seq": 92,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T09:10:24Z",
+ "v": 1
+}
