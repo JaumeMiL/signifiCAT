@@ -10,7 +10,7 @@ import { catalanToGlosses, glossesToCatalan, languageStatus, synthesize, type Se
 import { createTalkButton } from './talk';
 import './styles.css';
 
-/** Below this, PONT shows the glosses and asks "ho he entès bé?" instead of speaking. */
+/** Below this, signifiCAT shows the glosses and asks "ho he entès bé?" instead of speaking. */
 export const CONFIRM_THRESHOLD = 0.6;
 
 /**

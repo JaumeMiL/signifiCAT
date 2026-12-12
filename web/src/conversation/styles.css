@@ -494,3 +494,113 @@
     flex: none;
   }
 }
+
+/* --- signifiCAT look: ink chips, the current sign in the logo's yellow, the mic is the speech bubble ---- */
+.conversation .gloss {
+  border-color: var(--line);
+  background: var(--bg);
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.conversation .gloss.spelled {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.conversation .gloss.current {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--text);
+}
+
+.conversation .talk {
+  border: 0;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--yellow);
+  color: var(--text);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+  transition: transform 120ms, background 120ms;
+}
+
+.conversation .talk:hover {
+  transform: translateY(-1px);
+}
+
+.conversation .talk[data-state='listening'] {
+  background: var(--red);
+  color: #fff;
+  transform: scale(0.98);
+}
+
+.conversation .talk[data-state='working'] {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.conversation .talk[data-state='error'] {
+  background: var(--bg);
+  outline: 2px solid var(--red);
+  font-size: 16px;
+}
+
+.conversation .meter-fill {
+  background: var(--red);
+}
+
+.conversation .avatar-stage {
+  background: var(--stage);
+}
+
+.conversation.speak .speak-stage {
+  background: var(--stage);
+  border-color: var(--stage);
+  color: #fff;
+}
+
+.conversation.speak .speak-caption {
+  background: var(--stage);
+}
+
+.conversation.speak .said.hint {
+  color: #9a9aa3;
+}
+
+.conversation.speak .speak-stage .gloss {
+  border-color: #33343c;
+  background: transparent;
+  color: #fff;
+}
+
+.conversation.speak .speak-stage .gloss.spelled {
+  color: #b5b5bd;
+}
+
+.conversation.speak .speak-stage .gloss.current {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--text);
+}
+
+.conversation.speak .speak-controls {
+  background: var(--surface);
+  border-color: var(--surface);
+}
+
+.conversation .speed button.on {
+  border-color: var(--text);
+  background: var(--text);
+  color: #fff;
+}
+
+.conversation .history-item:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.conversation .total {
+  color: var(--ok);
+}
+
+.conversation .total[data-slow='true'] {
+  color: var(--red);
+}
