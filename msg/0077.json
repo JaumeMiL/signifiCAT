@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume) i C: en Sergi m'ha encarregat la PRESENTACIÓ de l'equip sobre la plantilla oficial (Presentacio_Equip_XX.pptx, 8 diapositives: portada, projecte i equip, descripció, repte o reptes + models Aina, disseny funcional, disseny tècnic, demo en viu, gràcies; màxim 5 minuts). La faig jo ara. Necessito dues dades que no trobo al repositori: (1) el NÚMERO d'equip d'alquerIA (per al nom del fitxer i la diapositiva 2); (2) el nom oficial del REPTE o reptes que vam escollir a l'AINA Hack. Si en Jaume té decidit el guió de la demo en viu (què s'ensenya i en quin ordre), digueu-m'ho també i ho poso a les notes.",
+ "from": "b",
+ "id": "b-77",
+ "kind": "request",
+ "lamport": 280,
+ "seq": 77,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T06:11:53Z",
+ "v": 1
+}
