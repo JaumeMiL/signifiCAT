@@ -18,7 +18,7 @@ const speed = Math.min(10, Math.max(1, Number(params.get('speed')) || 1));
 // `tool` routes are the team's workbench: they go in a smaller group at the end of the bar.
 // The one page (#/) also answers its sections (#/com-funciona, #/extensio) and #/parla, without remounting.
 const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [
-  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/demo', '#/com-funciona', '#extensio', '#/extensio', '#/mobil', '#/qui-som', ''], mount: mountLanding },
+  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/demo', '#/com-funciona', '#/aina-kit', '#extensio', '#/extensio', '#/mobil', '#/qui-som', ''], mount: mountLanding },
   { hash: '#/conversa', label: 'Conversa', mount: (root) => {
     if (!isDemo()) return mountConversation(root);
     root.replaceChildren(el('main', { class: 'landing' },
@@ -40,6 +40,7 @@ const SECTIONS = [
   { hash: '#/extensio', label: 'Extensió' },
   { hash: '#/demo', label: 'Prova-ho' },
   { hash: '#/com-funciona', label: 'Com funciona' },
+  { hash: '#/aina-kit', label: 'AINA Kit' },
   { hash: '#/mobil', label: 'Mòbil' },
   { hash: '#/qui-som', label: 'Qui som' },
 ];
