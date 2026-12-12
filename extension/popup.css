@@ -16,5 +16,5 @@ button:hover:not(:disabled) { background: #dce8d6; }
 button:disabled { opacity: .66; cursor: default; }
 button:focus-visible, select:focus-visible { outline: 2px solid #ecf2e7; outline-offset: 3px; }
 #status { min-height: 1.5em; margin: 7px 0 15px; }
-.options { display: grid; grid-template-columns: 1fr 105px; align-items: center; gap: 8px 12px; padding-top: 12px; border-top: 1px solid #4a615b; }
+.options { display: grid; grid-template-columns: 1fr 130px; align-items: center; gap: 8px 12px; padding-top: 12px; border-top: 1px solid #4a615b; }
 select { min-height: 35px; background: #233c3b; border: 1px solid #667c72; color: inherit; border-radius: 6px; padding-inline: 8px; }
