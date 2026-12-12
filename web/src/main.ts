@@ -1,7 +1,7 @@
 import { mountAvatarPreview } from './avatar/view';
 import { createAvatar3d } from './avatar3d';
 import type { Delegate } from './capture/mediapipe';
-import { detectDemo } from './conversation/demo';
+import { detectDemo, isDemo } from './conversation/demo';
 import { mountConversation } from './conversation/view';
 import { mountTry } from './recognize/view';
 import { mountRecord } from './record/view';
@@ -18,8 +18,18 @@ const speed = Math.min(10, Math.max(1, Number(params.get('speed')) || 1));
 // `tool` routes are the team's workbench: they go in a smaller group at the end of the bar.
 // The one page (#/) also answers its sections (#/com-funciona, #/extensio) and #/parla, without remounting.
 const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [
-  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#/com-funciona', '#/extensio', ''], mount: mountLanding },
-  { hash: '#/conversa', label: 'Conversa', mount: mountConversation },
+  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/com-funciona', '#extensio', '#/extensio', ''], mount: mountLanding },
+  { hash: '#/conversa', label: 'Conversa', mount: (root) => {
+    if (!isDemo()) return mountConversation(root);
+    root.replaceChildren(el('main', { class: 'landing' },
+      el('section', { class: 'band' }, el('div', { class: 'inner' },
+        el('h1', {}, 'Conversa en LSC'),
+        el('p', { class: 'lead' }, 'La conversa amb càmera i micròfon requereix el servidor de signifiCAT amb AINA Kit. A la demostració pots veure com l’avatar signa frases en català.'),
+        el('div', { class: 'actions' }, el('a', { class: 'button primary', href: '#/' }, 'Prova l’avatar')),
+      )),
+    ));
+    return () => {};
+  } },
   { hash: '#/gravar', label: 'Gravar', tool: true, mount: (root) => mountRecord(root, { sourceKind, delegate, speed }) },
   { hash: '#/revisar', label: 'Revisar', tool: true, mount: mountReview },
   { hash: '#/provar', label: 'Provar', tool: true, mount: mountTry },
@@ -53,8 +63,14 @@ let mounted: (typeof ROUTES)[number] | null = null;
 function render(): void {
   const hash = location.hash;
   const route = ROUTES.find((candidate) => candidate.hash === hash || candidate.aliases?.includes(hash)) ?? home;
-  const section = SECTIONS.find((candidate) => candidate.hash === hash)?.hash.slice(2);
-  nav.querySelectorAll('a').forEach((a) => a.classList.toggle('current', a.getAttribute('href') === (section ? hash : route.hash)));
+  const section = SECTIONS.find((candidate) => candidate.hash === hash || candidate.hash === `#/${hash.slice(1)}`)?.hash.slice(2);
+  const active = section ? `#/${section}` : route.hash;
+  nav.querySelectorAll('a').forEach((a) => {
+    const current = a.getAttribute('href') === active;
+    a.classList.toggle('current', current);
+    if (current) a.setAttribute('aria-current', section ? 'location' : 'page');
+    else a.removeAttribute('aria-current');
+  });
   if (route === mounted && route === home) {
     // Same page: only scroll, so the avatar keeps playing.
     if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });

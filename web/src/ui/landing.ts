@@ -7,16 +7,15 @@ import { el } from './dom';
 const EXTENSION_URL = `${import.meta.env.BASE_URL}pont-chrome.zip`;
 
 const STEPS = [
-  { title: 'Escolta', text: 'Whisper, entrenat per al català, passa la veu a text mentre encara deixes anar el botó.', tag: 'Whisper Large v3 · català' },
-  { title: 'Tradueix', text: 'ALIA-40B torna a escriure la frase com es signa: gloses, ordre de la LSC i tipus de frase per a la cara.', tag: 'ALIA-40B · projecte AINA' },
-  { title: 'Signa', text: 'L’avatar 3D encadena signes gravats per signants i lletreja els noms que encara no en tenen.', tag: 'Avatar 3D amb els clips del diccionari' },
+  { title: 'Escolta', text: 'Whisper d’AINA Kit transcriu l’àudio en català.' },
+  { title: 'Tradueix', text: 'ALIA ordena la frase en gloses, les etiquetes dels signes que farà l’avatar.' },
+  { title: 'Signa', text: 'L’avatar 3D encadena els signes del diccionari i lletreja els noms que hi falten.' },
 ];
 
 // Measured, not estimated: language_eval (42 sentences), e2e/voice.mjs with real Whisper, the sign dictionary.
 const FIGURES = [
   { value: '2,7 s', text: 'del final de la frase al primer signe, amb veu real' },
   { value: '91 %', text: 'dels signes de 42 frases de prova surten del diccionari; la resta es lletreja' },
-  { value: '3.980', text: 'signes al diccionari, de Viquipèdia Commons i Mira què dic!' },
 ];
 
 /** signifiCAT's one page: the translator first, then how it works, the extension and the rest. */
@@ -25,35 +24,48 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   const tool = el('div', { class: 'tool' });
 
   root.replaceChildren(
-    el('div', { class: 'landing' },
+    el('main', { class: 'landing' },
       el('section', { class: 'band hero' },
-        el('div', { class: 'inner' },
-          el('div', {},
-            el('h1', {}, 'Parla en català. L’avatar ho signa en LSC.'),
-            el('p', { class: 'lead' }, 'signifiCAT tradueix qualsevol frase a la llengua de signes catalana al moment. Mantén premut el micròfon, o escriu.'),
+        el('div', { class: 'inner hero-grid' },
+          el('div', { class: 'hero-copy' },
+            el('h1', {}, 'Del català a la ', el('span', {}, 'llengua de signes')),
+            el('div', {},
+              el('p', { class: 'lead' }, isDemo()
+                ? 'Prova com signa l’avatar en llengua de signes catalana (LSC).'
+                : 'Parla o escriu en català i mira com l’avatar signa la frase en llengua de signes catalana (LSC).'),
+              live,
+            ),
           ),
-          live,
+          el('section', { class: 'translator', 'aria-label': 'Traductor' }, tool),
         ),
       ),
-      el('section', { class: 'band tool-band', 'aria-label': 'Traductor' }, el('div', { class: 'inner' }, tool)),
-      el('section', { class: 'band', id: 'com-funciona' },
+      el('section', { class: 'band method', id: 'com-funciona' },
         el('div', { class: 'inner' },
-          el('h2', {}, 'De la veu a les mans en menys de tres segons.'),
+          el('h2', {}, 'Com funciona'),
           el('div', { class: 'steps' }, ...STEPS.map((step) =>
-            el('div', { class: 'step' }, el('b', {}, step.title), el('p', {}, step.text), el('small', {}, step.tag)))),
+            el('div', { class: 'step' }, el('h3', {}, step.title), el('p', {}, step.text)))),
           el('div', { class: 'figures' }, ...FIGURES.map((figure) =>
             el('div', { class: 'figure' }, el('strong', {}, figure.value), el('span', {}, figure.text)))),
+          isDemo() && el('a', { class: 'dashboard-link', href: `${import.meta.env.BASE_URL}tauler.html` }, 'Consulta el tauler de la demostració'),
         ),
       ),
       el('section', { class: 'band dark', id: 'extensio' },
         el('div', { class: 'inner split' },
           el('div', {},
-            el('h2', {}, 'Signes al costat dels teus vídeos.'),
-            el('p', { class: 'lead' }, 'L’extensió de Chrome llegeix els subtítols de YouTube i TikTok, o n’escolta l’àudio si no n’hi ha, i posa l’avatar a signar al costat del vídeo.'),
+            el('h2', {}, 'Signes al costat dels teus vídeos'),
+            el('p', { class: 'lead' }, 'Mira YouTube, 3Cat i TikTok amb l’avatar al costat. L’extensió fa servir els subtítols o escolta l’àudio amb AINA Kit. Activa «Pausa per signar» per donar temps a l’avatar entre fragments.'),
             el('div', { class: 'actions' },
-              el('a', { class: 'button yellow', href: EXTENSION_URL, download: true }, 'Descarrega per a Chrome'),
+              el('a', { class: 'button primary', href: EXTENSION_URL, download: true }, 'Descarrega per a Chrome'),
             ),
-            el('p', { class: 'lead', style: 'font-size:14px' }, 'Obre chrome://extensions, activa el mode de desenvolupador i arrossega-hi el fitxer.'),
+            el('details', { class: 'install' },
+              el('summary', {}, 'Com instal·lar-la'),
+              el('ol', {},
+                el('li', {}, 'Descomprimeix el ZIP que t’has baixat.'),
+                el('li', {}, 'Obre ', el('code', {}, 'chrome://extensions'), ' i activa el mode de desenvolupador.'),
+                el('li', {}, 'Prem «Carrega l’extensió desempaquetada» i tria la carpeta descomprimida.'),
+              ),
+              el('p', {}, 'Per traduir vídeos, engega el servidor de PONT amb AINA Kit al teu ordinador.'),
+            ),
           ),
           el('img', { src: `${import.meta.env.BASE_URL}brand/extensio.jpg`, alt: 'Un vídeo de YouTube amb l’avatar de signifiCAT signant al costat', loading: 'lazy' }),
         ),
@@ -62,12 +74,12 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
         el('div', { class: 'inner two' },
           el('div', {},
             el('h3', {}, 'Conversa en les dues direccions'),
-            el('p', {}, 'La persona sorda signa davant la càmera i signifiCAT ho diu en veu alta. El reconeixement de signes encara és en proves. ',
-              el('a', { href: '#/conversa' }, 'Prova la Conversa')),
+            el('p', {}, 'El mode de conversa incorpora un reconeixedor experimental de signes amb la càmera. ',
+              el('a', { href: '#/conversa' }, 'Obre el mode de conversa')),
           ),
           el('div', {},
-            el('h3', {}, 'Què encara no fa'),
-            el('p', {}, 'Ningú de l’equip és signant i cap persona sorda ha revisat encara els signes. És un prototip: no substitueix un intèrpret de LSC.'),
+            el('h3', {}, 'Validació del prototip'),
+            el('p', {}, 'Encara queda pendent revisar les traduccions amb persones signants de LSC.'),
           ),
         ),
       ),
@@ -82,7 +94,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   const unmountSpeak = mountSpeak(tool);
   if (isDemo()) {
     live.textContent = 'Demostració pública';
-    live.dataset.state = 'offline';
+    live.dataset.state = 'demo';
   } else void languageStatus().then((status) => {
     live.textContent = status ? (status.online ? 'Models AINA en línia' : 'Mode sense xarxa: frases de demostració') : 'Sense servidor';
     live.dataset.state = status?.online ? 'online' : 'offline';

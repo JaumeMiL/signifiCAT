@@ -6,6 +6,7 @@ import { el, readStored, writeStored } from '../ui/dom';
 import { catalanToGlosses, type SentenceKind, type SignToken } from './api';
 import { DEMO_SAMPLES, isDemo } from './demo';
 import { createTalkButton } from './talk';
+import { record } from '../../../site/history.mjs';
 import './styles.css';
 
 const HISTORY_KEY = 'pont.history';
@@ -30,6 +31,7 @@ export function mountSpeak(root: HTMLElement): () => void {
   if (!SPEEDS.includes(speed)) speed = 1;
   const speedButtons = SPEEDS.map((value) => el('button', {
     type: 'button', class: `ghost small${value === speed ? ' on' : ''}`, 'data-speed': value, title: `Velocitat ${value}×`,
+    'aria-pressed': String(value === speed),
   }, `${String(value).replace('.', ',')}×`));
   const speedControl = el('div', { class: 'speed', role: 'group', 'aria-label': 'Velocitat de signat' }, ...speedButtons);
 
@@ -42,9 +44,11 @@ export function mountSpeak(root: HTMLElement): () => void {
   // Without a server (the published site) the page signs the bundled sample sentences instead.
   const demo = isDemo();
   const samples = el('div', { class: 'samples', id: 'speak-samples' },
-    ...DEMO_SAMPLES.map((sample) => el('button', { type: 'button', class: 'sample', onclick: () => void sign(sample.phrase) }, sample.phrase)));
+    ...DEMO_SAMPLES.map((sample) => el('button', {
+      type: 'button', class: 'sample', 'aria-pressed': 'false', onclick: () => void sign(sample.phrase),
+    }, sample.phrase)));
   const demoNote = el('p', { class: 'demo-note' },
-    'Aquesta és la demostració pública: signa aquestes frases. Per dir o escriure qualsevol frase, signifiCAT necessita el seu servidor amb els models AINA.');
+    'Amb el servidor d’AINA Kit, també pots fer servir el micròfon o escriure una frase.');
   const talkButton = demo ? null : createTalkButton({
     onStart: () => avatar.stop(),
     onText: (text, _ms, _engine, released) => { input.value = text; return sign(text, released); },
@@ -52,13 +56,13 @@ export function mountSpeak(root: HTMLElement): () => void {
   });
 
   root.replaceChildren(
-    el('main', { class: 'conversation speak' },
+    el('div', { class: 'conversation speak' },
       el('section', { class: 'speak-stage' },
         stage,
         el('div', { class: 'speak-caption' }, said, glosses),
       ),
       el('section', { class: 'speak-controls' },
-        ...(talkButton ? [talkButton.element, form] : [el('h3', { class: 'samples-title' }, 'Tria una frase'), samples, demoNote]),
+        ...(talkButton ? [talkButton.element, form] : [el('h2', { class: 'samples-title' }, 'Tria una frase'), samples, demoNote]),
         el('div', { class: 'row' }, speedControl, el('span', { class: 'grow' }), total, modeButton, replay),
         el('div', { class: 'history' }, el('h3', {}, 'Últimes frases'), historyList),
       ),
@@ -66,10 +70,23 @@ export function mountSpeak(root: HTMLElement): () => void {
   );
 
   // --- Avatar: the realistic 3D signer, the 2D one if WebGL fails or on request ----------------
-  let avatar: AvatarPlayer = mode === '3d' ? createAvatar3d(stage) : createAvatar(stage);
+  let avatar: AvatarPlayer = startAvatar(mode);
   const fallback = new MutationObserver(() => {
     if (mode === '3d' && stage.dataset.avatar === 'error') useAvatar('2d');
   });
+  function startAvatar(requested: '3d' | '2d'): AvatarPlayer {
+    mode = requested;
+    if (mode === '3d') {
+      try {
+        return createAvatar3d(stage);
+      } catch {
+        stage.replaceChildren();
+        stage.className = 'avatar-stage';
+        mode = '2d';
+      }
+    }
+    return createAvatar(stage);
+  }
   function useAvatar(next: '3d' | '2d'): void {
     fallback.disconnect();
     avatar.destroy();
@@ -77,9 +94,8 @@ export function mountSpeak(root: HTMLElement): () => void {
     stage.className = 'avatar-stage';
     delete stage.dataset.avatar;
     delete stage.dataset.token;
-    mode = next;
-    avatar = next === '3d' ? createAvatar3d(stage) : createAvatar(stage);
-    modeButton.textContent = next === '3d' ? '2D' : '3D';
+    avatar = startAvatar(next);
+    modeButton.textContent = mode === '3d' ? '2D' : '3D';
     fallback.observe(stage, { attributes: true, attributeFilter: ['data-avatar'] });
   }
   modeButton.textContent = mode === '3d' ? '2D' : '3D';
@@ -93,7 +109,10 @@ export function mountSpeak(root: HTMLElement): () => void {
     if (!button) return;
     speed = Number(button.dataset.speed);
     writeStored('pont.speed', speed);
-    speedButtons.forEach((b) => b.classList.toggle('on', b === button));
+    speedButtons.forEach((b) => {
+      b.classList.toggle('on', b === button);
+      b.setAttribute('aria-pressed', String(b === button));
+    });
   });
 
   // --- History -----------------------------------------------------------------------------------
@@ -110,7 +129,7 @@ export function mountSpeak(root: HTMLElement): () => void {
   }
   renderHistory();
   if (demo) {
-    said.textContent = 'Tria una frase i l’avatar la signa';
+    said.textContent = '';
     historyList.parentElement!.hidden = true;
   }
 
@@ -122,6 +141,11 @@ export function mountSpeak(root: HTMLElement): () => void {
 
   async function sign(text: string, started = performance.now()): Promise<void> {
     const mine = ++request;
+    if (demo) {
+      samples.querySelectorAll('button').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.textContent === text));
+      });
+    }
     said.textContent = text;
     said.classList.remove('hint');
     glosses.textContent = '…';
@@ -159,7 +183,17 @@ export function mountSpeak(root: HTMLElement): () => void {
       sentence: lastKind,
       onToken: (index: number) => {
         if (first && started !== null) {
-          const seconds = (performance.now() - started) / 1000;
+          const delay = performance.now() - started;
+          const seconds = delay / 1000;
+          if (demo) {
+            record({
+              phrase: said.textContent ?? '',
+              kind: 'sample',
+              glosses: tokens.length,
+              spelled: tokens.filter((token) => token.fingerspell).length,
+              delay,
+            });
+          }
           total.textContent = `${seconds.toFixed(1).replace('.', ',')} s`;
           total.title = 'Del final de la frase al primer signe';
           total.dataset.slow = String(seconds > 3);

@@ -1,4 +1,5 @@
 import { languageStatus } from './api';
+import { samples } from '../../../site/samples.mjs';
 
 /**
  * Demo mode for the published site (https://signifi.cat/, GitHub Pages): there is no Python server,
@@ -6,12 +7,7 @@ import { languageStatus } from './api';
  * as demo-clips/index.json and demo-clips/<ref>.json; the avatar reads them as if they came from /api/clips.
  */
 
-/** Keep in step with site/samples.mjs: the build bundles exactly the clips of these glosses. */
-export const DEMO_SAMPLES: { phrase: string; glosses: string[] }[] = [
-  { phrase: 'Hola, avui.', glosses: ['HOLA', 'AVUI'] },
-  { phrase: 'Espera aquí.', glosses: ['ESPERAR', 'AQUÍ'] },
-  { phrase: 'Gràcies.', glosses: ['GRÀCIES'] },
-];
+export const DEMO_SAMPLES = samples;
 
 let demo = false;
 
@@ -27,7 +23,7 @@ export function isDemo(): boolean {
  */
 export async function detectDemo(): Promise<boolean> {
   if (new URLSearchParams(location.search).has('server')) return false;
-  if (await languageStatus()) return false;
+  if (!import.meta.env.VITE_PONT_STATIC && await languageStatus()) return false;
   const base = new URL('demo-clips/', document.baseURI);
   try {
     const probe = await fetch(new URL('index.json', base));
