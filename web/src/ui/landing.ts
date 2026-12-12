@@ -39,7 +39,6 @@ export function chromeIcon(size: number): SVGSVGElement {
 
 /** The product at work, drawn in HTML: a selected paragraph, the right-click item and the interpreter beside it. */
 function interpreterMock(featured: boolean): HTMLElement {
-  const glosses = ['CONTRACTE', 'LLOGUER', 'REBUT', 'PRESENTAR'];
   return el('figure', { class: 'chrome-preview mock', 'aria-label': 'Un tràmit al navegador: el text seleccionat, l’opció Interpreta en LSC del clic dret i l’intèrpret virtual al costat' },
     el('div', { class: 'mock-window' },
       el('div', { class: 'mock-bar', 'aria-hidden': 'true' },
@@ -62,7 +61,6 @@ function interpreterMock(featured: boolean): HTMLElement {
     el('div', { class: 'mock-panel', 'aria-hidden': 'true' },
       el('div', { class: 'mock-panel-head' }, el('img', { src: brand('simbol.svg'), alt: '', width: 14, height: 14 }), 'Intèrpret'),
       el('img', { class: 'mock-avatar', src: brand('interpret.webp'), alt: '', width: 720, height: 900, loading: featured ? 'eager' : 'lazy' }),
-      el('div', { class: 'mock-glosses' }, ...glosses.map((g, i) => el('span', { class: i === 1 ? 'on' : '' }, g))),
     ),
   );
 }

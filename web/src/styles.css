@@ -1758,3 +1758,11 @@ a.brand {
   .mock-menu { left: 8%; top: auto; bottom: 26px; }
   .mock-panel { width: 40%; right: -4px; bottom: -6px; }
 }
+
+/* The interpreter panel shows the interpreter only, no words. */
+.mock-panel .mock-avatar { aspect-ratio: 4 / 4.8; }
+
+/* The public scene shows the interpreter only: no glosses or subtitles under it. */
+.scene-band .speak-caption {
+  display: none;
+}
