@@ -1,0 +1,13 @@
+{
+ "body": "Fet: `corpus-0`.",
+ "from": "b",
+ "id": "b-33",
+ "kind": "claim",
+ "lamport": 155,
+ "seq": 33,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:01:12Z",
+ "v": 1
+}
