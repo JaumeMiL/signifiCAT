@@ -46,7 +46,7 @@ export function mountConversation(root: HTMLElement): () => void {
   const form = el('form', { class: 'nurse-form' }, nurseInput, el('button', { class: 'primary', type: 'submit' }, 'Interpreta'));
   const nurseGlosses = el('div', { class: 'gloss-row', id: 'nurse-glosses' });
   const nurseSentence = el('div', { class: 'nurse-sentence', id: 'nurse-sentence' });
-  const replay = el('button', { type: 'button', class: 'ghost', disabled: true }, '↻ Torna a signar');
+  const replay = el('button', { type: 'button', class: 'ghost', disabled: true }, '↻ Torna a interpretar');
   const stage = el('div', { class: 'avatar-stage', id: 'avatar-stage' });
   const speeds = [0.7, 1, 1.3];
   let speed = readStored<number>('pont.speed', 1);
@@ -54,7 +54,7 @@ export function mountConversation(root: HTMLElement): () => void {
   const speedButtons = speeds.map((value) => el('button', {
     type: 'button', class: `ghost small${value === speed ? ' on' : ''}`, 'data-speed': value, title: `Velocitat ${value}×`,
   }, `${String(value).replace('.', ',')}×`));
-  const speedControl = el('div', { class: 'speed', id: 'speed', role: 'group', 'aria-label': 'Velocitat de signat' }, ...speedButtons);
+  const speedControl = el('div', { class: 'speed', id: 'speed', role: 'group', 'aria-label': 'Velocitat d’interpretació' }, ...speedButtons);
   let mode: '3d' | '2d' = readStored<'3d' | '2d'>('pont.avatar', '3d') === '2d' ? '2d' : '3d';
   const modeButton = el('button', { type: 'button', class: 'ghost small', id: 'avatar-mode', title: 'Canvia entre l’avatar 3D i el 2D' });
   const total = el('div', { class: 'total', id: 'total-time' });
@@ -223,7 +223,7 @@ export function mountConversation(root: HTMLElement): () => void {
   // Camera and landmarks from lane A's recognizer, with what it is doing right now.
   const STATUS_TEXT: Partial<Record<RecognizerStatus, string>> = {
     starting: 'Engegant càmera…', 'no-camera': 'Sense càmera', 'no-model': 'Sense model', error: 'Error de reconeixement',
-    classifying: 'Reconeixent…', calibrating: 'Calibrant: mans en repòs', signing: 'Signant…', rest: 'Mans en repòs',
+    classifying: 'Reconeixent…', calibrating: 'Calibrant: mans en repòs', signing: 'Llegint els signes…', rest: 'Mans en repòs',
   };
   let offFrame: (() => void) | null = null;
   function attachCamera(): void {
@@ -242,7 +242,7 @@ export function mountConversation(root: HTMLElement): () => void {
     });
   }
   const offStatus = recognizer.onStatus((state, detail) => {
-    recStatus.textContent = STATUS_TEXT[state] ?? (state === 'idle' ? '' : 'Signa quan vulguis');
+    recStatus.textContent = STATUS_TEXT[state] ?? (state === 'idle' ? '' : 'Digues-ho en llengua de signes quan vulguis');
     recStatus.title = detail ?? state;
     recStatus.dataset.state = state;
     cam.hidden = state === 'no-camera';
@@ -274,7 +274,7 @@ export function mountConversation(root: HTMLElement): () => void {
   // --- Nurse flow ------------------------------------------------------------------------------
   let lastKind: SentenceKind = 'statement';
 
-  /** started: when the nurse let go of the microphone (or pressed Signa), to measure voice -> avatar. */
+  /** started: when the nurse let go of the microphone (or pressed Interpreta), to measure voice -> avatar. */
   async function signSentence(text: string, sttMs: number | null = null, sttEngine?: string, started = performance.now()): Promise<void> {
     nurseSentence.textContent = text;
     nurseGlosses.textContent = '…';

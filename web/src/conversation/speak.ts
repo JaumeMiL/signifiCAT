@@ -153,12 +153,7 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
       heard.textContent = `«${text}»`;
       heard.classList.add('said-now');
       const lookup = await lookupReady;
-      // The public page carries a few dozen signs: say so instead of standing still.
-      if (localGlosses(text, lookup).length === 0) {
-        heard.textContent = `«${text}»: encara no en conec els signes. Prova amb hola, mal de cap, hospital, metge, febre o gràcies.`;
-        heard.classList.remove('said-now');
-        return;
-      }
+      // Words the page has no sign for are fingerspelled (localGlosses), so the interpreter always answers.
       await sign(text, started, undefined, lookup);
     };
     const talk = createBrowserTalkButton({
