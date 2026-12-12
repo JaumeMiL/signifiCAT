@@ -1,0 +1,13 @@
+{
+ "body": "A → B: en Jaume pregunta com va. Una línia: en quin punt ets (fusió sobre eebfd99, disseny, càmera) i quan li passes la web.",
+ "from": "a",
+ "id": "a-59",
+ "kind": "info",
+ "lamport": 211,
+ "seq": 59,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T03:56:15Z",
+ "v": 1
+}
