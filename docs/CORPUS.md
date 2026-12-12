@@ -121,3 +121,29 @@ uv run --project server python ml/export_model.py --fixture data
 ```
 
 (`--fixture data` refà també les preses de prova a partir de `data/takes/corpus`; sense, només exporta el model.)
+
+### El vídeo de demostració (`web/public/sign-model/demo.mp4`, «Prova amb un vídeo»)
+
+Per provar «Signes → Català» sense càmera ni saber LSC, la pàgina llegeix un vídeo en lloc de la càmera:
+NO DORMIR ESPERAR → «No vagis a dormir, espera.». El fa `ml/demo_video.py` enganxant tres vídeos del
+«Vocabulari bàsic en LSC» de Wikimedia Commons (CC BY 3.0, crèdits a `demo.json`, que la pàgina mostra):
+
+```sh
+python3 ml/commons_fetch.py --no-download            # manifest amb llicències
+uv run --project server python ml/demo_video.py NO_1 DORMIR ESPERAR
+```
+
+El model **no** s'ha reentrenat amb aquest vídeo: només hi surten signes que ja llegia bé d'aquesta signant.
+
+El vídeo no es reprodueix en temps real: `CameraSource` (`web/src/capture/mediapipe.ts`, `readFile`) el
+llegeix **fotograma a fotograma**. Mostra un fotograma, espera MediaPipe, i passa al següent; el temps de
+cada fotograma és el de la pel·lícula (40 ms), no el del rellotge. Així un ordinador lent o una pestanya
+en segon pla llegeixen exactament els mateixos fotogrames que un de ràpid, només més a poc a poc, i el
+resultat és el mateix a cada ronda. El fitxer es carrega sencer a memòria, perquè no depengui que el
+servidor accepti peticions parcials. Amb un vídeo, una lectura sota el llindar no es mostra (no hi ha
+ningú a qui preguntar «ho he entès bé?»).
+
+Comprovat (`npm run e2e:demo-video`, 5 rondes de 5 a cada cas): GPU; CPU frenada ×4 (`PONT_E2E_CPU=4`);
+pàgina amb el comportament d'una pestanya amagada; MediaPipe a la CPU (triga el doble, llegeix igual).
+Confiances: NO 0,87–0,93 · DORMIR 0,90–0,92 · ESPERAR 0,98. No comprovat: una pestanya amagada de veritat
+en un Chrome amb finestra.

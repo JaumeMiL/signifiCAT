@@ -48,6 +48,84 @@ export function sentences(value) {
   return (text.match(/[^.!?;:]+[.!?;:]*/gu) ?? []).map(part => part.trim()).filter(part => /\p{L}/u.test(part));
 }
 
+/** The words of a text, the same way the page's own text is cut (extension/content.js). */
+export const WORD = /[\p{L}\p{N}]+(?:['’·-][\p{L}\p{N}]+)*/gu;
+
+export function wordsOf(text) {
+  return typeof text === 'string' ? text.match(WORD) ?? [] : [];
+}
+
+function plain(text) {
+  return String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// Verb forms that share nothing with the sign's name, and the words that stand for a person.
+const FORMS = {
+  anar: 'vaig vas va anem aneu van vagi vagis vagin anire aniras anira anava anaven ves',
+  ser: 'soc ets es som sou son era eren sigui siguis',
+  estar: 'estic estas esta estem esteu estan',
+  tenir: 'tinc tens te tenim teniu tenen tingui tinguis',
+  fer: 'faig fas fa fem feu fan faci facis',
+  voler: 'vull vols vol volem voleu volen vulgui vulguis',
+  poder: 'puc pots pot podem podeu poden pugui puguis',
+  dir: 'dic dius diu diem dieu diuen digui diguis',
+  venir: 'vinc vens ve venim veniu venen vingui vinguis vine',
+  saber: 'se saps sap sabem sabeu saben',
+  veure: 'veig veus veu veiem veieu veuen vegi vegis',
+  haver: 'he has ha hem heu han',
+  jo: 'em me m mi',
+  tu: 'et te t',
+  ell: 'el lo li',
+  ella: 'la li',
+  nosaltres: 'ens nos',
+  vosaltres: 'us vos',
+  meu: 'meva meus meves mon ma',
+  teu: 'teva teus teves ton ta',
+  no: 'cap',
+};
+const formsOf = new Map(Object.entries(FORMS).map(([sign, forms]) => [sign, new Set(forms.split(' '))]));
+
+/** How well a word of the sentence fits one word of a sign's name: 0 not at all, 3 the same word. */
+function fit(piece, sign) {
+  if (!piece || !sign) return 0;
+  if (piece === sign) return 3;
+  if (formsOf.get(sign)?.has(piece)) return 2;
+  if (piece.length < 4 || sign.length < 4) return 0;
+  let shared = 0;
+  while (shared < piece.length && shared < sign.length && piece[shared] === sign[shared]) shared++;
+  return shared >= Math.max(3, Math.ceil(Math.min(piece.length, sign.length) * 0.6)) ? 1 : 0;
+}
+
+/**
+ * For each sign, the words of the sentence it stands for, as indexes into wordsOf(text).
+ * Signed sentences reorder and drop words, so the match is by the word itself, never by position alone;
+ * a sign with no word of its own in the sentence gets none, rather than a wrong one.
+ */
+export function wordsForSigns(text, tokens) {
+  const pieces = wordsOf(text).map(word => word.split(/['’-]/u).map(plain).filter(Boolean));
+  const used = new Set();
+  return (Array.isArray(tokens) ? tokens : []).map((token, at) => {
+    const names = wordsOf(String(token?.for ?? token?.label ?? '').replace(/\([^)]*\)/g, ' ')).map(plain).filter(Boolean);
+    const expected = tokens.length > 1 ? (at / (tokens.length - 1)) * (pieces.length - 1) : 0;
+    const found = [];
+    for (const name of names) {
+      let best = -1;
+      let bestScore = 0;
+      pieces.forEach((parts, index) => {
+        if (found.includes(index)) return;
+        const score = Math.max(0, ...parts.map(part => fit(part, name)));
+        if (!score) return;
+        // The same word twice in a sentence: each sign takes the one nobody took, nearest to its turn.
+        const rank = score * 100 + (used.has(index) ? 0 : 50) - Math.abs(index - expected);
+        if (rank > bestScore) { bestScore = rank; best = index; }
+      });
+      if (best >= 0) found.push(best);
+    }
+    found.forEach(index => used.add(index));
+    return found.sort((a, b) => a - b);
+  });
+}
+
 export function cleanText(value) {
   return typeof value === 'string' ? value.replace(/\s+/gu, ' ').trim().slice(0, 600) : '';
 }

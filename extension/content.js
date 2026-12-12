@@ -100,6 +100,92 @@
     dock();
   }
 
+  // --- Selected text: mark in the page the words the interpreter is signing -----------
+  // Drawn with the CSS Custom Highlight API: the page's own elements are never touched.
+  const WORD = /[\p{L}\p{N}]+(?:['’·-][\p{L}\p{N}]+)*/gu;
+  const SENTENCE_MARK = 'significat-sentence';
+  const WORD_MARK = 'significat-word';
+  const reading = new Map(); // sentence id -> one Range per word, null where the page has no such word
+
+  const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  function wordsInPage(range) {
+    const found = [];
+    const top = range.commonAncestorContainer;
+    const walker = document.createTreeWalker(top.nodeType === Node.TEXT_NODE ? top.parentNode : top, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!range.intersectsNode(node) || node.parentElement?.closest('script, style, noscript, template')) continue;
+      const from = node === range.startContainer ? range.startOffset : 0;
+      const to = node === range.endContainer ? range.endOffset : node.data.length;
+      for (const match of node.data.slice(from, to).matchAll(WORD)) {
+        const key = plain(match[0]);
+        if (key) found.push({ node, start: from + match.index, end: from + match.index + match[0].length, key });
+      }
+    }
+    return found;
+  }
+
+  /** Finds each word of the sentences in the selected part of the page, in order. */
+  function remember(sentences) {
+    const selection = getSelection();
+    if (!globalThis.Highlight || !globalThis.CSS?.highlights || !selection || selection.isCollapsed) return;
+    const pool = [];
+    for (let i = 0; i < selection.rangeCount; i++) pool.push(...wordsInPage(selection.getRangeAt(i)));
+    let at = 0;
+    for (const sentence of sentences) {
+      reading.set(sentence.id, sentence.words.map(word => {
+        const key = plain(word);
+        // A word may be split by markup (<b>al</b>gú), and the page may hold text the selection skipped.
+        for (let from = at; key && from < Math.min(pool.length, at + 12); from++) {
+          let joined = '';
+          for (let to = from; to < Math.min(pool.length, from + 4); to++) {
+            joined += pool[to].key;
+            if (!key.startsWith(joined)) break;
+            if (joined !== key) continue;
+            const range = new Range();
+            range.setStart(pool[from].node, pool[from].start);
+            range.setEnd(pool[to].node, pool[to].end);
+            at = to + 1;
+            return range;
+          }
+        }
+        return null;
+      }));
+    }
+    // The marks take the place of the selection, which would otherwise be painted over them.
+    if (sentences.some(sentence => reading.get(sentence.id)?.some(Boolean))) selection.removeAllRanges();
+  }
+
+  function unmark() {
+    globalThis.CSS?.highlights?.delete(SENTENCE_MARK);
+    globalThis.CSS?.highlights?.delete(WORD_MARK);
+  }
+
+  /** words: indexes of the sentence's words being signed; [] the sentence only; null the sentence is over. */
+  function mark(id, words) {
+    unmark();
+    const ranges = reading.get(id);
+    if (words === null) reading.delete(id);
+    if (!ranges || words === null) return;
+    const inPage = ranges.filter(range => range?.startContainer.isConnected && !range.collapsed);
+    if (!inPage.length) return;
+    const whole = new Range();
+    whole.setStart(inPage[0].startContainer, inPage[0].startOffset);
+    whole.setEnd(inPage.at(-1).endContainer, inPage.at(-1).endOffset);
+    CSS.highlights.set(SENTENCE_MARK, new Highlight(whole));
+    const current = words.map(index => ranges[index]).filter(range => inPage.includes(range));
+    if (!current.length) return;
+    const highlight = new Highlight(...current);
+    highlight.priority = 1;
+    CSS.highlights.set(WORD_MARK, highlight);
+    // Long texts: keep the word in view, without moving a page that already shows it.
+    const box = current[0].getBoundingClientRect();
+    if (box.height && (box.top < 0 || box.bottom > innerHeight)) {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      current[0].startContainer.parentElement?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    }
+  }
+
   function restoreCaptions() {
     restoreSiteCaptions?.();
     restoreSiteCaptions = undefined;
@@ -137,6 +223,8 @@
     position = NaN;
     lastMessage = undefined;
     lastSample = undefined;
+    unmark();
+    reading.clear();
   }
 
   function activeVideo() {
@@ -237,6 +325,8 @@
     if (sender.id !== chrome.runtime.id) return;
     if (message.kind === 'pont-stop') hide();
     if (message.kind === 'pont-hold' && interval !== undefined) holdVideo(message.hold);
+    if (message.kind === 'pont-selection' && source === 'text' && overlay) remember(message.sentences);
+    if (message.kind === 'pont-word' && source === 'text') mark(message.id, message.words);
     if (message.kind === 'pont-start') {
       if (interval !== undefined) hide();
       source = message.source ?? 'auto';

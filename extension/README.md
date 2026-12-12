@@ -26,11 +26,16 @@ El servidor signifiCAT transcriu l’àudio amb Whisper Large v3 català d’AIN
 
 Requereix Chrome 116 o posterior. El resultat depèn del tipus de subtítols, del temps de resposta del servidor i de quant triga l’avatar a carregar els primers clips.
 
+## Text seleccionat
+
+Selecciona un text de qualsevol pàgina, fes clic amb el botó dret i tria **Interpreta en LSC**. Mentre l’intèrpret ho diu en llengua de signes, la pàgina marca la frase que s’està dient amb un fons groc molt suau i, a sobre, la paraula del signe que fa l’avatar en aquell moment; quan acaba, les marques desapareixen. Només passa amb el text seleccionat, mai amb els vídeos. Les marques es pinten amb la CSS Custom Highlight API, sense tocar cap element de la pàgina. Un signe que no correspon a cap paraula de la frase no en marca cap (es veu només la frase).
+
 ## Proves
 
 ```sh
 node --test extension/test/*.test.mjs
 node extension/build.mjs
+node extension/test/selection.mjs   # text seleccionat: marca cada paraula i ho neteja al final (Chromium sense finestra)
 ```
 
 El build reutilitza l’avatar 3D de signifiCAT i en copia el model Rocketbox i la llicència MIT. El panell mostra els crèdits dels clips durant la reproducció.

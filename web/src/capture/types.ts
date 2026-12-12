@@ -24,6 +24,8 @@ export interface LandmarkSource {
   readonly kind: SourceKind;
   /** Live video to show behind the landmarks, when there is one. */
   readonly video: HTMLVideoElement | null;
+  /** True when the frames come from a recorded video, with nobody in front of the camera to ask. */
+  readonly recorded?: boolean;
   start(): Promise<void>;
   stop(): void;
   onFrame(listener: (frame: Frame) => void): () => void;
