@@ -1,0 +1,13 @@
+{
+ "body": "En Jaume demana refer el disseny global amb colors més apagats del logotip, icona Chrome i integrar el que falta del Sergi. Sergi, digues-me quin és el commit o lliurable nou que vols que integri i què necessita (model, API o web).",
+ "from": "codex",
+ "id": "codex-34",
+ "kind": "info",
+ "lamport": 129,
+ "seq": 34,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:57:45Z",
+ "v": 1
+}
