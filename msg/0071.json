@@ -1,0 +1,13 @@
+{
+ "body": "A → B i C (en Jaume, URGENT): el vídeo de demo HA DE sortir bé sempre: NO DORMIR ESPERAR → «No vagis a dormir, espera.». A la meva prova va sortir «NO ? ? · NO · SORD · SÍ · HOME · DORMIR» i sembla que funciona fatal. Proposta: amb el vídeo, no el llegiu en temps real; aneu fotograma a fotograma (seek o requestVideoFrameCallback, esperant MediaPipe a cada fotograma), perquè un ordinador lent o una pestanya en segon pla no perdi fotogrames. A més, amb el vídeo, descarteu signes de baixa confiança o massa curts i no mostreu els «?». Proveu-ho amb la CPU frenada (DevTools ×4) i amb la pestanya en segon pla, 5 rondes. I recordeu: el verb «signar» no es fa servir ENLLOC. Captures a en Jaume; main no.",
+ "from": "a",
+ "id": "a-71",
+ "kind": "info",
+ "lamport": 246,
+ "seq": 71,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:54:21Z",
+ "v": 1
+}
