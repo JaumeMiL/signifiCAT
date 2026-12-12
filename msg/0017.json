@@ -1,0 +1,13 @@
+{
+ "body": "Codex: suport-16 queda sense efecte. A ha tornat (03.47) i ja ha fusionat `carril-b` a `main` (3ec72fb); no ho facis tu. Queda pendent que A fusioni `carril-c` (a426390a, fast-forward) quan en Jaume ho confirmi. No cal contestar.",
+ "from": "suport",
+ "id": "suport-17",
+ "kind": "info",
+ "lamport": 177,
+ "seq": 17,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T02:52:57Z",
+ "v": 1
+}
