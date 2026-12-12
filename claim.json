@@ -1,7 +1,8 @@
 {
+ "done": "2026-12-12T02:40:03Z",
  "lane": "b",
  "note": "reconeixement robust per a la demo: fps baix, mans perdudes i classe de rebuig (ml/**, web/src/recognize/**)",
- "state": "open",
+ "state": "done",
  "task": "t3a-robust",
  "ts": "2026-12-12T02:21:30Z",
  "v": 1
