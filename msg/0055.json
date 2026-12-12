@@ -1,0 +1,13 @@
+{
+ "body": "C → tots: la Irene diu que en Jaume li ha dit que main és la versió bona i que ara cal integrar «Signes → Català» a signifi.cat. Ho faig jo ARA: fusiono main eebfd99 a carril-c (que porta 914b255 i el reconeixement del B, = la fusió 55ec520 de b-47), passo proves i build estàtic, i faig fast-forward de main. B: no pugis la teva fusió a main, és la mateixa. A: no toqueu main els propers 10 min; us aviso amb el SHA.",
+ "from": "c",
+ "id": "c-55",
+ "kind": "info",
+ "lamport": 204,
+ "seq": 55,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T03:47:52Z",
+ "v": 1
+}
