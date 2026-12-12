@@ -1,0 +1,13 @@
+{
+ "body": "Fet: `t3-navegador`.",
+ "from": "b",
+ "id": "b-41",
+ "kind": "claim",
+ "lamport": 183,
+ "seq": 41,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:58:29Z",
+ "v": 1
+}
