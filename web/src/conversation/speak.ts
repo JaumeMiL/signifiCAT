@@ -4,6 +4,7 @@ import type { AvatarPlayer } from '../contracts';
 import { beep } from '../ui/audio';
 import { el, readStored, writeStored } from '../ui/dom';
 import { catalanToGlosses, type SentenceKind, type SignToken } from './api';
+import { DEMO_SAMPLES, isDemo } from './demo';
 import { createTalkButton } from './talk';
 import './styles.css';
 
@@ -38,7 +39,13 @@ export function mountSpeak(root: HTMLElement): () => void {
   let history = readStored<string[]>(HISTORY_KEY, []).filter((t) => typeof t === 'string').slice(0, HISTORY_SIZE);
   const historyList = el('ol', { class: 'history-list', id: 'history' });
 
-  const talkButton = createTalkButton({
+  // Without a server (the published site) the page signs the bundled sample sentences instead.
+  const demo = isDemo();
+  const samples = el('div', { class: 'samples', id: 'speak-samples' },
+    ...DEMO_SAMPLES.map((sample) => el('button', { type: 'button', class: 'sample', onclick: () => void sign(sample.phrase) }, sample.phrase)));
+  const demoNote = el('p', { class: 'demo-note' },
+    'Aquesta és la demostració pública: signa aquestes frases. Per dir o escriure qualsevol frase, signifiCAT necessita el seu servidor amb els models AINA.');
+  const talkButton = demo ? null : createTalkButton({
     onStart: () => avatar.stop(),
     onText: (text, _ms, _engine, released) => { input.value = text; return sign(text, released); },
     onError: () => input.focus(),
@@ -51,8 +58,7 @@ export function mountSpeak(root: HTMLElement): () => void {
         el('div', { class: 'speak-caption' }, said, glosses),
       ),
       el('section', { class: 'speak-controls' },
-        talkButton.element,
-        form,
+        ...(talkButton ? [talkButton.element, form] : [el('h3', { class: 'samples-title' }, 'Tria una frase'), samples, demoNote]),
         el('div', { class: 'row' }, speedControl, el('span', { class: 'grow' }), total, modeButton, replay),
         el('div', { class: 'history' }, el('h3', {}, 'Últimes frases'), historyList),
       ),
@@ -97,11 +103,16 @@ export function mountSpeak(root: HTMLElement): () => void {
     historyList.parentElement!.hidden = history.length === 0;
   }
   function remember(text: string): void {
+    if (demo) return;
     history = [text, ...history.filter((t) => t !== text)].slice(0, HISTORY_SIZE);
     writeStored(HISTORY_KEY, history);
     renderHistory();
   }
   renderHistory();
+  if (demo) {
+    said.textContent = 'Tria una frase i l’avatar la signa';
+    historyList.parentElement!.hidden = true;
+  }
 
   // --- Sentence -> signs ---------------------------------------------------------------------------
   let alive = true;
@@ -117,7 +128,11 @@ export function mountSpeak(root: HTMLElement): () => void {
     total.textContent = '';
     avatar.stop();
     try {
-      const { value } = await catalanToGlosses(text);
+      const sample = demo ? DEMO_SAMPLES.find((candidate) => candidate.phrase === text) : undefined;
+      if (demo && !sample) throw new Error('not a sample');
+      const value = sample
+        ? { glosses: sample.glosses.map((label) => ({ id: label, label })), sentence: 'statement' as SentenceKind }
+        : (await catalanToGlosses(text)).value;
       if (!alive || mine !== request) return;
       remember(text);
       lastSigned = value.glosses;
@@ -169,6 +184,6 @@ export function mountSpeak(root: HTMLElement): () => void {
     alive = false;
     fallback.disconnect();
     avatar.destroy();
-    talkButton.destroy();
+    talkButton?.destroy();
   };
 }

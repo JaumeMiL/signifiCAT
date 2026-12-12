@@ -1,13 +1,13 @@
 import { mountAvatarPreview } from './avatar/view';
 import { createAvatar3d } from './avatar3d';
 import type { Delegate } from './capture/mediapipe';
-import { mountSpeak } from './conversation/speak';
+import { detectDemo } from './conversation/demo';
 import { mountConversation } from './conversation/view';
 import { mountTry } from './recognize/view';
 import { mountRecord } from './record/view';
 import { mountReview } from './review/view';
 import { el } from './ui/dom';
-import { mountHome } from './ui/home';
+import { mountLanding } from './ui/landing';
 
 const params = new URLSearchParams(location.search);
 const sourceKind = params.get('source') === 'mock' ? 'mock' : 'camera';
@@ -16,28 +16,31 @@ const speed = Math.min(10, Math.max(1, Number(params.get('speed')) || 1));
 
 // One entry per screen. Each lane mounts its own view from its own folder.
 // `tool` routes are the team's workbench: they go in a smaller group at the end of the bar.
-const ROUTES: { hash: string; label: string; tool?: boolean; mount: (root: HTMLElement) => () => void }[] = [
-  { hash: '#/', label: 'Inici', mount: mountHome },
-  { hash: '#/parla', label: 'Parla → Signes', mount: mountSpeak },
+// The one page (#/) also answers its sections (#/com-funciona, #/extensio) and #/parla, without remounting.
+const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [
+  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#/com-funciona', '#/extensio', ''], mount: mountLanding },
   { hash: '#/conversa', label: 'Conversa', mount: mountConversation },
   { hash: '#/gravar', label: 'Gravar', tool: true, mount: (root) => mountRecord(root, { sourceKind, delegate, speed }) },
   { hash: '#/revisar', label: 'Revisar', tool: true, mount: mountReview },
   { hash: '#/provar', label: 'Provar', tool: true, mount: mountTry },
-  { hash: '#/avatar', label: 'Avatar', tool: true, mount: mountAvatarPreview },
+  { hash: '#/avatar', label: 'Avatar', tool: true, mount: (root) => mountAvatarPreview(root) },
   { hash: '#/avatar3d', label: 'Avatar 3D', tool: true, mount: (root) => mountAvatarPreview(root, createAvatar3d) },
 ];
-const DEFAULT_ROUTE = '#/';
+const SECTIONS = [{ hash: '#/com-funciona', label: 'Com funciona' }, { hash: '#/extensio', label: 'Extensió' }];
+const home = ROUTES[0];
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
-const link = (route: (typeof ROUTES)[number]) => el('a', { href: route.hash, class: route.tool ? 'tool' : undefined }, route.label);
+const link = (route: { hash: string; label: string; tool?: boolean }) => el('a', { href: route.hash, class: route.tool ? 'tool' : undefined }, route.label);
 const nav = el('nav', {},
-  ...ROUTES.filter((route) => !route.tool).map(link),
+  link(home),
+  ...SECTIONS.map(link),
+  ...ROUTES.slice(1).filter((route) => !route.tool).map(link),
   el('span', { class: 'tools', 'aria-label': 'Eines de l’equip' }, ...ROUTES.filter((route) => route.tool).map(link)),
 );
 const content = el('div', { class: 'content' });
 app.append(
   el('header', { class: 'top' },
-    el('a', { class: 'brand', href: '#/' }, el('strong', {}, 'PONT'), el('span', {}, 'català ↔ LSC')),
+    el('a', { class: 'brand', href: '#/', title: 'signifiCAT' }, el('img', { src: `${import.meta.env.BASE_URL}brand/significat-negre.svg`, alt: 'signifiCAT', width: 101, height: 30 })),
     nav,
     sourceKind === 'mock' ? el('span', { class: 'badge' }, 'Font simulada') : null,
   ),
@@ -45,14 +48,26 @@ app.append(
 );
 
 let unmount: (() => void) | null = null;
+let mounted: (typeof ROUTES)[number] | null = null;
 
 function render(): void {
+  const hash = location.hash;
+  const route = ROUTES.find((candidate) => candidate.hash === hash || candidate.aliases?.includes(hash)) ?? home;
+  const section = SECTIONS.find((candidate) => candidate.hash === hash)?.hash.slice(2);
+  nav.querySelectorAll('a').forEach((a) => a.classList.toggle('current', a.getAttribute('href') === (section ? hash : route.hash)));
+  if (route === mounted && route === home) {
+    // Same page: only scroll, so the avatar keeps playing.
+    if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
+    else content.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   unmount?.();
-  const route = ROUTES.find((candidate) => candidate.hash === location.hash) ?? ROUTES.find((candidate) => candidate.hash === DEFAULT_ROUTE)!;
   document.body.dataset.route = route.hash.slice(2) || 'inici';
-  nav.querySelectorAll('a').forEach((link) => link.classList.toggle('current', link.getAttribute('href') === route.hash));
-  unmount = route.mount(content);
+  content.scrollTop = 0;
+  mounted = route;
+  unmount = route.mount(content, section);
 }
 
 window.addEventListener('hashchange', render);
-render();
+// Before the first avatar exists: without a server, the published site serves the bundled demo clips.
+void detectDemo().finally(render);

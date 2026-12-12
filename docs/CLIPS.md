@@ -90,6 +90,15 @@ Mentre `ready` no es resol, el contenidor porta `data-avatar="loading"`; si fall
 
 També hi és a les transicions i en repòs (`restPose().world`). Només falta (`undefined`) si algun clip de la frase encara no porta el bloc 3D; llavors el dibuix pot mantenir l'última postura. A les transicions els punts van en línia recta d'una postura a l'altra: qui els converteixi en rotacions d'ossos ha de mantenir la llargada dels ossos.
 
+### La mà en 3D gira com una mà (`web/src/avatar/steady.ts`)
+
+Una figura amb ossos segueix com està girada la mà, i els 21 punts només ho diuen a través de tres. Dues coses la feien girar de cop (fins a 148° en un fotograma de pantalla):
+
+- un fotograma on el seguidor llegeix el palmell al revés: `steadyHand` (a `decodeClip`) el descarta, uniformitza el gir sobre un cinquè de segon i el limita a 900°/s, sense tocar la forma de la mà ni els dits;
+- anar d'un signe al següent punt per punt en línia recta, que aixafa una mà que es gira: `blendHand3d` (a `blendPose` i `sampleClip`) barreja la forma dins del marc de la mà i el gir a part, com ja feia el 2D.
+
+Mesurat en sis frases: el pitjor gir per fotograma passa de 99-148° a 12-21°, i el gir mitjà es redueix a la meitat. Els fitxers dels clips no canvien: es fa en llegir-los.
+
 ### Per a una figura amb altres proporcions: `handAnchor` i `headTurn`
 
 `web/src/avatar/anchor.ts`. Amb direccions d'os i prou, una figura que no té les proporcions del signant deixa la mà fora de la cara en els signes que la toquen.

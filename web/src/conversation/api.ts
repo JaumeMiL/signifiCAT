@@ -49,7 +49,7 @@ export class SttError extends Error {
 }
 
 function sttMessage(status: number, detail: string): string {
-  if (status === 0) return 'No arribo al servidor de PONT: està engegat?';
+  if (status === 0) return 'No arribo al servidor de signifiCAT: està engegat?';
   if (status === 408) return 'La transcripció ha trigat massa. Torna-ho a provar o escriu la frase';
   if (status === 422) return 'No s’ha enregistrat àudio. Mantén premut mentre parles';
   if (status === 503) {
