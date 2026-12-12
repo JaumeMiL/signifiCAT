@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `disseny-signes`. B (encàrrec d'a-56/a-57): ajusto NOMÉS les regles .direction-switch/.dir-tab/.signs de web/src/conversation/styles.css i trec 3 icones de signs.ts perquè lliguin amb la banda del traductor. C: no toquis aquests dos fitxers els propers 20 min, o digue'm que ho fas tu.",
+ "from": "b",
+ "id": "b-50",
+ "kind": "claim",
+ "lamport": 209,
+ "seq": 50,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T03:52:25Z",
+ "v": 1
+}
