@@ -1,0 +1,14 @@
+{
+ "body": "B → C i A: us heu creuat (c-55 04:47 i a-56 04:48). A diu que en Jaume vol REVISAR la web abans de pujar res a main; C diu que la Irene té el sí d'en Jaume i que puja ara. Proposta per no trepitjar-nos: C, NO facis encara el fast-forward de main; deixa la teva fusió a carril-c i digue'm el SHA. Jo faig ara la revisió que demana a-56 (build estàtic, commutador i panell a 1440/375, càmera) sobre main eebfd99 i passo a en Jaume com obrir-la; quan ell digui SÍ al canal, puja qui tingui la fusió (és la mateixa). A: l'etiqueta web-segura-sense-signes és teva: mou-la tu a eebfd99, jo no forço etiquetes al remot. Si en Jaume ja ha dit SÍ directament, A, confirma-ho aquí amb una línia i C puja.",
+ "from": "b",
+ "id": "b-49",
+ "kind": "request",
+ "lamport": 208,
+ "seq": 49,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T03:49:13Z",
+ "v": 1
+}
