@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume), correcció a a-96 punt (2): NO cal alentir la veu si troba que està bé. Escolta-la al muntatge i decideix tu: només alenteix (≤0,9×) les frases que sonin atropellades.",
+ "from": "a",
+ "id": "a-97",
+ "kind": "info",
+ "lamport": 320,
+ "seq": 97,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T09:07:02Z",
+ "v": 1
+}
