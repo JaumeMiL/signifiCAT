@@ -34,18 +34,15 @@ function speakLocally(text: string): void {
   synth.speak(utterance);
 }
 
-/** The signs of lane B's model (assets/model/model.json), for the palette when no server answers. */
-const MODEL_SIGNS: { id: string; label: string }[] = [{"id": "AGRADAR", "label": "AGRADAR"}, {"id": "ARBRE", "label": "ARBRE"}, {"id": "ASSOCIACIO", "label": "ASSOCIACIÓ"}, {"id": "BE", "label": "BÉ"}, {"id": "BITLLES", "label": "BITLLES"}, {"id": "BLAU", "label": "BLAU"}, {"id": "BUSCAR", "label": "BUSCAR"}, {"id": "CASA", "label": "CASA"}, {"id": "CERVOL", "label": "CÉRVOL"}, {"id": "CORRER", "label": "CÓRRER"}, {"id": "DESAPAREIXER", "label": "DESAPARÈIXER"}, {"id": "DINS", "label": "DINS"}, {"id": "DONA", "label": "DONA"}, {"id": "DORMIR", "label": "DORMIR"}, {"id": "DOS", "label": "DOS"}, {"id": "ESCAPAR", "label": "ESCAPAR"}, {"id": "ESCRIURE", "label": "ESCRIURE"}, {"id": "ESPERAR", "label": "ESPERAR"}, {"id": "FI", "label": "FI"}, {"id": "FINESTRA", "label": "FINESTRA"}, {"id": "FINS", "label": "FINS"}, {"id": "GAT", "label": "GAT"}, {"id": "GOS", "label": "GOS"}, {"id": "GRANOTA", "label": "GRANOTA"}, {"id": "HOME", "label": "HOME"}, {"id": "JUGAR", "label": "JUGAR"}, {"id": "LLEVAR-SE", "label": "LLEVAR SE"}, {"id": "MIRAR-PRISMATICS", "label": "MIRAR-PRISMÀTICS"}, {"id": "NIT", "label": "NIT"}, {"id": "NO", "label": "NO"}, {"id": "OCELL", "label": "OCELL"}, {"id": "PASSAT", "label": "PASSAT"}, {"id": "PEDRA", "label": "PEDRA"}, {"id": "PENSAR", "label": "PENSAR"}, {"id": "PERQUE", "label": "PERQUÈ"}, {"id": "PERSEGUIR", "label": "PERSEGUIR"}, {"id": "PORTA", "label": "PORTA"}, {"id": "SEURE", "label": "SEURE"}, {"id": "SI", "label": "SÍ"}, {"id": "SORD", "label": "SORD"}, {"id": "TAMBE", "label": "TAMBÉ"}, {"id": "TRANQUIL", "label": "TRANQUIL"}, {"id": "TRENCAR", "label": "TRENCAR"}, {"id": "TROBAR", "label": "TROBAR"}, {"id": "UN", "label": "UN"}, {"id": "VEURE", "label": "VEURE"}, {"id": "VIDRE", "label": "VIDRE"}, {"id": "VOLAR", "label": "VOLAR"}, {"id": "VOLER", "label": "VOLER"}];
-
 const STATUS_TEXT: Partial<Record<RecognizerStatus, string>> = {
-  starting: 'Engegant la càmera…', 'no-camera': 'No hi ha càmera: fes servir els signes de sota',
+  starting: 'Engegant la càmera…', 'no-camera': 'Cal activar la càmera',
   'no-model': 'El reconeixement no té model al servidor', error: 'Error de reconeixement',
   classifying: 'Llegint el signe…', calibrating: 'Mans avall i quietes un moment', signing: 'Signant…', rest: 'Signa quan vulguis',
 };
 
 /**
  * Lane C: "Signes → Català". The camera reads the signs (lane B's recognizer and model), ALIA-40B turns
- * the glosses into a Catalan sentence and Matxa says it aloud. Without a camera, a palette of signs.
+ * the glosses into a Catalan sentence and Matxa says it aloud. Without a camera, it asks for one.
  */
 export function mountSigns(root: HTMLElement): () => void {
   const demo = isDemo();
@@ -59,8 +56,12 @@ export function mountSigns(root: HTMLElement): () => void {
   const undo = el('button', { type: 'button', class: 'ghost small' }, '↶ Desfés');
   const clear = el('button', { type: 'button', class: 'ghost small' }, 'Esborra');
   const translateNow = el('button', { type: 'button', class: 'primary small' }, 'Tradueix');
-  const palette = el('div', { class: 'palette signs-palette', hidden: true });
-  const paletteToggle = el('button', { type: 'button', class: 'ghost small', 'aria-expanded': 'false' }, 'Sense càmera: tria els signes');
+  const retry = el('button', { type: 'button', class: 'primary' }, 'Activa la càmera');
+  const cameraNeeded = el('div', { class: 'signs-screen camera-needed', id: 'signs-no-camera', hidden: true },
+    el('div', {},
+      el('p', { class: 'said' }, 'Cal activar la càmera'),
+      el('p', { class: 'camera-help' }, 'signifiCAT llegeix els signes amb la càmera. Permet-hi l’accés (la icona de la càmera a la barra d’adreces) i torna-ho a provar. El vídeo no surt del teu ordinador.'),
+      retry));
 
   let stageSection: HTMLElement;
   root.replaceChildren(
@@ -78,8 +79,6 @@ export function mountSigns(root: HTMLElement): () => void {
         el('p', { class: 'demo-note' }, demo
           ? 'Tot passa al teu navegador: ni el vídeo ni els signes surten de l’ordinador. Mans avall i quietes mig segon abans de començar; un signe, mans avall, i el següent. Experimental: coneix 49 signes i encerta aproximadament la meitat dels d’una persona nova.'
           : 'Mans avall i quietes mig segon abans de començar. Un signe, mans avall, i el següent. Experimental: encerta aproximadament la meitat dels signes d’una persona nova.'),
-        paletteToggle,
-        palette,
       ),
     ),
   );
@@ -180,33 +179,11 @@ export function mountSigns(root: HTMLElement): () => void {
   clear.addEventListener('click', () => { pending = []; render(); confirmBox.hidden = true; });
   translateNow.addEventListener('click', () => void translate());
   speakAgain.addEventListener('click', () => { if (lastSentence) void speak(lastSentence); });
-  paletteToggle.addEventListener('click', () => {
-    palette.hidden = !palette.hidden;
-    paletteToggle.setAttribute('aria-expanded', String(!palette.hidden));
-  });
-
-  // Signs to tap when there is no camera: the ones lane B's model knows (GET /api/model),
-  // or the recognition vocabulary if there is no model. Shift+click marks one as unsure.
-  const end = el('button', { type: 'button', class: 'sign-key end', onclick: utteranceEnded }, 'Fi de frase ⏎');
-  function fillPalette(signs: { id: string; label: string }[]): void {
-    palette.replaceChildren(...signs.map((gloss) => el('button', {
-      type: 'button', class: 'sign-key',
-      onclick: (event: Event) => add({ id: gloss.id, label: gloss.label, confidence: (event as MouseEvent).shiftKey ? 0.4 : 0.95 }),
-    }, gloss.label)), end);
-  }
-  fillPalette([...MODEL_SIGNS].sort((x, y) => x.label.localeCompare(y.label, 'ca')));
-  if (!demo) {
-    void fetch('/api/model').then((r) => (r.ok ? r.json() : null)).then((model: { trained?: boolean; classes?: string[]; labels?: Record<string, string> } | null) => {
-      if (!alive || !model?.trained || !model.classes?.length) return;
-      fillPalette(model.classes.filter((id) => !id.startsWith('_'))
-        .map((id) => ({ id, label: model.labels?.[id] ?? labelFor(id) }))
-        .sort((x, y) => x.label.localeCompare(y.label, 'ca')));
-    }).catch(() => undefined);
-  }
 
   // The camera and lane B's recognizer. On signifi.cat (no server) it classifies with the model the
   // page carries (web/public/sign-model/); the sentence is then shown large on the camera picture.
   if (demo) cam.append(el('div', { class: 'signs-subtitle' }, sentence));
+  stageSection.append(cameraNeeded);
   const recognizer = createRecognizer(null);
   const offGloss = recognizer.onGloss(add);
   const offEnd = recognizer.onUtteranceEnd(utteranceEnded);
@@ -238,16 +215,18 @@ export function mountSigns(root: HTMLElement): () => void {
     recStatus.textContent = STATUS_TEXT[state] ?? (state === 'idle' ? '' : 'Signa quan vulguis');
     recStatus.title = detail ?? state;
     recStatus.dataset.state = state;
-    if (state === 'no-camera') {
-      cam.hidden = true;
-      if (sentence.classList.contains('hint')) sentence.textContent = 'Tria uns signes de sota i aquí sortiran en català';
-      if (demo) stageSection.replaceChildren(el('div', { class: 'signs-screen' }, sentence));
-      palette.hidden = false;
-      paletteToggle.setAttribute('aria-expanded', 'true');
-    }
+    cam.hidden = state === 'no-camera';
+    cameraNeeded.hidden = state !== 'no-camera';
     if (state !== 'starting' && state !== 'no-camera') attachCamera();
   });
   recognizer.start();
+  // After the visitor allows the camera: ask for it again.
+  retry.addEventListener('click', () => {
+    recognizer.stop();
+    offFrame?.();
+    offFrame = null;
+    recognizer.start();
+  });
 
   return () => {
     alive = false;
