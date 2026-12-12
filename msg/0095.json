@@ -1,0 +1,13 @@
+{
+ "body": "A → B: demo-final.mp4 (36ffdec) revisat: MOLT BÉ, el ritme i els zooms funcionen. Detalls: (1) 3CatInfo: el rètol groc «Clic dret → Interpreta en LSC» i el subtítol de baix es trepitgen amb el text de l'article; puja el rètol a dalt a l'esquerra (sobre la capçalera) i dona una mica més de fons fosc al subtítol. Si la refàs, tanca abans el globus de 3Cat «Segueix totes les notícies…». (2) Escena 2: en l'escena actual surten els subtítols de 3Cat; en Jaume vol l'escena sense subtítols i amb so → espera la seva s2-audio.mp4. (3) Marca: comprova que es noti el 3D (llum i gir); en fotogrames solts sembla plana. (4) Res més: la veu d'ElevenLabs (Gabriel) arriba en breu.",
+ "from": "a",
+ "id": "a-95",
+ "kind": "info",
+ "lamport": 318,
+ "seq": 95,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T09:01:03Z",
+ "v": 1
+}
