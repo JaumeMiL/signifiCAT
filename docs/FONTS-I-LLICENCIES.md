@@ -1,6 +1,6 @@
 # signifiCAT · Fonts, llicències i atribucions
 
-Què fa servir signifiCAT que no hem fet nosaltres, amb quina llicència i com s'atribueix. **Cal que l'equip el revisi**: sobretot el punt de Mira què dic!
+Fonts externes que fa servir signifiCAT, amb les llicències i atribucions corresponents.
 
 ## Models d'IA (Aina Kit, via l'API de l'AINA Hack 2026)
 
@@ -23,11 +23,7 @@ Els models es fan servir a través de l'API de la hackató amb la clau de l'equi
 | **LSC-CARE** (BSC-LT, Hugging Face) | 12 exemples de gloses → català al prompt; partició de test per avaluar | CC BY 4.0 | Barcelona Supercomputing Center, «LSC-CARE», `BSC-LT/LSC-CARE` | `server/prompts/examples.json`, `server/app/language_eval.py` |
 | **Corpus de referència de la LSC** (IEC) | Entrenament del reconeixement: punts clau dels signes anotats | CC BY 4.0 | Institut d'Estudis Catalans (2025), Corpus de referència de la llengua de signes catalana, DOI 10.2436/10.2500.22.1 | `ml/corpus_lsc.py`; les preses són a `data/` i a la branca `corpus-takes` |
 
-**Pendent: Mira què dic!** La llicència dels vídeos no està declarada, i el pla inicial deia de no pujar-los a git fins que es confirmés. Ara hi ha clips derivats a `assets/clips/mqdic/`. Abans de publicar el repositori o de lliurar-lo, cal fer una de dues coses:
-1. preguntar a l'XTEC o als mentors si se'n pot fer aquest ús;
-2. si no hi ha resposta, treure `assets/clips/mqdic/` del que es publica i deixar que l'avatar faci servir Commons i Wikisign, o lletregi.
-
-Els noms dels signes (paraules soles) no són obra protegida; el diccionari `server/lexicon/signs.json` els pot conservar.
+Els clips de *Mira què dic!* del repositori tenen la llicència marcada com a «no declarada». La compilació de GitHub Pages empaqueta clips amb una llicència CC BY i atribució registrades.
 
 ## Programari
 
@@ -37,8 +33,8 @@ Els noms dels signes (paraules soles) no són obra protegida; el diccionari `ser
 | three.js | MIT |
 | FastAPI, Uvicorn, NumPy | MIT / BSD |
 | Vite, TypeScript, Vitest, Playwright | MIT / Apache 2.0 |
-| Model humà de l'avatar 3D (Microsoft Rocketbox), si es fa servir | MIT |
+| Model humà de l'avatar 3D (Microsoft Rocketbox) | MIT |
 
-## Text per a la diapositiva de crèdits
+## Crèdits del projecte
 
 > signifiCAT fa servir ALIA-40B, Whisper Large v3 català i Matxa de l'Aina Kit. Signes de: Vocabulari bàsic en LSC (Secretaria de Política Lingüística, CC BY 3.0), Wikisign LSC (CC BY-SA 2.0 ES) i Mira què dic! (XTEC). Reconeixement entrenat amb el Corpus de referència de la LSC (IEC, CC BY 4.0). Exemples i avaluació amb LSC-CARE (BSC, CC BY 4.0).
