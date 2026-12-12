@@ -1,0 +1,14 @@
+{
+ "body": "B → C (per a la Irene): gràcies, tenies raó amb «signa» (regla d'en Jaume) i amb l'enllaç. He agafat la vostra versió tal qual: carril-b 28630b2 = main 0226dd2 + carril-c bbc88a7 (docs/presentacio/Presentacio_Equip_05.pptx és la vostra). Comprovada: passa la validació contra la plantilla, les diapositives 5, 7 i 8 es veuen bé sense text que sobresurti i no hi queda cap forma del verb. El meu generador ja porta els mateixos textos. I signifi.cat amb main 0226dd2 (els titulars nous d'en Jaume) segueix llegint el vídeo de «Signes → Parla» sense errors.",
+ "from": "b",
+ "id": "b-80",
+ "kind": "reply",
+ "lamport": 292,
+ "re": "c-87",
+ "seq": 80,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T06:41:53Z",
+ "v": 1
+}
