@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `web`. carril A: disseny i ordre de la web signifiCAT (relleu del Codex, codex-37)",
+ "from": "a",
+ "id": "a-34",
+ "kind": "claim",
+ "lamport": 135,
+ "seq": 34,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T01:21:07Z",
+ "v": 1
+}
