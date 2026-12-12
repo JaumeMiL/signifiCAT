@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { captionDelta, createCaptionReader, supportedPage } from '../core.mjs';
+import { captionDelta, createCaptionReader, preferences, rateForCue, supportedPage } from '../core.mjs';
 import { encodeWav } from '../wav.mjs';
 
 test('limits capture to the two requested HTTPS sites', () => {
@@ -20,21 +20,21 @@ test('only translates the new part of rolling captions', () => {
 test('collects a complete caption before translation and clears it on a seek', () => {
   const values = [];
   let next;
-  const reader = createCaptionReader(text => values.push(text), {
+  const reader = createCaptionReader((text, timestamp) => values.push([text, timestamp]), {
     setTimeout(callback) { next = callback; },
     clearTimeout() { next = undefined; },
   });
-  reader.add('Bon');
-  reader.add('Bon dia');
+  reader.add('Bon', 100);
+  reader.add('Bon dia', 200);
   next();
-  reader.add('Bon dia a tothom');
+  reader.add('Bon dia a tothom', 300);
   next();
   reader.add('No m’has de veure');
   reader.reset();
   assert.equal(next, undefined);
-  reader.add('Bon dia');
+  reader.add('Bon dia', 400);
   next();
-  assert.deepEqual(values, ['Bon dia', 'a tothom', 'Bon dia']);
+  assert.deepEqual(values, [['Bon dia', 200], ['a tothom', 300], ['Bon dia', 400]]);
 });
 
 test('sends a mono PCM WAV with the rate and sample count the server expects', async () => {
@@ -47,4 +47,13 @@ test('sends a mono PCM WAV with the rate and sample count the server expects', a
   assert.equal(bytes.readUInt32LE(24), 48000);
   assert.equal(bytes.readUInt32LE(40), 6);
   assert.deepEqual([44, 46, 48].map(offset => bytes.readInt16LE(offset)), [-32768, 0, 32767]);
+});
+
+test('adjusts automatic signing speed and preserves an explicitly chosen speed', () => {
+  assert.deepEqual(preferences(undefined), { speed: 'auto', display: '3d', source: 'auto' });
+  assert.equal(rateForCue(0.7, 9, 800, 2, 4000), 0.7);
+  assert.equal(rateForCue('auto', 1, 2000, 1, 0), 1);
+  assert.equal(rateForCue('auto', 1, 2000, 1.5, 0), 1.5);
+  assert(rateForCue('auto', 4, 2500, 1, 1300) > rateForCue('auto', 4, 2500, 1, 0));
+  assert.equal(rateForCue('auto', 12, 400, 2, 5800), 2.4);
 });

@@ -10,6 +10,7 @@
   let attemptedButton;
   let lastMessage;
   let lastSent = 0;
+  let lastSample;
 
   function dock() {
     const full = document.fullscreenElement;
@@ -108,6 +109,7 @@
     video = undefined;
     position = NaN;
     lastMessage = undefined;
+    lastSample = undefined;
   }
 
   function activeVideo() {
@@ -124,8 +126,8 @@
     return best;
   }
 
-  function captions(player) {
-    if (!player) return { text: '', hasTrack: false };
+  function captions(player, source) {
+    if (!player || source === 'audio') return { text: '', hasTrack: false };
     let hasTrack = false;
     for (const track of Array.from(player.textTracks)) {
       if (track.mode !== 'showing' || !['subtitles', 'captions'].includes(track.kind)) continue;
@@ -153,7 +155,7 @@
     return { text: rendered?.textContent ?? '', hasTrack };
   }
 
-  function tick() {
+  function tick(source, report = true) {
     const current = activeVideo();
     const moved = location.href !== locationAtStart;
     const jump = current && Math.abs(current.currentTime - position) > 2;
@@ -162,27 +164,37 @@
     locationAtStart = location.href;
     video = current;
     position = current?.currentTime ?? NaN;
-    const { text, hasTrack } = captions(current);
+    const { text, hasTrack } = captions(current, source);
     const message = {
       kind: 'pont-video', playing: Boolean(current && !current.paused && !current.ended),
-      caption: text.trim().slice(0, 1000), captionTrack: hasTrack, reset,
+      caption: text.trim().slice(0, 1000), captionTrack: hasTrack, reset, rate: current?.playbackRate ?? 1,
     };
     const encoded = JSON.stringify(message);
-    if (encoded !== lastMessage || Date.now() - lastSent >= 750) {
+    lastSample = message;
+    if (report && (encoded !== lastMessage || Date.now() - lastSent >= 500)) {
       lastMessage = encoded;
       lastSent = Date.now();
       chrome.runtime.sendMessage(message).catch(() => {});
     }
   }
 
-  chrome.runtime.onMessage.addListener((message, sender) => {
+  let source = 'auto';
+  chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (sender.id !== chrome.runtime.id) return;
     if (message.kind === 'pont-stop') hide();
     if (message.kind === 'pont-start') {
       if (interval !== undefined) hide();
+      source = message.source ?? 'auto';
       show();
-      tick();
-      interval = setInterval(tick, 120);
+      tick(source);
+      interval = setInterval(() => tick(source), 120);
+      respond(lastSample);
+    }
+    if (message.kind === 'pont-source') {
+      source = message.source;
+      if (source === 'audio') restoreCaptions();
+      tick(source, false);
+      respond(lastSample);
     }
   });
 })();

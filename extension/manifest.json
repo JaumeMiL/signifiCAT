@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PONT · Signes al vídeo",
   "description": "Mostra un avatar en LSC a partir dels subtítols o de l’àudio de YouTube i TikTok.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",

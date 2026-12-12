@@ -34,20 +34,36 @@ test('subtitles take priority over tab audio, which stops when subtitles appear 
   assert.deepEqual(await command({ kind: 'pont-toggle', tab }), { active: true });
   assert.deepEqual(await command({ kind: 'pont-state', tabId: tab.id }), { active: true });
 
-  tick({ caption: 'Hola' });
-  now = 5000;
+  tick({ captionTrack: true });
+  now = 2100;
   tick({ captionTrack: true });
   await flush();
-  assert.equal(actions.length, 0, 'a visible native subtitle track prevents audio capture');
+  assert.equal(actions.length, 0, 'a native track has a short grace period for its first cue');
 
-  tick({ captionTrack: false });
+  now = 3900;
+  tick({ captionTrack: true });
   await flush();
   assert.deepEqual(actions, [
-    { targetTabId: 21 }, { target: 'audio', kind: 'start', tabId: 21, streamId: 'stream' },
-  ]);
+    { targetTabId: 21 }, { target: 'audio', kind: 'start', tabId: 21, capture: 1, streamId: 'stream' },
+  ], 'an empty track must not suppress audio indefinitely');
+
+  handlers.video({ kind: 'audio-result', tabId: 21, capture: 1, error: 'Temporary transcription error' },
+    { url: base + 'offscreen.html' });
+  await flush();
+  assert.equal(actions.length, 2, 'a transcription failure keeps the capture running');
 
   tick({ caption: 'Bon dia' });
   await flush();
-  assert.deepEqual(actions.at(-1), { target: 'audio', kind: 'stop', tabId: 21 });
+  assert.deepEqual(actions.at(-1), { target: 'audio', kind: 'stop', tabId: 21, capture: 1 });
+
+  now = 7000;
+  tick({ captionTrack: false });
+  await flush();
+  assert.equal(actions.length, 3, 'a short gap between real cues keeps the subtitle source');
+
+  now = 8200;
+  tick({ captionTrack: false });
+  await flush();
+  assert.deepEqual(actions.at(-1), { target: 'audio', kind: 'start', tabId: 21, capture: 2, streamId: 'stream' });
   handlers.video({ kind: 'pont-close' }, sender);
 });

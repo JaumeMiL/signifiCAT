@@ -1,13 +1,23 @@
 export const server = 'http://127.0.0.1:8000';
-export const captionsWaitMs = 1800;
-export const signingSpeeds = [0.7, 1, 1.3];
+export const captionsWaitMs = 1300;
+export const nativeTrackWaitMs = 2700;
+export const captionGapMs = 4200;
+export const signingSpeeds = [0.7, 1, 1.3, 1.7, 2.2];
 export const preferenceKey = 'pontPreferences';
 
 export function preferences(value) {
   return {
-    speed: signingSpeeds.includes(value?.speed) ? value.speed : 1,
+    speed: signingSpeeds.includes(value?.speed) ? value.speed : 'auto',
+    source: ['captions', 'audio'].includes(value?.source) ? value.source : 'auto',
     display: value?.display === '2d' ? '2d' : '3d',
   };
+}
+
+export function rateForCue(speed, glosses, cadence, videoRate, age) {
+  if (speed !== 'auto') return speed;
+  const planned = 280 + glosses * 850;
+  const window = Math.max(850, cadence - Math.min(1000, Math.max(0, age - 500)));
+  return Math.max(1, Math.min(2.4, Math.max(videoRate, planned / window)));
 }
 
 export function supportedPage(url) {
@@ -43,7 +53,7 @@ export function createCaptionReader(emit, timers = globalThis) {
   let pending = '';
   let timer;
   return {
-    add(text) {
+    add(text, timestamp = Date.now()) {
       const current = cleanText(text);
       if (!current || current === pending) return;
       pending = current;
@@ -51,8 +61,8 @@ export function createCaptionReader(emit, timers = globalThis) {
       timer = timers.setTimeout(() => {
         const delta = captionDelta(previous, pending);
         previous = pending;
-        if (delta) emit(delta);
-      }, 240);
+        if (delta) emit(delta, timestamp);
+      }, 160);
     },
     reset() {
       timers.clearTimeout(timer);
@@ -63,8 +73,8 @@ export function createCaptionReader(emit, timers = globalThis) {
 }
 
 export async function serverRequest(path, options = {}) {
-  const signal = options.signal
-    ? AbortSignal.any([options.signal, AbortSignal.timeout(6000)]) : AbortSignal.timeout(6000);
+  const timeout = AbortSignal.timeout(path === '/api/stt' ? 10000 : 6000);
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
   let response;
   try {
     response = await fetch(server + path, { ...options, signal });
@@ -75,7 +85,9 @@ export async function serverRequest(path, options = {}) {
   }
   if (!response.ok) {
     if (path === '/api/stt' && response.status === 503) {
-      throw new Error('La transcripció no està disponible al servidor PONT.');
+      const error = new Error('PONT rep l’àudio, però AINA Kit no està configurat al servidor. Activa AINA Kit al servidor de PONT.');
+      error.code = 'aina-unavailable';
+      throw error;
     }
     throw new Error(`El servidor PONT ha retornat un error (${response.status}).`);
   }

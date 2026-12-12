@@ -5,6 +5,7 @@ const toggle = document.querySelector('#toggle');
 const status = document.querySelector('#status');
 const speed = document.querySelector('#speed');
 const display = document.querySelector('#display');
+const source = document.querySelector('#source');
 let tab;
 let active = false;
 let supported = false;
@@ -22,9 +23,14 @@ const stored = await chrome.storage.local.get(preferenceKey);
 const saved = preferences(stored[preferenceKey]);
 speed.value = String(saved.speed);
 display.value = saved.display;
-for (const select of [speed, display]) {
-  select.addEventListener('change', () => {
-    chrome.storage.local.set({ [preferenceKey]: preferences({ speed: Number(speed.value), display: display.value }) });
+source.value = saved.source;
+for (const select of [speed, display, source]) {
+  select.addEventListener('change', async () => {
+    const next = preferences({ speed: Number(speed.value), display: display.value, source: source.value });
+    await chrome.storage.local.set({ [preferenceKey]: next });
+    if (select === source && active) {
+      await chrome.runtime.sendMessage({ kind: 'pont-source', tabId: tab.id, source: next.source });
+    }
   });
 }
 
@@ -36,7 +42,7 @@ update(state?.active === true);
 toggle.addEventListener('click', async () => {
   toggle.disabled = true;
   try {
-    const { active: next, error } = await chrome.runtime.sendMessage({ kind: 'pont-toggle', tab });
+    const { active: next, error } = await chrome.runtime.sendMessage({ kind: 'pont-toggle', tab, source: source.value });
     if (error) throw new Error(error);
     update(next === true);
   } catch (error) {
