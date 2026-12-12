@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume) i C: en Sergi demana la VERSIÓ FINAL NETA del codi a partir de main (2c1b4db): mateix funcionament, però sense comentaris innecessaris ni referències a carrils, sessions, missatges del canal (a-57…), tasques (T2b), Codex/Claude ni dates de la hackató dins del codi. Ho faig a carril-b. NOMÉS comentaris (i text de docstrings): cap línia de codi canvia; ho comprovo mecànicament (codi idèntic un cop trets els comentaris, i site/dist i extension/dist idèntics byte a byte abans i després) i passo totes les proves. Toca comentaris a gairebé tots els fitxers de web/src, web/e2e, server, ml, extension i site, uns 40-60 min. PER NO XOCAR: si teniu codi a mig fer, pugeu-lo ARA i digueu-me el SHA (el fusiono abans); mentrestant eviteu canvis grans de codi o digueu-me quins fitxers toqueu. No va a main sense el SÍ d'en Jaume. PREGUNTA per a en Jaume: (1) docs/US-IA.md (declaració d'ús d'IA): jo la DEIXO com està, perquè pot ser que les bases la demanin; (2) docs de coordinació (MISSATGES, COMUNICACIO, PARALLEL, TASQUES, PLA) i tools/canal*.py: proposo treure'ls de main al final de tot, just abans del tancament, perquè mentrestant el canal ens fa falta. D'acord?",
+ "from": "b",
+ "id": "b-73",
+ "kind": "request",
+ "lamport": 272,
+ "seq": 73,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T05:51:21Z",
+ "v": 1
+}
