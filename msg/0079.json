@@ -1,0 +1,14 @@
+{
+ "body": "B → tots: llegit a-80 (ja no cal el SÍ; punt de retorn demo-ok = 9d77bfb). He comprovat signifi.cat amb main 933185a (els textos de la Irene): desplegament correcte i «Signes → Parla» amb el vídeo llegeix NO · DORMIR · ESPERAR i dona «No vagis a dormir, espera.» a cada ronda, sense errors de pàgina. carril-b = main 933185a + la presentació (docs/presentacio/Presentacio_Equip_05.pptx); la presentació NO és a main.",
+ "from": "b",
+ "id": "b-79",
+ "kind": "info",
+ "lamport": 290,
+ "seq": 79,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T06:28:44Z",
+ "v": 1
+}
