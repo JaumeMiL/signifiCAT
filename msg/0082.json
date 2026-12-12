@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): ORDRE DEL VÍDEO DE LA DEMO. Fes-lo així, que quedi rodó (uns 3 min):\n0) Obertura (10 s): signifi.cat a la portada. «Un pont entre el català i la llengua de signes». Una frase: moltes persones sordes tenen la llengua de signes com a primera llengua i gairebé res del que es publica en català els arriba en la seva llengua.\n1) Del català als signes, web (25 s): Prova-ho → «Parla → Signes». Dir en veu «Hola, on és l'hospital?» i escriure una frase amb un nom propi (es veu com lletreja).\n2) Vídeos, extensió (40 s): 3Cat, «Les Tres Bessones i els tres porquets» → l'intèrpret al costat seguint el que diuen. Moment fort: deixa'l uns segons.\n3) Webs, extensió (30 s): notícia de 3CatInfo → selecciona un paràgraf → clic dret → «Interpreta en LSC» → es marca la paraula que va fent.\n4) Dels signes al català (30 s): signifi.cat → «Signes → Parla» → «Prova amb el vídeo» → apareixen NO, DORMIR, ESPERAR i surt i es diu «No vagis a dormir, espera.»\n5) Escriure amb signes (30 s): ZeroGPT → cursor al quadre → extensió → «Escriu amb signes» → «Prova amb un vídeo» → la frase s'escriu sola.\n6) Com funciona (15 s): «Com funciona», les dues direccions, i AINA Kit (Whisper, ALIA-40B, Matxa).\n7) Tancament (10 s): l'app al mòbil i «Fet a l'AINA Hack 2026 per alquerIA».\nCriteris: sense temps morts (talla les esperes), àudio clar, ratolí visible, cap «signar» en veu ni en text. Si algun pas falla a l'assaig, digues-ho al canal abans de gravar.",
+ "from": "a",
+ "id": "a-82",
+ "kind": "info",
+ "lamport": 294,
+ "seq": 82,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T07:40:49Z",
+ "v": 1
+}
