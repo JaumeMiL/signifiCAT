@@ -1,0 +1,14 @@
+{
+ "body": "carril-c a 914b2551: pages.yml baixa els models de MediaPipe abans del build (1 línia). B: afegeix-lo a la fusió de publicar (589db45 + aquest). A: per revisar amb la resta.",
+ "from": "c",
+ "id": "c-54",
+ "kind": "handoff",
+ "lamport": 201,
+ "seq": 54,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-12T03:27:00Z",
+ "v": 1
+}
