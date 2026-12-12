@@ -1,6 +1,7 @@
 import { languageStatus } from '../conversation/api';
 import { isDemo } from '../conversation/demo';
 import { mountSpeak } from '../conversation/speak';
+import { mountTranslator } from '../conversation/translator';
 import { el } from './dom';
 
 const base = import.meta.env.BASE_URL;
@@ -118,7 +119,7 @@ function mountMobileSection(): HTMLElement {
 }
 
 /** How it works: three steps, each with a small picture of what happens, then the test figures. */
-function mountMethodSection(demo: boolean): HTMLElement {
+function mountMethodSection(_demo: boolean): HTMLElement {
   const wave = el('div', { class: 'step-visual wave', 'aria-hidden': 'true' },
     ...Array.from({ length: 18 }, (_, i) => el('i', { style: `--i:${i}` })));
   const words = el('div', { class: 'step-visual words', 'aria-hidden': 'true' },
@@ -143,7 +144,6 @@ function mountMethodSection(demo: boolean): HTMLElement {
       ))),
       el('div', { class: 'proof' },
         ...FIGURES.map((figure) => el('div', { class: 'proof-figure' }, el('strong', {}, figure.value), el('span', {}, figure.text))),
-        demo ? el('a', { class: 'dashboard-link', href: `${base}tauler.html` }, 'Consulta el tauler de la demostració') : null,
       ),
     ),
   );
@@ -254,7 +254,8 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
     ),
   ));
 
-  const unmountSpeak = mountSpeak(tool, introduction);
+  // Both directions (lane C): «Parla → Signes» and «Signes → Català» behind one switch.
+  const unmountSpeak = mountTranslator(tool, introduction);
   if (!demo) void languageStatus().then((status) => {
     live.textContent = status ? (status.online ? 'Models AINA en línia' : 'Mode sense xarxa') : 'Sense servidor';
     live.dataset.state = status?.online ? 'online' : 'offline';

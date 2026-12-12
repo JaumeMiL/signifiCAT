@@ -15,6 +15,9 @@ button { width: 100%; min-height: 40px; background: #dec386; color: #24221e; bor
 button:hover:not(:disabled) { background: #eed6a1; }
 button:disabled { opacity: .66; cursor: default; }
 button:focus-visible, select:focus-visible { outline: 2px solid #f1deb3; outline-offset: 3px; }
+button.secondary { margin-top: 4px; background: transparent; color: inherit; border: 1px solid #95836a; }
+button.secondary:hover:not(:disabled) { background: #453e34; }
+.help { margin: 6px 0 15px; font-size: 12px; }
 #status { min-height: 1.5em; margin: 7px 0 15px; }
 .options { display: grid; grid-template-columns: 1fr 130px; align-items: center; gap: 8px 12px; padding-top: 12px; border-top: 1px solid #776b59; }
 select { min-height: 35px; background: #453e34; border: 1px solid #95836a; color: inherit; border-radius: 6px; padding-inline: 8px; }

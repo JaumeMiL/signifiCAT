@@ -10,13 +10,35 @@ export interface CameraOptions {
   deviceId?: string;
   /** Preferred delegate. Falls back to CPU when the GPU one cannot be created. */
   delegate?: Delegate;
+  /** A video file to read instead of the camera, in a loop. It is read frame by frame: see readFile(). */
+  videoUrl?: string;
 }
 
-const WASM_PATH = '/wasm';
-const POSE_MODEL = '/models/pose_landmarker_full.task';
-const HAND_MODEL = '/models/hand_landmarker.task';
+// Next to the page, wherever it is served from: the site root or a folder of it (GitHub Pages).
+const BASE = import.meta.env.BASE_URL;
+const WASM_PATH = `${BASE}wasm`;
+const POSE_MODEL = `${BASE}models/pose_landmarker_full.task`;
+const HAND_MODEL = `${BASE}models/hand_landmarker.task`;
 
 const round = (value: number) => Math.round(value * 1e4) / 1e4;
+
+/** A video file is read at this rate, whatever its own: the rate the signs were learned at. */
+const FILE_FPS = 25;
+
+/** Shows the frame at `time` and resolves once the video element really holds it. */
+function showFrame(video: HTMLVideoElement, time: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const off = () => {
+      video.removeEventListener('seeked', done);
+      video.removeEventListener('error', failed);
+    };
+    const done = () => { off(); resolve(); };
+    const failed = () => { off(); reject(new Error('video')); };
+    video.addEventListener('seeked', done);
+    video.addEventListener('error', failed);
+    video.currentTime = time;
+  });
+}
 
 export function toFrame(t: number, pose: PoseLandmarkerResult, hands: HandLandmarkerResult): Frame {
   const poseImage = pose.landmarks[0] ?? null;
@@ -54,6 +76,7 @@ export function toFrame(t: number, pose: PoseLandmarkerResult, hands: HandLandma
 export class CameraSource implements LandmarkSource {
   readonly kind = 'camera' as const;
   readonly video: HTMLVideoElement;
+  readonly recorded: boolean;
   /** Delegate actually in use once started. */
   delegate: Delegate = 'GPU';
 
@@ -63,14 +86,22 @@ export class CameraSource implements LandmarkSource {
   private hands: HandLandmarker | null = null;
   private running = false;
   private lastTimestamp = -1;
+  private fileUrl: string | null = null;
 
   constructor(private readonly options: CameraOptions = {}) {
     this.video = document.createElement('video');
+    this.recorded = Boolean(options.videoUrl);
     this.video.playsInline = true;
     this.video.muted = true;
   }
 
   async start(): Promise<void> {
+    if (this.options.videoUrl) {
+      await Promise.all([this.openFile(this.options.videoUrl), this.loadModels()]);
+      this.running = true;
+      void this.readFile();
+      return;
+    }
     const [stream] = await Promise.all([this.openCamera(), this.loadModels()]);
     this.stream = stream;
     this.video.srcObject = stream;
@@ -84,6 +115,12 @@ export class CameraSource implements LandmarkSource {
     this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = null;
     this.video.srcObject = null;
+    if (this.fileUrl) {
+      this.video.removeAttribute('src');
+      this.video.load();
+      URL.revokeObjectURL(this.fileUrl);
+      this.fileUrl = null;
+    }
     this.pose?.close();
     this.hands?.close();
     this.pose = null;
@@ -93,6 +130,49 @@ export class CameraSource implements LandmarkSource {
   onFrame(listener: (frame: Frame) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** The whole file goes into memory first: any frame can then be shown, even from a host without byte ranges. */
+  private async openFile(url: string): Promise<void> {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`video ${url}: ${response.status}`);
+    this.fileUrl = URL.createObjectURL(await response.blob());
+    const video = this.video;
+    await new Promise<void>((resolve, reject) => {
+      video.addEventListener('loadeddata', () => resolve(), { once: true });
+      video.addEventListener('error', () => reject(new Error(`video ${url}`)), { once: true });
+      video.preload = 'auto';
+      video.src = this.fileUrl!;
+    });
+  }
+
+  /**
+   * Reads a video file frame by frame instead of playing it: each frame is shown, MediaPipe sees it,
+   * and only then comes the next. The clock is the film's own (40 ms a frame), so a slow computer
+   * or a tab in the background reads exactly the same frames as a fast one, only later. Nothing here
+   * waits on animation frames or timers when the tab is hidden, where the browser holds them back.
+   */
+  private async readFile(): Promise<void> {
+    const video = this.video;
+    const frames = Math.max(1, Math.floor(video.duration * FILE_FPS));
+    const started = performance.now();
+    for (let index = 0; this.running; index++) {
+      try {
+        // The middle of the frame, so that rounding never lands on its neighbour.
+        await showFrame(video, ((index % frames) + 0.5) / FILE_FPS);
+      } catch {
+        return;
+      }
+      if (!this.running || !this.pose || !this.hands) return;
+      const t = (index * 1000) / FILE_FPS;
+      const pose = this.pose.detectForVideo(video, t);
+      const hands = this.hands.detectForVideo(video, t);
+      const frame = toFrame(t, pose, hands);
+      this.listeners.forEach((listener) => listener(frame));
+      // Never faster than the film itself.
+      const early = t + 1000 / FILE_FPS - (performance.now() - started);
+      if (early > 2 && document.visibilityState === 'visible') await new Promise((next) => setTimeout(next, early));
+    }
   }
 
   private openCamera(): Promise<MediaStream> {

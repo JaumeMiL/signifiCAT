@@ -28,6 +28,8 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --prefix web
+      # MediaPipe's hand and pose models (16 MB, not in git): the camera on signifi.cat needs them.
+      - run: npm run fetch-models --prefix web
       - run: node --test extension/test/*.test.mjs
       - run: npm run typecheck --prefix web
       - run: npm test --prefix web

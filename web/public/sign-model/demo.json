@@ -1,0 +1,32 @@
+{
+ "glosses": [
+  "NO",
+  "DORMIR",
+  "ESPERAR"
+ ],
+ "video": "demo.mp4",
+ "bytes": 206565,
+ "signs": [
+  {
+   "id": "NO_1",
+   "label": "No (1)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:LSC_-_No_%281%29.webm",
+   "licence": "CC BY 3.0",
+   "attribution": "Secretariat for Language Policy of the Generalitat of Catalonia"
+  },
+  {
+   "id": "DORMIR",
+   "label": "Dormir",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:LSC_-_Dormir.webm",
+   "licence": "CC BY 3.0",
+   "attribution": "Secretariat for Language Policy of the Generalitat of Catalonia"
+  },
+  {
+   "id": "ESPERAR",
+   "label": "Esperar",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:LSC_-_Esperar.webm",
+   "licence": "CC BY 3.0",
+   "attribution": "Secretariat for Language Policy of the Generalitat of Catalonia"
+  }
+ ]
+}

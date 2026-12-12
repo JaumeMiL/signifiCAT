@@ -604,3 +604,246 @@
 .conversation .total[data-slow='true'] {
   color: var(--red);
 }
+
+/* --- Translator: both directions behind one switch ------------------------------------ */
+.direction-switch {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.direction-switch .dir-tab {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.direction-switch .dir-tab.on {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.direction-panel {
+  min-width: 0;
+}
+
+/* --- Signes → Parla: the camera is the picture, the sentence beside it --------------- */
+.conversation.signs .signs-stage {
+  position: relative;
+  min-height: 320px;
+}
+
+.conversation .signs-cam {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--stage, #0f1014);
+}
+
+.conversation .signs-cam video,
+.conversation .signs-cam .cam-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.conversation .signs-cam video {
+  transform: scaleX(-1);
+}
+
+.conversation.signs .said {
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+
+.conversation .signs-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conversation .signs-palette[hidden] {
+  display: none;
+}
+
+.conversation .gloss-choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+
+.conversation .gloss-choice .candidate.on {
+  border-color: var(--text);
+}
+
+.conversation .signs-screen {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 32px;
+  border-radius: 10px;
+  background: var(--stage, #0f1014);
+  text-align: center;
+}
+
+.conversation .signs-screen .said {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 800;
+}
+
+.conversation .signs-screen .said.hint {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 600;
+}
+
+.conversation .signs-subtitle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  padding: 18px 20px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+  text-align: center;
+}
+
+.conversation .signs-subtitle .said {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 800;
+}
+
+.conversation .signs-subtitle .said.hint {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.conversation .camera-needed[hidden] {
+  display: none;
+}
+
+.conversation .camera-needed > div {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 440px;
+}
+
+.conversation .camera-needed .camera-help {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+
+/* --- Translator on the dark stage (signifi.cat): the band's own type, colours and buttons (a-57, b-51) --- */
+.landing .scene-band.dark .direction-switch {
+  border: 1px solid var(--line-on-dark);
+  background: transparent;
+}
+
+.landing .scene-band.dark .direction-switch .dir-tab {
+  color: var(--quiet-on-dark);
+  font-weight: 600;
+}
+
+.landing .scene-band.dark .direction-switch .dir-tab.on {
+  background: var(--ink-on-dark);
+  color: var(--text);
+}
+
+.landing .scene-band.dark .conversation.signs .demo-note {
+  color: var(--quiet-on-dark);
+  font-size: 15px;
+}
+
+.landing .scene-band.dark .conversation :is(.signs-cam, .signs-screen) {
+  border-radius: var(--radius);
+}
+
+.landing .scene-band.dark .conversation .camera-needed .said {
+  color: var(--ink-on-dark);
+  font: 500 clamp(22px, 2.1vw, 28px)/1.15 'Manrope', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.landing .scene-band.dark .conversation .camera-needed .camera-help {
+  color: var(--quiet-on-dark);
+  font-size: 15px;
+}
+
+.landing .scene-band.dark .conversation .signs-subtitle {
+  background: linear-gradient(transparent, #16161ced 58%);
+}
+
+.landing .scene-band.dark .conversation .signs-subtitle .said {
+  color: var(--ink-on-dark);
+  font-weight: 600;
+}
+
+.landing .scene-band.dark .conversation .signs-subtitle .said.hint {
+  color: var(--quiet-on-dark);
+}
+
+.landing .scene-band.dark .conversation.signs .gloss {
+  border: 1px solid var(--line-on-dark);
+  background: transparent;
+  color: var(--ink-on-dark);
+  font-weight: 600;
+}
+
+.landing .scene-band.dark .conversation.signs .gloss.unsure {
+  color: var(--quiet-on-dark);
+}
+
+.landing .scene-band.dark .conversation .gloss-choice {
+  border: 0;
+  padding: 0;
+}
+
+.conversation.signs .row .ghost {
+  white-space: nowrap;
+}
+
+.conversation .camera-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.conversation .signs-credits {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.conversation .signs-credits[hidden] {
+  display: none;
+}
+
+.landing .scene-band.dark .conversation .signs-credits,
+.landing .scene-band.dark .conversation .signs-credits a {
+  color: var(--quiet-on-dark);
+}

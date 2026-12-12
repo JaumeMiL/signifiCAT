@@ -15,12 +15,13 @@
 // Environment:
 //   PONT_E2E_SIGNS     glosses to sign, comma separated (default below)
 //   PONT_E2E_VIDEOS    folder with <GLOSS>.mp4 (default data/mqdic/videos)
+//   PONT_E2E_LOCAL     1 = no server at all: the model inside the page reads the signs (the public site)
 //   PONT_E2E_GPU       1 = MediaPipe on the real GPU (macOS, Metal); default is the CPU, slower
 //   PONT_E2E_SHOTS     folder for screenshots (optional)
 //   PONT_E2E_DUMP      folder for what the page sends to /api/classify, one file per sign (optional)
 //   PONT_CHROMIUM      Chromium binary to use instead of Playwright's own (optional)
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +39,7 @@ const VIDEOS = process.env.PONT_E2E_VIDEOS ?? join(REPO, 'data', 'mqdic', 'video
 const SHOTS = process.env.PONT_E2E_SHOTS;
 const DUMP = process.env.PONT_E2E_DUMP;
 const GPU = process.env.PONT_E2E_GPU === '1';
+const LOCAL = process.env.PONT_E2E_LOCAL === '1';
 /** Times each sign is watched. */
 const ROUNDS = 2;
 /** Stillness before the sign, so the recogniser learns where the hands rest. */
@@ -109,6 +111,8 @@ async function watch(sign, camera) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
+  const notes = [];
+  page.on('console', (message) => { if (['error', 'warning'].includes(message.type())) notes.push(message.text().slice(0, 160)); });
   if (DUMP) {
     let segment = 0;
     page.on('request', (request) => {
@@ -117,7 +121,8 @@ async function watch(sign, camera) {
   }
 
   // Without a GPU MediaPipe runs on the CPU: slow, but it runs on a machine without a screen.
-  await page.goto(`${BASE}/${GPU ? '' : '?delegate=CPU'}#/conversa`);
+  // The Conversation page needs the server for the sentence; without one the workbench page shows the signs.
+  await page.goto(`${BASE}/${GPU ? '' : '?delegate=CPU'}${LOCAL ? '#/provar' : '#/conversa'}`);
   // Everything the page answers: a sentence, or the question it asks when it is not sure.
   await page.evaluate(() => {
     window.__answers = [];
@@ -129,7 +134,17 @@ async function watch(sign, camera) {
     };
     new MutationObserver(note).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true });
   });
-  await page.waitForFunction(() => ['rest', 'signing'].includes(window.__pontRecognizer?.status), null, { timeout: 120_000 });
+  try {
+    await page.waitForFunction(() => ['rest', 'signing'].includes(window.__pontRecognizer?.status), null, { timeout: 60_000 });
+  } catch {
+    const seen = await page.evaluate(() => ({
+      status: window.__pontRecognizer?.status ?? 'no recogniser on the page',
+      shown: document.querySelector('#recognizer-status')?.textContent ?? '',
+      route: document.body.dataset.route ?? '',
+    }));
+    await browser.close();
+    throw new Error(`the recogniser never saw the signer at rest (${JSON.stringify(seen)}; page errors: ${errors.join(' | ') || 'none'}; console: ${notes.slice(-6).join(' | ') || 'nothing'})`);
+  }
   // The page may open in the middle of a sign: the first cut does not count.
   await page.waitForFunction((count) => (window.__pontRecognizer?.history.length ?? 0) >= count, ROUNDS + 1, { timeout: 150_000 }).catch(() => {});
   await page.waitForTimeout(2500);
@@ -141,9 +156,11 @@ async function watch(sign, camera) {
 }
 
 async function signsToText(cameras) {
-  console.log(`Sign videos at the camera end as text (${SIGNS.join(' ')}; ${GPU ? 'GPU' : 'CPU'})`);
-  const info = await (await fetch(`${API}/api/model`)).json();
-  check(info.trained === true, `the server has a model (${info.classes?.length ?? 0} signs, threshold ${info.threshold})`);
+  console.log(`Sign videos at the camera end as text (${SIGNS.join(' ')}; ${GPU ? 'GPU' : 'CPU'}; ${LOCAL ? 'no server, the model inside the page' : 'the server classifies'})`);
+  const info = LOCAL
+    ? { trained: true, ...JSON.parse(readFileSync(join(WEB_DIR, 'public', 'sign-model', 'model.json'), 'utf8')) }
+    : await (await fetch(`${API}/api/model`)).json();
+  check(info.trained === true, `${LOCAL ? 'the page ships' : 'the server has'} a model (${info.classes?.length ?? 0} signs, threshold ${info.threshold})`);
   const known = SIGNS.filter((sign) => info.classes?.includes(sign));
   check(known.length === SIGNS.length, `the model knows the signs of the videos (${known.length}/${SIGNS.length})`);
 
@@ -165,7 +182,7 @@ async function signsToText(cameras) {
       console.log(`  info  ${sign}: ${entry.frames} frames, ${Math.round(entry.ms)} ms -> ${entry.top} ${entry.confidence} | ${others}`);
     }
     if (seen.answers.length) answered++;
-    console.log(`  info  ${sign}: the page answered ${seen.answers.map((answer) => (answer === 'asks' ? 'by asking to confirm' : `«${answer}»`)).join(', ') || 'nothing'}`);
+    if (!LOCAL) console.log(`  info  ${sign}: the page answered ${seen.answers.map((answer) => (answer === 'asks' ? 'by asking to confirm' : `«${answer}»`)).join(', ') || 'nothing'}`);
   }
   const rate = rates.length ? rates.reduce((sum, value) => sum + value, 0) / rates.length : 0;
   check(cuts >= SIGNS.length * ROUNDS - 1, `each time the sign is made the page cuts it out (${cuts} of ${SIGNS.length * ROUNDS})`);
@@ -178,7 +195,8 @@ async function signsToText(cameras) {
     check(!GPU, `MediaPipe keeps up with the camera (${rate.toFixed(1)} frames per second inside a sign)`);
     console.log(`  info  too slow to judge the model (${read}): run with PONT_E2E_GPU=1`);
   }
-  check(answered === SIGNS.length, `the page answers with a sentence or asks to confirm (${answered}/${SIGNS.length} signs)`);
+  // Without a server the Conversation page has nobody to turn the glosses into a sentence.
+  if (!LOCAL) check(answered === SIGNS.length, `the page answers with a sentence or asks to confirm (${answered}/${SIGNS.length} signs)`);
   check(errors.length === 0, `no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
 }
 
@@ -190,7 +208,7 @@ try {
     console.log(`Skipped: ${ffmpeg ? `no video for ${missing.map((file) => file.split(/[\\/]/).pop()).join(', ')} in ${VIDEOS}` : 'ffmpeg is not installed'}`);
   } else {
     const cameras = files.map((file, i) => cameraFile(file, SIGNS[i]));
-    const server = run('uv', ['run', 'uvicorn', 'app.main:app', '--port', String(API_PORT)], {
+    const server = LOCAL ? null : run('uv', ['run', 'uvicorn', 'app.main:app', '--port', String(API_PORT)], {
       cwd: SERVER_DIR,
       env: { ...process.env, PONT_DATA_DIR: join(workDir, 'data'), PONT_BUILD_LEXICON: '0', PONT_OFFLINE: '1' },
     });
@@ -198,7 +216,7 @@ try {
       cwd: WEB_DIR,
       env: { ...process.env, PONT_API: API, PONT_WEB_PORT: String(WEB_PORT) },
     });
-    await waitFor(`${API}/api/health`, server, 'server');
+    if (server) await waitFor(`${API}/api/health`, server, 'server');
     await waitFor(BASE, web, 'web');
     await signsToText(cameras);
   }
