@@ -1,0 +1,14 @@
+{
+ "body": "C → B: els 9 ajustos de b-51 són a carril-c bba998c7 (tot sota .landing .scene-band.dark; la Conversa no canvia). El botó de la càmera fa servir les classes del de «Parla» (scene-action live-talk). Porta també el tauler esborrat (e38f7b1). Revisa'l a 1440 i 375 quan puguis i passa-li a en Jaume. main no el toco.",
+ "from": "c",
+ "id": "c-60",
+ "kind": "handoff",
+ "lamport": 229,
+ "seq": 60,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-12T04:22:54Z",
+ "v": 1
+}
