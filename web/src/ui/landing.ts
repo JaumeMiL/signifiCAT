@@ -182,6 +182,99 @@ function mountAinaSection(): HTMLElement {
         el('h3', {}, m.title),
         el('p', {}, m.text),
       ))),
+      el('p', { class: 'kit-licences' }, toLicences('Models, avatar i llicències, al final de la pàgina')),
+    ),
+  );
+}
+
+/** A link to the licences at the foot of the page that scrolls there without changing the route. */
+function toLicences(text: string): HTMLElement {
+  const link = el('a', { class: 'scene-link', href: '#llicencies' }, text);
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    document.getElementById('llicencies')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  });
+  return link;
+}
+
+/** Conversation mode in the same three cards as Com funciona: you speak, they sign, you hear it. */
+function mountConversaSection(): HTMLElement {
+  const speak = el('div', { class: 'step-visual kit-listen', 'aria-hidden': 'true' },
+    el('div', { class: 'wave small' }, ...Array.from({ length: 12 }, (_, i) => el('i', { style: `--i:${i}` }))),
+    el('span', { class: 'kit-text' }, 'Què et passa?'),
+  );
+  const read = el('div', { class: 'step-visual words', 'aria-hidden': 'true' },
+    el('span', { class: 'words-glosses' }, el('b', {}, 'AHIR'), el('b', {}, 'PANXA'), el('b', {}, 'MAL')),
+    el('span', { class: 'words-arrow' }),
+    el('span', { class: 'words-said' }, '«Ahir em feia mal la panxa.»'),
+  );
+  const voice = el('div', { class: 'step-visual kit-voice', 'aria-hidden': 'true' },
+    el('span', { class: 'kit-text' }, 'Ahir em feia mal la panxa'),
+    el('span', { class: 'kit-speaker' }, el('i'), el('i'), el('i')),
+  );
+  const steps = [
+    { visual: speak, title: 'Tu parles', text: 'Whisper escriu el que dius i l’intèrpret virtual ho signa en LSC.' },
+    { visual: read, title: 'L’altra persona signa', text: 'La càmera segueix les mans i el cos i reconeix els signes. ALIA en fa una frase en català.' },
+    { visual: voice, title: 'Ho sents en veu alta', text: 'Matxa diu la frase en català, i també la veus escrita a la pantalla.' },
+  ];
+  return el('section', { class: 'band method conversa', id: 'conversa' },
+    el('div', { class: 'inner' },
+      el('div', { class: 'method-head' },
+        el('h2', {}, 'Conversa en LSC'),
+        el('p', { class: 'lead' }, 'En tots dos sentits. Experimental.'),
+      ),
+      el('ol', { class: 'flow' }, ...steps.map((step, i) => el('li', { class: 'flow-step' },
+        step.visual,
+        el('span', { class: 'flow-index' }, String(i + 1).padStart(2, '0')),
+        el('h3', {}, step.title),
+        el('p', {}, step.text),
+      ))),
+      el('div', { class: 'conversa-cta' }, el('a', { class: 'scene-link', href: '#/conversa' }, 'Obre el mode de conversa')),
+    ),
+  );
+}
+
+// Licences as declared by each source (model cards on Hugging Face, docs/FONTS-I-LLICENCIES.md).
+const LICENCES: { group: string; items: { name: string; use: string; licence: string; href?: string }[] }[] = [
+  { group: 'Models d’AINA Kit', items: [
+    { name: 'ALIA-40B', use: 'Barcelona Supercomputing Center. Del català a les gloses i de les gloses al català.', licence: 'Apache 2.0', href: 'https://huggingface.co/BSC-LT/ALIA-40b' },
+    { name: 'Whisper Large v3 · català', use: 'Projecte Aina. De la veu al text.', licence: 'Apache 2.0', href: 'https://huggingface.co/projecte-aina/whisper-large-v3-ca-3catparla' },
+    { name: 'Matxa', use: 'Projecte Aina. Del text a la veu.', licence: 'GPL 3.0', href: 'https://huggingface.co/projecte-aina/matxa-tts-cat-multiaccent' },
+    { name: 'alVoCat', use: 'Projecte Aina. El vocoder que fa sonar la veu de Matxa.', licence: 'CC BY-NC 4.0', href: 'https://huggingface.co/projecte-aina/alvocat-vocos-22khz' },
+  ] },
+  { group: 'Avatar', items: [
+    { name: 'Microsoft Rocketbox', use: 'La persona en 3D de l’intèrpret virtual.', licence: 'MIT', href: 'https://github.com/microsoft/Microsoft-Rocketbox' },
+    { name: 'three.js', use: 'Dibuixa l’avatar al navegador.', licence: 'MIT' },
+  ] },
+  { group: 'Signes', items: [
+    { name: 'Vocabulari bàsic en LSC', use: 'Secretaria de Política Lingüística, Generalitat de Catalunya, a Wikimedia Commons.', licence: 'CC BY 3.0' },
+    { name: 'Wikisign LSC', use: 'Signes i l’abecedari dactilològic, per lletrejar.', licence: 'CC BY-SA 2.0 ES' },
+    { name: 'Mira què dic!', use: 'Diccionari de LSC del Departament d’Educació (XTEC).', licence: 'Llicència dels vídeos no declarada' },
+  ] },
+  { group: 'Reconeixement i avaluació', items: [
+    { name: 'Corpus de referència de la LSC', use: 'Institut d’Estudis Catalans (2025). Entrena el reconeixement de signes.', licence: 'CC BY 4.0' },
+    { name: 'MediaPipe', use: 'Google. Troba les mans i el cos a la imatge de la càmera.', licence: 'Apache 2.0' },
+    { name: 'LSC-CARE', use: 'Barcelona Supercomputing Center. Exemples i avaluació de la traducció.', licence: 'CC BY 4.0' },
+  ] },
+];
+
+function mountLicencesSection(): HTMLElement {
+  return el('section', { class: 'band credits', id: 'llicencies' },
+    el('div', { class: 'inner' },
+      el('div', { class: 'method-head' },
+        el('h2', {}, 'Models i llicències'),
+        el('p', { class: 'lead' }, 'Tot el que fa servir signifiCAT i no hem fet nosaltres.'),
+      ),
+      el('div', { class: 'credits-grid' }, ...LICENCES.map((group) => el('div', { class: 'credits-group' },
+        el('h3', {}, group.group),
+        el('ul', {}, ...group.items.map((item) => el('li', {},
+          el('div', { class: 'credits-name' },
+            item.href ? el('a', { href: item.href, target: '_blank', rel: 'noopener' }, item.name) : el('strong', {}, item.name),
+            el('span', { class: 'credits-licence' }, item.licence),
+          ),
+          el('p', {}, item.use),
+        ))),
+      ))),
     ),
   );
 }
@@ -251,19 +344,14 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
     ...(demo ? [chrome, translator] : [translator, chrome]),
     mountMethodSection(demo),
     mountAinaSection(),
+    mountConversaSection(),
     el('div', { class: 'band more-band' },
       el('div', { class: 'inner' },
         mountMobileSection(),
-        el('section', { id: 'conversa', class: 'conversa-row' },
-          el('div', {},
-            el('h2', {}, 'Conversa en LSC'),
-            el('p', {}, 'Tu parles i l’intèrpret signa; l’altra persona signa i la càmera ho llegeix. Experimental.'),
-          ),
-          el('a', { class: 'scene-link', href: '#/conversa' }, 'Obre el mode de conversa'),
-        ),
       ),
     ),
     mountTeamSection(),
+    mountLicencesSection(),
     el('footer', {},
       el('div', { class: 'inner footer-grid' },
         el('a', { href: '#/' }, el('img', { src: brand('significat-negre.svg'), alt: 'signifiCAT', width: 106, height: 32 })),
