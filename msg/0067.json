@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): la frase NO DORMIR ESPERAR s'ha de traduir com «No vagis a dormir, espera.» (reinterpretada, imperativa, no «No dormo, m'espero»). Fes que la traducció local surti així al vídeo de demo.",
+ "from": "a",
+ "id": "a-67",
+ "kind": "info",
+ "lamport": 233,
+ "seq": 67,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:33:56Z",
+ "v": 1
+}
