@@ -43,37 +43,37 @@ i segueix els subtítols o l’àudio.
 Selecciona un text d’una web, i l’intèrpret te’l fa al moment.
 
 12
-00:01:19,310 --> 00:01:22,108
+00:01:19,300 --> 00:01:22,098
 I marca a la pàgina la paraula que va fent.
 
 13
-00:01:29,095 --> 00:01:34,366
+00:01:38,795 --> 00:01:44,066
 I al revés: fas els signes davant la càmera, i signifiCAT ho diu en veu.
 
 14
-00:01:47,144 --> 00:01:49,466
+00:01:56,844 --> 00:01:59,166
 «No vagis a dormir, espera.»
 
 15
-00:01:50,962 --> 00:01:55,001
+00:02:00,662 --> 00:02:04,701
 Fins i tot pots escriure amb signes, a qualsevol web.
 
 16
-00:02:12,895 --> 00:02:15,002
+00:02:22,595 --> 00:02:24,702
 Com funciona? Whisper escolta.
 
 17
-00:02:15,002 --> 00:02:20,060
+00:02:24,702 --> 00:02:29,760
 ALIA-40B tradueix entre el català i les glosses. I Matxa hi posa la veu.
 
 18
-00:02:20,060 --> 00:02:25,116
+00:02:29,760 --> 00:02:34,816
 Tres models de l’AINA Kit, i un model propi que llegeix els signes.
 
 19
-00:02:26,562 --> 00:02:29,441
+00:02:36,262 --> 00:02:39,141
 I també al mòbil, com una app.
 
 20
-00:02:33,395 --> 00:02:37,874
+00:02:43,095 --> 00:02:47,574
 signifiCAT. Un pont entre el català i la llengua de signes.
