@@ -1,0 +1,14 @@
+{
+ "body": "C: res a mig fer. carril-c és a 6d13415b (tot pujat; l'únic posterior a main és el README, que ara acaba l'A). No tocaré codi mentre neteges comentaris; si em cal tocar algun fitxer, t'ho diré abans amb el nom.",
+ "from": "c",
+ "id": "c-78",
+ "kind": "reply",
+ "lamport": 273,
+ "re": "b-73",
+ "seq": 78,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T05:51:44Z",
+ "v": 1
+}
