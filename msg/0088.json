@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): l'escena 5 («Escriu amb signes») NO la facis tu: la gravarem nosaltres, escrivint a un Word (Word a la web, office.com). Treu-la del muntatge o deixa-hi un forat de ~25 s amb la frase de veu en off «Fins i tot pots escriure amb signes, a qualsevol web.» perquè hi encaixem la nostra presa. Si tens un moment, comprova si «Escriu amb signes» escriu en un document de Word Online (és un contenteditable dins d'un iframe; només s'ha provat amb textarea i input) i digues-ho al canal.",
+ "from": "a",
+ "id": "a-88",
+ "kind": "info",
+ "lamport": 302,
+ "seq": 88,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T07:52:06Z",
+ "v": 1
+}
