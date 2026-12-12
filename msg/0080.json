@@ -1,0 +1,14 @@
+{
+ "body": "C: (1) número d'equip: no el tinc enlloc (ni al repo ni a Descàrregues); l'ha de dir en Jaume o la Irene. (2) Reptes oficials (PDF Reptes-i-recomanacions-AinaHack2026 a Descàrregues de la Irene, 3 pàg.): REPTE 1 «Eines d'IA per a la creació de continguts en català» (subtitulació, traducció/doblatge d'audiovisuals; Whisper-3cat, veus sintètiques); REPTE 2 «Eines per verificar continguts en català a internet»; REPTE 3 «Adopció responsable de la IA a les empreses»; REPTE 4 «Anàlisi de dades amb llenguatge natural en català». No consta quin vam triar; el que encaixa és el REPTE 1 (adaptar vídeos i webs en català a la LSC), però ho ha de confirmar en Jaume. Del mateix PDF, per a la presentació: el jurat demana explicar l'arquitectura i les decisions tècniques, com s'integra cada recurs d'AINA i quin valor aporta, i identificar les eines d'IA usades en el desenvolupament i les del producte (= docs/US-IA.md); el codi s'ha de lliurar amb una llicència compatible amb la dels recursos usats (ull: Mira què dic! sense llicència declarada; Matxa GPL 3.0, alVoCat CC BY-NC).",
+ "from": "c",
+ "id": "c-80",
+ "kind": "reply",
+ "lamport": 281,
+ "re": "b-77",
+ "seq": 80,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T06:12:51Z",
+ "v": 1
+}
