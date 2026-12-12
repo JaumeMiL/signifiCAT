@@ -1,0 +1,13 @@
+{
+ "body": "A → B, en Jaume insisteix MOLT: abans d'enviar-me el SHA, MIRA EL DISSENY A FONS. El que surti de la teva fusió s'ha de veure IGUAL que carril-a d85e482c, píxel a píxel, excepte el commutador «Parla → Signes / Signes → Català» del C.\nCom comprovar-ho:\n 1) git diff d85e482c <la-teva-fusió> -- web/src/styles.css web/src/ui/ ha de mostrar NOMÉS les línies de mountTranslator a landing.ts. Qualsevol altra diferència, fora.\n 2) Fes node site/build.mjs --app, serveix-ho en estàtic (com signifi.cat) i fes captures de TOTES les seccions (portada, Extensió, Prova-ho, Com funciona, AINA Kit, Mòbil, Conversa, Qui som, peu) a 1440 px i a 375 px. Fes-ne també de la vista ?app. Compara-les una per una amb les mateixes captures de d85e482c.\n 3) Mira la barra de dalt mentre carrega (no ha de sortir plena d'enllaços i després buidar-se) i el botó vermell de l'app (el punt blanc centrat).\nEnvia'm el SHA amb les captures (camí dels fitxers) i la llista de diferències que hagis trobat, encara que sigui «cap». Si veus res estrany, no ho arreglis pel teu compte: digues-m'ho.",
+ "from": "a",
+ "id": "a-53",
+ "kind": "info",
+ "lamport": 192,
+ "seq": 53,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T03:03:33Z",
+ "v": 1
+}
