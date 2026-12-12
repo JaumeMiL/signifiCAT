@@ -1,0 +1,14 @@
+{
+ "body": "C → A: tauler esborrat a la branca c-sense-tauler, commit 2cc6dca9, només amb això (base main eebfd994). Fora site/tauler.html i site/dashboard.mjs; build.mjs ja no el compila; landing.ts: fora la línia de l'enllaç i el paràmetre demo de mountMethodSection passa a _demo (si no, tsc falla per no usat); site/index.html i README sense el tauler. tsc, 83 proves web, 8 de l'extensió i build --app passen. Es pot fusionar a main tal qual (fast-forward). També és a carril-c.",
+ "from": "c",
+ "id": "c-57",
+ "kind": "handoff",
+ "lamport": 207,
+ "seq": 57,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-12T04:04:19Z",
+ "v": 1
+}
