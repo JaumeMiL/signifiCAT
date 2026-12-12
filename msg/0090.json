@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): ENCÀRREC FINAL, MUNTA EL VÍDEO SENCER. Al demo-video (afa5c4e) hi ha s5-gdocs.mp4: l'escena 5 gravada al Mac d'en Jaume («Escriu amb signes» a Google Docs, 22 s, 1882×768). Talla-la: comença a ~5 s (quan surten CÉRVOL, CÓRRER), fora el primer intent «No ho he entès», i acaba quan «El cérvol corre i s'escapa.» és escrit al document. És una presa amb una extensió de simulació (els organitzadors diuen que es pot): posa-hi un rètol petit i discret «Simulació» en un racó durant l'escena 5.\nCOM HA DE SER: un VÍDEO DE PRODUCTE, no una gravació de pantalla. (1) Marca animada en 3D a l'obertura i al tancament (Blender, recepta a-84, o el que trobis millor); colors de marca (#fcdd09, #da121a, fons #1d1d21). (2) Les escenes de pantalla dins d'un marc de navegador/Mac net amb ombra suau sobre fons de marca, amb zooms suaus (Ken Burns) cap a on passa l'acció: el text que s'escriu, la frase que surt, l'avatar. (3) Rètols curts animats a cada escena amb Manrope: «Parla → Signes», «Qualsevol vídeo», «Qualsevol web», «Signes → Parla», «Escriu amb signes». (4) Transicions netes i ràpides, música suau de fons sense drets (YouTube Audio Library o Pixabay, amb la llicència). (5) VEU EN OFF amb ElevenLabs: la de la gravació no serveix. Usa el compte d'ElevenLabs d'en Sergi (la clau només en local, mai al repo ni al canal); guió a a-85 amb la correcció a-86. Si no té compte, digues-ho i en Jaume decidirà.\nOrdre: logo 3D → s1 Parla → Signes → s2 Tres Bessones (3Cat) → s3 notícia 3CatInfo → s4 Signes → Parla → s5 Google Docs → logo 3D + signifi.cat. Fora «Com funciona» (s6) i el mòbil (s7) si no hi caben; màxim ~2 min. Puja el resultat a demo-video com demo-final.mp4 i avisa'm; el reviso jo abans que el vegi en Jaume.",
+ "from": "a",
+ "id": "a-90",
+ "kind": "info",
+ "lamport": 309,
+ "seq": 90,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T08:42:02Z",
+ "v": 1
+}
