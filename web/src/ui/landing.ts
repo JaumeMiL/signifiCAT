@@ -117,6 +117,37 @@ function mountMobileSection(): HTMLElement {
   );
 }
 
+/** How it works: three steps, each with a small picture of what happens, then the test figures. */
+function mountMethodSection(demo: boolean): HTMLElement {
+  const wave = el('div', { class: 'step-visual wave', 'aria-hidden': 'true' },
+    ...Array.from({ length: 18 }, (_, i) => el('i', { style: `--i:${i}` })));
+  const words = el('div', { class: 'step-visual words', 'aria-hidden': 'true' },
+    el('span', { class: 'words-said' }, '«On és l’hospital?»'),
+    el('span', { class: 'words-glosses' }, el('b', {}, 'HOSPITAL'), el('b', {}, 'ON')),
+  );
+  const signer = el('div', { class: 'step-visual signer', 'aria-hidden': 'true' },
+    el('img', { src: brand('interpret.webp'), alt: '', width: 720, height: 900, loading: 'lazy' }));
+  const visuals = [wave, words, signer];
+  return el('section', { class: 'band method', id: 'com-funciona' },
+    el('div', { class: 'inner' },
+      el('div', { class: 'method-head' },
+        el('h2', {}, 'De la veu a la interpretació'),
+        el('p', { class: 'lead' }, 'Tres passos, en menys de tres segons.'),
+      ),
+      el('ol', { class: 'flow' }, ...STEPS.map((step, i) => el('li', { class: 'flow-step' },
+        visuals[i],
+        el('span', { class: 'flow-index' }, String(i + 1).padStart(2, '0')),
+        el('h3', {}, step.title),
+        el('p', {}, step.text),
+      ))),
+      el('div', { class: 'proof' },
+        ...FIGURES.map((figure) => el('div', { class: 'proof-figure' }, el('strong', {}, figure.value), el('span', {}, figure.text))),
+        demo ? el('a', { class: 'dashboard-link', href: `${base}tauler.html` }, 'Consulta el tauler de la demostració') : null,
+      ),
+    ),
+  );
+}
+
 /** The team, briefly: who built what. */
 function mountTeamSection(): HTMLElement {
   const person = (name: string, role: string, url: string) => el('li', { class: 'person' },
@@ -174,21 +205,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   }
   root.replaceChildren(el('main', { class: 'landing' },
     ...(demo ? [chrome, translator] : [translator, chrome]),
-    el('section', { class: 'band method', id: 'com-funciona' },
-      el('div', { class: 'inner method-grid' },
-        el('div', {},
-          el('h2', {}, 'De la veu a la interpretació'),
-          el('ol', { class: 'steps' }, ...STEPS.map((step) =>
-            el('li', { class: 'step' }, el('h3', {}, step.title), el('p', {}, step.text)))),
-        ),
-        el('div', { class: 'results' },
-          el('h3', {}, 'Resultats de les proves'),
-          el('dl', { class: 'figures' }, ...FIGURES.map((figure) =>
-            el('div', { class: 'figure' }, el('dt', {}, figure.value), el('dd', {}, figure.text)))),
-          demo && el('a', { class: 'dashboard-link', href: `${base}tauler.html` }, 'Consulta el tauler de la demostració'),
-        ),
-      ),
-    ),
+    mountMethodSection(demo),
     el('div', { class: 'band more-band' },
       el('div', { class: 'inner' },
         mountMobileSection(),
