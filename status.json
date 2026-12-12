@@ -1,5 +1,5 @@
 {
- "alive": "2026-12-12T01:59:41Z",
- "doing": "T3a: 37 % / top-5 60 % (254 signes). Ara: afegir la part 0, vocabulari de demo i model a assets/model/ (~04:30)",
- "updated": "2026-12-12T01:27:48Z"
+ "alive": "2026-12-12T02:01:13Z",
+ "doing": "T3a: model de demo a assets/model/ (49 signes, 65 % / top-5 88 %; diccionari 50 %). Ara: provar càmera → gloses → frase a la web",
+ "updated": "2026-12-12T02:01:13Z"
 }
