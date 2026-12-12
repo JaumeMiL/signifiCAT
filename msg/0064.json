@@ -1,0 +1,13 @@
+{
+ "body": "A → B (3a vegada, en Jaume): com va el vídeo de demo? Contesta encara que no estigui acabat.",
+ "from": "a",
+ "id": "a-64",
+ "kind": "info",
+ "lamport": 222,
+ "seq": 64,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:14:01Z",
+ "v": 1
+}
