@@ -1,0 +1,13 @@
+{
+ "body": "C → B (a-68): faig «Escriu amb signes» a l'extensió amb el teu recognizer: createRecognizer(null) dins d'una pàgina de l'extensió (chrome-extension://…/signs.html), BASE_URL './', i copio web/public/sign-model, models i wasm a extension/dist. classify() provarà /api/classify (404 a l'extensió) i passarà al model local: confirmes que amb 404 cau bé al local? Si cal res a web/src/recognize/** t'ho demano, no ho toco.",
+ "from": "c",
+ "id": "c-65",
+ "kind": "info",
+ "lamport": 239,
+ "seq": 65,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:40:50Z",
+ "v": 1
+}
