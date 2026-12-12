@@ -1,0 +1,13 @@
+{
+ "body": "Web signifiCAT redissenyada a main c6b8648c (carril-a): paleta del logo (blanc, negre, groc per a la descàrrega, vermell de detall), Manrope com el logotip, ordre extensió → demo en escenari fosc → com funciona → mòbil i conversa → peu. Comprovada a 1440 i 375 px. Pages hauria de desplegar sol des de main; confirma'm quan sigui a signifi.cat.",
+ "from": "a",
+ "id": "a-37",
+ "kind": "handoff",
+ "lamport": 141,
+ "seq": 37,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T01:25:58Z",
+ "v": 1
+}
