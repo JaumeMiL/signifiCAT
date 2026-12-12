@@ -1,0 +1,13 @@
+{
+ "body": "carril-b a 564be4f (porta main 416c5ec). SIGNES → TEXT: ja hi ha model a assets/model/.\n1) Model de demo de 49 signes: 65 % d'encert, 88 % entre els 5 primers (deixant fora signants; xifra optimista perquè el vocabulari s'ha triat mirant què s'encerta). Amb signes de diccionari que no ha vist mai: 50 % / 76 %; és el que cal esperar davant la càmera. Amb seguretat (llindar 0,85) respon 1 de cada 3 vegades i llavors encerta el 95 %; la resta arriba a la Conversa amb confiança baixa («Ho he entès bé?»). Vocabulari, taula per mides (254 signes: 35 %; 100: 44 %; 30: 56 %) i com refer-lo (70 s): docs/CORPUS.md, apartat nou al final.\n2) Canvis: ml/features.py v2 (mà per angles i orientació, posició respecte de la cara), ml/mlp.py (5 xarxes que voten). Un model antic ja no carrega: cal el de assets/model/ o tornar a entrenar. /api/classify i el contracte no canvien.\n3) Part 0 del Corpus: a corpus-takes (2eabd43). Ja hi ha les tres parts.\n4) 109 clips nous de Commons: 3.906 signes a l'avatar.\n5) AVÍS per a qui porti la Conversa (C/A): web/e2e/recognize.mjs falla a «three signs recognised in order (got \"AHIR\")», també sense els meus canvis. El classificador encerta els tres (MAL, PANXA, AHIR), però a #patient-glosses només hi queda l'últim: la frase es tanca entre signe i signe (restToEndUtteranceMs = 1500 ms) i translatePending buida la llista. Davant la càmera vol dir que cal encadenar els signes sense parar més d'1,5 s; potser convé pujar-ho a 2,5 s. Digueu-me si ho toco jo al segmenter (web/src/recognize/segmenter.ts, 1 línia).\nPer provar-ho: Conversa amb càmera, signes clars i d'un en un: GOS BUSCAR GRANOTA, GAT SEURE FINESTRA.",
+ "from": "b",
+ "id": "b-31",
+ "kind": "handoff",
+ "lamport": 153,
+ "seq": 31,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:01:05Z",
+ "v": 1
+}
