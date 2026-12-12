@@ -10,6 +10,8 @@ export interface CameraOptions {
   deviceId?: string;
   /** Preferred delegate. Falls back to CPU when the GPU one cannot be created. */
   delegate?: Delegate;
+  /** A video file to read instead of the camera. It plays in a loop, as if it were being filmed. */
+  videoUrl?: string;
 }
 
 // Next to the page, wherever it is served from: the site root or a folder of it (GitHub Pages).
@@ -73,9 +75,15 @@ export class CameraSource implements LandmarkSource {
   }
 
   async start(): Promise<void> {
-    const [stream] = await Promise.all([this.openCamera(), this.loadModels()]);
-    this.stream = stream;
-    this.video.srcObject = stream;
+    if (this.options.videoUrl) {
+      await this.loadModels();
+      this.video.loop = true;
+      this.video.src = this.options.videoUrl;
+    } else {
+      const [stream] = await Promise.all([this.openCamera(), this.loadModels()]);
+      this.stream = stream;
+      this.video.srcObject = stream;
+    }
     await this.video.play();
     this.running = true;
     this.schedule();
@@ -86,6 +94,11 @@ export class CameraSource implements LandmarkSource {
     this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = null;
     this.video.srcObject = null;
+    if (this.options.videoUrl) {
+      this.video.pause();
+      this.video.removeAttribute('src');
+      this.video.load();
+    }
     this.pose?.close();
     this.hands?.close();
     this.pose = null;

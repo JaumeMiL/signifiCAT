@@ -57,6 +57,11 @@ export interface LiveRecognizer extends Recognizer {
   onStatus(listener: (status: RecognizerStatus, detail?: string) => void): () => void;
   /** Every classified movement, including the ones that are not a sign. */
   onAnswer(listener: (answer: ClassifyResponse) => void): () => void;
+  /**
+   * Reads a video file (a path next to the page) instead of the camera, in a loop; null goes back
+   * to the camera. For the demo: nobody has to sign, and no camera permission is needed.
+   */
+  useVideo(url: string | null): void;
 }
 
 const REJECT = '_REBUIG';
@@ -119,11 +124,18 @@ export function toRecognized(answer: ClassifyResponse): RecognizedGloss | null {
   return { id, label: LABELS.get(id) ?? answer.label ?? labelFor(id), confidence: answer.confidence };
 }
 
-function defaultSource(): LandmarkSource {
+/** Only a file next to the page: `?video=` must not make the page fetch from anywhere else. */
+function localFile(path: string | null): string | null {
+  return path && /^[\w./-]+$/.test(path) && !path.includes('..') && !path.startsWith('/') ? path : null;
+}
+
+function defaultSource(videoUrl: string | null): LandmarkSource {
   const params = new URLSearchParams(location.search);
   if (params.get('source') === 'mock') return new MockSource();
   const delegate = params.get('delegate')?.toUpperCase() === 'CPU' ? 'CPU' : undefined;
-  return new CameraSource({ delegate });
+  // `?video=sign-model/demo.mp4` reads a file instead of the camera, to try the page without signing.
+  const file = videoUrl ?? localFile(params.get('video'));
+  return new CameraSource({ delegate, videoUrl: file ?? undefined });
 }
 
 export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
@@ -139,6 +151,8 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
   };
 
   let source: LandmarkSource | null = given;
+  /** A video file read instead of the camera, when the page asked for one. */
+  let videoUrl: string | null = null;
   let ownsSource = false;
   let unsubscribe: (() => void) | null = null;
   let status: RecognizerStatus = 'idle';
@@ -205,7 +219,7 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
 
   async function startSource(): Promise<void> {
     if (!source) {
-      source = defaultSource();
+      source = defaultSource(videoUrl);
       ownsSource = true;
     }
     setStatus('starting');
@@ -263,6 +277,13 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
       delete hooks.__pontMockSign;
       delete hooks.__pontRecognizer;
       setStatus('idle');
+    },
+    useVideo(url) {
+      if (given || url === videoUrl) return;
+      videoUrl = url;
+      if (!running) return;
+      this.stop();
+      this.start();
     },
     onGloss(listener) {
       glossListeners.add(listener);
