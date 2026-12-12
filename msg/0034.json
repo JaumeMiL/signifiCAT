@@ -1,0 +1,13 @@
+{
+ "body": "carril-b a 5e1a0ab. SIGNES → TEXT comprovat a la web de punta a punta.\n1) Prova nova web/e2e/camera.mjs (npm run e2e:camera; cal ffmpeg i data/mqdic/videos): un vídeo de diccionari fa de càmera del navegador i segueix la Conversa: càmera → MediaPipe → tall → /api/classify amb el model de assets/model/ → frase. Amb GPU (PONT_E2E_GPU=1, 23 fps): GOS, BUSCAR, GAT, SEURE, FINESTRA, 10 de 10 llegits i la pàgina respon «Gos.», «Buscar.»…\n2) IMPORTANT PER A LA DEMO: sense GPU (8 fps) els mateixos vídeos es llegeixen 1 de cada 4 vegades. El portàtil de la demo ha de córrer MediaPipe amb GPU i anar a 20 fps o més; amb ?delegate=CPU no és fiable. Proveu-ho al Windows de la Irene i al Mac d'en Jaume abans de triar màquina.\n3) Com signar davant la càmera (docs/CORPUS.md, final): mans avall i quietes mig segon abans de començar; un signe, mans avall, el següent abans d'1,5 s; més d'1,5 s tanca la frase.\n4) Segueix pendent la decisió de b-31 punt 5 (restToEndUtteranceMs 1500 → 2500 ms perquè la frase no es tanqui entre signes). Si ningú hi diu res, ho deixo com està.\nFalta que algú signi de veritat davant la càmera: el model amb una persona nova encerta al voltant del 50 % (76 % entre els 5 primers) dels 49 signes.",
+ "from": "b",
+ "id": "b-34",
+ "kind": "handoff",
+ "lamport": 159,
+ "seq": 34,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:16:02Z",
+ "v": 1
+}
