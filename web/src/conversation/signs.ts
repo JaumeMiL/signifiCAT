@@ -57,11 +57,15 @@ export function mountSigns(root: HTMLElement): () => void {
   const clear = el('button', { type: 'button', class: 'ghost small' }, 'Esborra');
   const translateNow = el('button', { type: 'button', class: 'ghost small on' }, 'Tradueix');
   const retry = el('button', { type: 'button', class: 'scene-action live-talk' }, 'Activa la càmera');
+  // A recorded sentence instead of the camera (lane B: web/public/sign-model/demo.mp4 and demo.json).
+  const videoButton = el('button', { type: 'button', class: 'ghost small', id: 'signs-video' }, 'Prova amb un vídeo');
+  const videoInNotice = el('button', { type: 'button', class: 'ghost' }, 'O prova amb un vídeo');
+  const credits = el('p', { class: 'signs-credits', id: 'signs-credits', hidden: true });
   const cameraNeeded = el('div', { class: 'signs-screen camera-needed', id: 'signs-no-camera', hidden: true },
     el('div', {},
       el('p', { class: 'said' }, 'Cal activar la càmera'),
       el('p', { class: 'camera-help' }, 'signifiCAT llegeix els signes amb la càmera. Permet-hi l’accés (la icona de la càmera a la barra d’adreces) i torna-ho a provar. El vídeo no surt del teu ordinador.'),
-      retry));
+      el('div', { class: 'camera-actions' }, retry, videoInNotice)));
 
   let stageSection: HTMLElement;
   root.replaceChildren(
@@ -76,8 +80,10 @@ export function mountSigns(root: HTMLElement): () => void {
         confirmBox,
         sentence,
         el('div', { class: 'row' }, undo, clear, el('span', { class: 'grow' }), speakAgain, translateNow),
+        el('div', { class: 'row' }, videoButton),
+        credits,
         el('p', { class: 'demo-note' }, demo
-          ? 'Tot passa al teu navegador: ni el vídeo ni els signes surten de l’ordinador. Mans avall i quietes mig segon abans de començar; un signe, mans avall, i el següent. Experimental: coneix 49 signes i encerta aproximadament la meitat dels d’una persona nova.'
+          ? 'Els signes es llegeixen al teu navegador: el vídeo de la càmera no s’envia enlloc. Mans avall i quietes mig segon abans de començar; un signe, mans avall, i el següent. Experimental: coneix 49 signes i encerta aproximadament la meitat dels d’una persona nova.'
           : 'Mans avall i quietes mig segon abans de començar. Un signe, mans avall, i el següent. Experimental: encerta aproximadament la meitat dels signes d’una persona nova.'),
       ),
     ),
@@ -220,13 +226,40 @@ export function mountSigns(root: HTMLElement): () => void {
     if (state !== 'starting' && state !== 'no-camera') attachCamera();
   });
   recognizer.start();
-  // After the visitor allows the camera: ask for it again.
-  retry.addEventListener('click', () => {
-    recognizer.stop();
+  /** Start over with the camera (null) or a recorded video: the picture on the stage changes too. */
+  let usingVideo = false;
+  function restart(video: string | null): void {
     offFrame?.();
     offFrame = null;
+    cam.querySelectorAll('video').forEach((v) => v.remove());
+    usingVideo = video !== null;
+    videoButton.textContent = usingVideo ? 'Torna a la càmera' : 'Prova amb un vídeo';
+    credits.hidden = !usingVideo;
+    recognizer.stop();
+    recognizer.useVideo(video);
     recognizer.start();
-  });
+  }
+  const demoVideo = `${import.meta.env.BASE_URL}sign-model/demo.mp4`;
+  async function showCredits(): Promise<void> {
+    if (credits.childElementCount) return;
+    try {
+      const info = await (await fetch(`${import.meta.env.BASE_URL}sign-model/demo.json`)).json() as {
+        signs: { label: string; sourceUrl: string; licence: string; attribution: string }[];
+      };
+      const first = info.signs[0];
+      credits.replaceChildren('Vídeo fet amb signes de Wikimedia Commons (',
+        ...info.signs.flatMap((sign, i) => [i ? ', ' : '', el('a', { href: sign.sourceUrl, target: '_blank', rel: 'noopener' }, sign.label)]),
+        `), ${first?.attribution === 'Secretariat for Language Policy of the Generalitat of Catalonia' ? 'Secretaria de Política Lingüística de la Generalitat de Catalunya' : first?.attribution}, ${first?.licence}.`);
+    } catch {
+      credits.textContent = 'Vídeo fet amb signes de Wikimedia Commons (Secretaria de Política Lingüística, CC BY 3.0).';
+    }
+  }
+  const tryVideo = () => { void showCredits(); restart(demoVideo); };
+  videoButton.addEventListener('click', () => (usingVideo ? restart(null) : tryVideo()));
+  videoInNotice.addEventListener('click', tryVideo);
+  // After the visitor allows the camera: ask for it again.
+  retry.addEventListener('click', () => restart(null));
+  if (new URLSearchParams(location.search).has('video')) { usingVideo = true; videoButton.textContent = 'Torna a la càmera'; credits.hidden = false; void showCredits(); }
 
   return () => {
     alive = false;

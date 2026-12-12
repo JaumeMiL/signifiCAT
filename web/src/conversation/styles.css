@@ -821,3 +821,29 @@
   border: 0;
   padding: 0;
 }
+
+.conversation.signs .row .ghost {
+  white-space: nowrap;
+}
+
+.conversation .camera-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.conversation .signs-credits {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.conversation .signs-credits[hidden] {
+  display: none;
+}
+
+.landing .scene-band.dark .conversation .signs-credits,
+.landing .scene-band.dark .conversation .signs-credits a {
+  color: var(--quiet-on-dark);
+}
