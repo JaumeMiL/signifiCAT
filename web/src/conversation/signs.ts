@@ -37,35 +37,69 @@ function speakLocally(text: string): void {
 const STATUS_TEXT: Partial<Record<RecognizerStatus, string>> = {
   starting: 'Engegant la càmera…', 'no-camera': 'Cal activar la càmera',
   'no-model': 'El reconeixement no té model al servidor', error: 'Error de reconeixement',
-  classifying: 'Llegint el signe…', calibrating: 'Mans avall i quietes un moment', signing: 'Signant…', rest: 'Signa quan vulguis',
+  classifying: 'Llegint el signe…', calibrating: 'Mans avall i quietes un moment', signing: 'Signe en curs…', rest: 'Fes un signe quan vulguis',
+};
+/** The same moments when the picture is the recorded video, not the visitor. */
+const VIDEO_STATUS_TEXT: Partial<Record<RecognizerStatus, string>> = {
+  ...STATUS_TEXT, starting: 'Carregant el vídeo…', 'no-camera': 'No s’ha pogut obrir el vídeo',
+  calibrating: 'Llegint el vídeo…', signing: 'Llegint el vídeo…', rest: 'Llegint el vídeo…',
+};
+const HINT_CAMERA = 'Fes els signes davant la càmera i aquí sortirà en català';
+const HINT_VIDEO = 'Aquí sortirà en català el que diu el vídeo';
+
+/** What the stage says while there is no picture on it: before choosing, or when the picture cannot be had. */
+const SCREENS = {
+  choose: {
+    title: 'Dels signes al català',
+    help: 'signifiCAT llegeix un vídeo en llengua de signes catalana i el diu en català. Si tens càmera, també ho pots fer tu.',
+    camera: 'O fes-ho tu amb la càmera',
+  },
+  'no-camera': {
+    title: 'Cal activar la càmera',
+    help: 'signifiCAT llegeix els signes amb la càmera. Permet-hi l’accés (la icona de la càmera a la barra d’adreces) i torna-ho a provar. La imatge de la càmera no surt del teu ordinador.',
+    camera: 'Torna a provar la càmera',
+  },
+  'no-video': {
+    title: 'No s’ha pogut obrir el vídeo',
+    help: 'Torna-ho a provar, o fes els signes tu amb la càmera.',
+    camera: 'O fes-ho tu amb la càmera',
+  },
 };
 
 /**
- * Lane C: "Signes → Català". The camera reads the signs (lane B's recognizer and model), ALIA-40B turns
- * the glosses into a Catalan sentence and Matxa says it aloud. Without a camera, it asks for one.
+ * Lane C: "Signes → Parla". The page reads the signs (lane B's recognizer and model), ALIA-40B turns
+ * the glosses into a Catalan sentence and Matxa says it aloud. It opens on a choice: the recorded
+ * demo video first, the visitor's own camera second; the camera is asked for only when chosen.
  */
 export function mountSigns(root: HTMLElement): () => void {
   const demo = isDemo();
   const camCanvas = el('canvas', { class: 'cam-overlay' });
   const cam = el('div', { class: 'cam signs-cam', id: 'signs-camera' }, camCanvas);
-  const recStatus = el('p', { class: 'rec-status', id: 'signs-status', role: 'status' }, 'Engegant la càmera…');
+  const recStatus = el('p', { class: 'rec-status', id: 'signs-status', role: 'status' }, '');
   const chips = el('div', { class: 'gloss-row', id: 'signs-glosses', 'aria-live': 'polite' });
-  const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, 'Signa davant la càmera i aquí sortirà en català');
+  const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, HINT_CAMERA);
   const confirmBox = el('div', { class: 'confirm', id: 'signs-confirm', hidden: true });
   const speakAgain = el('button', { type: 'button', class: 'ghost small', disabled: true }, 'Torna-ho a dir');
   const undo = el('button', { type: 'button', class: 'ghost small' }, 'Desfés');
   const clear = el('button', { type: 'button', class: 'ghost small' }, 'Esborra');
   const translateNow = el('button', { type: 'button', class: 'ghost small on' }, 'Tradueix');
-  const retry = el('button', { type: 'button', class: 'scene-action live-talk' }, 'Activa la càmera');
-  // A recorded sentence instead of the camera (lane B: web/public/sign-model/demo.mp4 and demo.json).
-  const videoButton = el('button', { type: 'button', class: 'ghost small', id: 'signs-video' }, 'Prova amb un vídeo');
-  const videoInNotice = el('button', { type: 'button', class: 'ghost' }, 'O prova amb un vídeo');
+  // A recorded sentence (lane B: web/public/sign-model/demo.mp4 and demo.json) is the first choice;
+  // the visitor's own camera, the second.
+  const videoFirst = el('button', { type: 'button', class: 'scene-action live-talk', id: 'signs-try-video' }, 'Prova amb el vídeo');
+  const cameraSecond = el('button', { type: 'button', class: 'ghost', id: 'signs-try-camera' }, SCREENS.choose.camera);
+  /** Under the signs read: the other way of trying it, once one is running. */
+  const videoButton = el('button', { type: 'button', class: 'ghost small', id: 'signs-video', hidden: true }, 'Prova amb el vídeo');
   const credits = el('p', { class: 'signs-credits', id: 'signs-credits', hidden: true });
-  const cameraNeeded = el('div', { class: 'signs-screen camera-needed', id: 'signs-no-camera', hidden: true },
-    el('div', {},
-      el('p', { class: 'said' }, 'Cal activar la càmera'),
-      el('p', { class: 'camera-help' }, 'signifiCAT llegeix els signes amb la càmera. Permet-hi l’accés (la icona de la càmera a la barra d’adreces) i torna-ho a provar. El vídeo no surt del teu ordinador.'),
-      el('div', { class: 'camera-actions' }, retry, videoInNotice)));
+  const screenTitle = el('p', { class: 'said' }, SCREENS.choose.title);
+  const screenHelp = el('p', { class: 'camera-help' }, SCREENS.choose.help);
+  const cameraNeeded = el('div', { class: 'signs-screen camera-needed', id: 'signs-start' },
+    el('div', {}, screenTitle, screenHelp, el('div', { class: 'camera-actions' }, videoFirst, cameraSecond)));
+  function showScreen(which: keyof typeof SCREENS): void {
+    screenTitle.textContent = SCREENS[which].title;
+    screenHelp.textContent = SCREENS[which].help;
+    cameraSecond.textContent = SCREENS[which].camera;
+    cameraNeeded.dataset.screen = which;
+  }
 
   let stageSection: HTMLElement;
   root.replaceChildren(
@@ -217,25 +251,44 @@ export function mountSigns(root: HTMLElement): () => void {
       drawFrame(ctx, frame, { mirror: true });
     });
   }
+  /** Nothing runs until the visitor chooses the video or the camera (or the address asks for one). */
+  let started = false;
+  let usingVideo = false;
   const offStatus = recognizer.onStatus((state, detail) => {
-    recStatus.textContent = STATUS_TEXT[state] ?? (state === 'idle' ? '' : 'Signa quan vulguis');
+    if (!started) return;
+    recStatus.textContent = (usingVideo ? VIDEO_STATUS_TEXT : STATUS_TEXT)[state] ?? '';
     recStatus.title = detail ?? state;
     recStatus.dataset.state = state;
-    cam.hidden = state === 'no-camera';
-    cameraNeeded.hidden = state !== 'no-camera';
-    if (state !== 'starting' && state !== 'no-camera') attachCamera();
+    const failed = state === 'no-camera';
+    if (failed) showScreen(usingVideo ? 'no-video' : 'no-camera');
+    cam.hidden = failed;
+    cameraNeeded.hidden = !failed;
+    // The screen offers both ways itself: no second «Prova amb el vídeo» under the signs.
+    videoButton.hidden = failed;
+    if (state !== 'starting' && !failed) attachCamera();
   });
-  recognizer.start();
-  /** Start over with the camera (null) or a recorded video: the picture on the stage changes too. */
-  let usingVideo = false;
+  /** Which picture is on the stage, in the texts around it. */
+  function showChoice(): void {
+    videoButton.hidden = false;
+    videoButton.textContent = usingVideo ? 'Fes-ho tu amb la càmera' : 'Prova amb el vídeo';
+    credits.hidden = !usingVideo;
+    if (sentence.classList.contains('hint')) sentence.textContent = usingVideo ? HINT_VIDEO : HINT_CAMERA;
+  }
+  /** Start, or start over, with the camera (null) or a recorded video: the picture on the stage changes too. */
   function restart(video: string | null): void {
     offFrame?.();
     offFrame = null;
     cam.querySelectorAll('video').forEach((v) => v.remove());
+    clearTimeout(pauseTimer);
+    pending = [];
+    render();
+    confirmBox.hidden = true;
     usingVideo = video !== null;
-    videoButton.textContent = usingVideo ? 'Torna a la càmera' : 'Prova amb un vídeo';
-    credits.hidden = !usingVideo;
-    recognizer.stop();
+    showChoice();
+    if (started) recognizer.stop();
+    started = true;
+    cam.hidden = false;
+    cameraNeeded.hidden = true;
     recognizer.useVideo(video);
     recognizer.start();
   }
@@ -256,10 +309,21 @@ export function mountSigns(root: HTMLElement): () => void {
   }
   const tryVideo = () => { void showCredits(); restart(demoVideo); };
   videoButton.addEventListener('click', () => (usingVideo ? restart(null) : tryVideo()));
-  videoInNotice.addEventListener('click', tryVideo);
-  // After the visitor allows the camera: ask for it again.
-  retry.addEventListener('click', () => restart(null));
-  if (new URLSearchParams(location.search).has('video')) { usingVideo = true; videoButton.textContent = 'Torna a la càmera'; credits.hidden = false; void showCredits(); }
+  videoFirst.addEventListener('click', tryVideo);
+  // The camera: the first time, or again after the visitor allows it.
+  cameraSecond.addEventListener('click', () => restart(null));
+  // An address that names its source (`?video=`, `?source=mock`: tests and links) starts at once.
+  const asked = new URLSearchParams(location.search);
+  if (asked.has('video') || asked.has('source')) {
+    started = true;
+    usingVideo = asked.has('video');
+    showChoice();
+    if (usingVideo) void showCredits();
+    cameraNeeded.hidden = true;
+    recognizer.start();
+  } else {
+    cam.hidden = true;
+  }
 
   return () => {
     alive = false;
