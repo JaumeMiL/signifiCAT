@@ -109,7 +109,7 @@ function attach(): void {
 recognizer.onStatus((state) => {
   notice.hidden = state !== 'no-camera';
   if (state === 'calibrating') show('Mans avall i quietes un moment', true);
-  else if (state === 'rest' && !text && !pending.length) show('Signa quan vulguis', true);
+  else if (state === 'rest' && !text && !pending.length) show('Quan vulguis, fes els signes', true);
   if (state !== 'starting' && state !== 'no-camera') attach();
 });
 
@@ -126,7 +126,7 @@ function restart(video: string | null): void {
 }
 
 writeButton.addEventListener('click', send);
-clearButton.addEventListener('click', () => { pending = []; text = ''; show('Signa davant la càmera', true); render(); });
+clearButton.addEventListener('click', () => { pending = []; text = ''; show('Fes els signes davant la càmera', true); render(); });
 videoButton.addEventListener('click', () => restart(usingVideo ? null : './sign-model/demo.mp4'));
 retry.addEventListener('click', () => restart(null));
 
