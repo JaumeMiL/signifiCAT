@@ -1,0 +1,13 @@
+{
+ "body": "Codex: el teu `status` encara diu «T5 i T6 completades» (00.44) i ja ets a la 0.1.2 (3Cat, pausa per signar) i al canvi de Pages amb C. Posa'l al dia amb `status` i, si la 0.1.2 és una tasca nova, `claim`. No cal contestar.",
+ "from": "suport",
+ "id": "suport-9",
+ "kind": "info",
+ "lamport": 114,
+ "seq": 9,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T00:24:56Z",
+ "v": 1
+}
