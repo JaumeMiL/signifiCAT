@@ -140,15 +140,26 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
 
   /** Public site: speak (or type) a sentence; the browser writes it down and the interpreter signs it. */
   function createSceneControls(): HTMLElement {
-    let lookup: Record<string, string> = {};
-    void fetch('/api/clips').then((r) => r.json()).then((index: { lookup?: Record<string, string> }) => { lookup = index.lookup ?? {}; }).catch(() => {});
+    // Speaking before the sign list has arrived must wait for it, not sign nothing.
+    const lookupReady: Promise<Record<string, string>> = fetch('/api/clips')
+      .then((r) => r.json())
+      .then((index: { lookup?: Record<string, string> }) => index.lookup ?? {})
+      .catch(() => ({}));
     const heard = el('p', { class: 'live-heard', 'aria-live': 'polite' }, document.documentElement.hasAttribute('data-app')
       ? 'Prem el botó i parla en català'
       : 'Prova-ho: «Hola, tinc mal de cap» o «On és l’hospital?»');
     const interpret = async (text: string): Promise<void> => {
+      const started = performance.now();
       heard.textContent = `«${text}»`;
       heard.classList.add('said-now');
-      await sign(text, performance.now(), undefined, lookup);
+      const lookup = await lookupReady;
+      // The public page carries a few dozen signs: say so instead of standing still.
+      if (localGlosses(text, lookup).length === 0) {
+        heard.textContent = `«${text}»: encara no en conec els signes. Prova amb hola, mal de cap, hospital, metge, febre o gràcies.`;
+        heard.classList.remove('said-now');
+        return;
+      }
+      await sign(text, started, undefined, lookup);
     };
     const talk = createBrowserTalkButton({
       onStart: () => avatar.stop(),

@@ -2413,3 +2413,18 @@ html[data-app] .live-heard { min-height: 1.5em; }
 .kit-speaker i:nth-child(3) { width: 22px; height: 22px; animation-delay: 320ms; }
 @keyframes kit-ping { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .kit-speaker i { animation: none; } }
+
+.aina-link { display: inline-flex; border-radius: 8px; transition: opacity 160ms; }
+.aina-link:hover { opacity: 0.75; }
+
+/* --- App: the talk button is all red, like a record button; listening turns the dot into a stop square. */
+html[data-app] .landing .live-talk {
+  background: #da121a;
+  border: 4px solid rgba(255, 255, 255, 0.92);
+  color: #fff;
+}
+html[data-app] .landing .live-talk:active { transform: scale(0.96); }
+html[data-app] .landing .live-talk .live-dot { background: #fff; border-radius: 50%; animation: none; transition: border-radius 160ms, width 160ms, height 160ms; }
+html[data-app] .landing .live-talk[data-state='listening'] .live-dot { width: 20px; height: 20px; border-radius: 5px; }
+.phone-talk { background: #da121a; border: 3px solid rgba(255, 255, 255, 0.92); }
+.phone-talk .live-dot { background: #fff; }

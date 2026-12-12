@@ -267,7 +267,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
       el('div', { class: 'inner footer-grid' },
         el('a', { href: '#/' }, el('img', { src: brand('significat-negre.svg'), alt: 'signifiCAT', width: 106, height: 32 })),
         el('span', {}, 'Fet a l’AINA Hack 2026 amb AINA Kit. Avatar de Microsoft Rocketbox (MIT).'),
-        el('img', { src: brand('aina-hack-fosc.svg'), alt: 'AINA Hack, 2a edició', class: 'aina-logo', width: 98, height: 50 }),
+        el('a', { class: 'aina-link', href: 'https://eurecat.org/calendari/aina-hack-2026/', target: '_blank', rel: 'noopener', 'aria-label': 'AINA Hack 2026, a Eurecat' }, el('img', { src: brand('aina-hack-fosc.svg'), alt: '', class: 'aina-logo', width: 98, height: 50 })),
       ),
     ),
   ));
