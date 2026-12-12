@@ -18,7 +18,7 @@ const speed = Math.min(10, Math.max(1, Number(params.get('speed')) || 1));
 // `tool` routes are the team's workbench: they go in a smaller group at the end of the bar.
 // The one page (#/) also answers its sections (#/com-funciona, #/extensio) and #/parla, without remounting.
 const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [
-  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/demo', '#/com-funciona', '#extensio', '#/extensio', '#/mobil', ''], mount: mountLanding },
+  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/demo', '#/com-funciona', '#/aina-kit', '#extensio', '#/extensio', '#/mobil', '#/qui-som', ''], mount: mountLanding },
   { hash: '#/conversa', label: 'Conversa', mount: (root) => {
     if (!isDemo()) return mountConversation(root);
     root.replaceChildren(el('main', { class: 'landing' },
@@ -40,7 +40,9 @@ const SECTIONS = [
   { hash: '#/extensio', label: 'Extensió' },
   { hash: '#/demo', label: 'Prova-ho' },
   { hash: '#/com-funciona', label: 'Com funciona' },
+  { hash: '#/aina-kit', label: 'AINA Kit' },
   { hash: '#/mobil', label: 'Mòbil' },
+  { hash: '#/qui-som', label: 'Qui som' },
 ];
 const home = ROUTES[0];
 
@@ -56,17 +58,22 @@ const chromeDownload = el('a', {
   hidden: true,
   'aria-label': 'Descarrega l’extensió per a Chrome',
 }, chromeIcon(16), 'Extensió');
+// Phones only (CSS): open the interpreter as an app, without the site around it.
+const appLink = el('a', { class: 'header-app', href: './?app' }, 'App');
 const nav = el('nav', { 'aria-label': 'Navegació principal' },
   homeLink, extensionLink, sceneLink, ...SECTIONS.slice(2).map(link),
   ...ROUTES.slice(1).filter((route) => !route.tool).map(link),
   el('span', { class: 'tools', 'aria-label': 'Eines de l’equip' }, ...ROUTES.filter((route) => route.tool).map(link)),
 );
+// Which links show depends on whether there is a server; keep the bar invisible (but in place) until we know.
+nav.style.visibility = 'hidden';
 const content = el('div', { class: 'content' });
 app.append(
   el('header', { class: 'top' },
     el('a', { class: 'brand', href: '#/', title: 'signifiCAT' }, el('img', { src: `${import.meta.env.BASE_URL}brand/significat-negre.svg`, alt: 'signifiCAT', width: 101, height: 30 })),
     nav,
     sourceKind === 'mock' ? el('span', { class: 'badge' }, 'Font simulada') : null,
+    appLink,
     chromeDownload,
   ),
   content,
@@ -84,6 +91,7 @@ function render(): void {
   homeLink.textContent = demo ? 'Inici' : 'Tradueix';
   extensionLink.hidden = demo;
   sceneLink.hidden = !demo;
+  nav.style.visibility = '';
   const active = section ? `#/${section}` : route.hash;
   const links = Array.from(nav.querySelectorAll('a'));
   const activeLink = links.find((a) => !a.hidden && a.getAttribute('href') === active) ?? homeLink;

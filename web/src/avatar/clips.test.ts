@@ -30,8 +30,9 @@ describe('resolve', () => {
     }
   });
 
-  it('says so when nothing can be shown', () => {
-    expect(resolve({ id: '123', label: '123' }, index)).toEqual({ kind: 'none' });
+  it('spells digits by name and says so only when nothing can be shown', () => {
+    expect(resolve({ id: '1', label: '1' }, index)).toMatchObject({ kind: 'spell', letters: ['N'] });
+    expect(resolve({ id: '?!', label: '?!' }, index)).toEqual({ kind: 'none' });
   });
 });
 

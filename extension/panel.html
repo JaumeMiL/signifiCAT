@@ -3,17 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>signifiCAT · Signes al vídeo</title>
+  <title>signifiCAT · Intèrpret</title>
 </head>
 <body>
   <main>
-    <div id="avatar" aria-label="Avatar de llengua de signes catalana"></div>
-    <section class="translation" aria-label="Traducció en LSC">
-      <p id="caption" aria-live="polite"></p>
-      <ol id="glosses" aria-label="Gloses"></ol>
-      <button id="sync" type="button" aria-pressed="false" aria-label="Fes pauses al vídeo mentre l’avatar signa">Pausa per signar</button>
+    <div id="avatar" aria-label="Intèrpret virtual de llengua de signes catalana"></div>
+    <section class="controls" aria-label="Controls de l’intèrpret">
+      <button id="sync" type="button" aria-pressed="false" aria-label="Fes pauses al vídeo mentre l’intèrpret interpreta">Pausa per interpretar</button>
       <p id="skipped" role="status" hidden></p>
-      <p id="status" role="status">Connectant amb la pestanya…</p>
+      <p id="status" role="status"></p>
     </section>
   </main>
   <script type="module" src="./panel.ts"></script>

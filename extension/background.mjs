@@ -1,4 +1,6 @@
-import { captionGapMs, captionsWaitMs, nativeTrackWaitMs, cleanText, createCaptionReader, preferences, supportedPage } from './core.mjs';
+import { captionGapMs, captionsWaitMs, nativeTrackWaitMs, cleanText, createCaptionReader, preferences, sentences, supportedPage } from './core.mjs';
+
+const MENU_ID = 'significat-interpret';
 
 const sessions = new Map();
 let offscreenOpening;
@@ -27,7 +29,7 @@ function cue(session, text, source, timestamp) {
   session.cadence = cadence;
   const message = { kind: 'cue', text, source, timestamp, cadence, videoRate: session.rate };
   if (session.panel) panel(session, message);
-  else session.pending = message;
+  else session.pending.push(message);
 }
 
 async function ensureOffscreen() {
@@ -87,10 +89,11 @@ async function startAudio(session) {
 }
 
 function videoUpdate(session, message) {
+  if (session.source === 'text') return;
   const now = Date.now();
   if (message.reset) {
     session.reader.reset();
-    session.pending = null;
+    session.pending = [];
     session.playingSince = 0;
     session.captionsAt = 0;
     session.lastCueAt = 0;
@@ -136,9 +139,9 @@ export async function activate(tab, input) {
   const existing = sessions.get(tab.id);
   if (existing) { stop(existing); return false; }
   const session = {
-    id: tab.id, source: preferences({ source: input }).source, playingSince: 0, captionsAt: 0,
-    lastCueAt: 0, cadence: 2300, rate: 1, audioTried: false, panel: null, pending: null,
-    hold: false, status: { kind: 'status', text: 'Buscant el vídeo…', mode: '' },
+    id: tab.id, source: input === 'text' ? 'text' : preferences({ source: input }).source, playingSince: 0, captionsAt: 0,
+    lastCueAt: 0, cadence: 2300, rate: 1, audioTried: false, panel: null, pending: [],
+    hold: false, status: { kind: 'status', text: '', mode: '' },
   };
   session.reader = createCaptionReader((text, timestamp) => cue(session, text, 'captions', timestamp));
   sessions.set(tab.id, session);
@@ -179,10 +182,7 @@ chrome.runtime.onConnect.addListener(port => {
   if (!session) { port.disconnect(); return; }
   session.panel = port;
   port.postMessage(session.status);
-  if (session.pending) {
-    port.postMessage(session.pending);
-    session.pending = null;
-  }
+  for (const message of session.pending.splice(0)) port.postMessage(message);
   port.onMessage.addListener(message => {
     if (session.panel === port && message?.kind === 'hold' && typeof message.hold === 'boolean') {
       holdVideo(session, message.hold);
@@ -225,6 +225,31 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (!session) return;
   if (message.kind === 'pont-close') { stop(session); return; }
   if (message.kind === 'pont-video') videoUpdate(session, message);
+});
+
+// Mode Accessibilitat Web: select any text, right-click, «Interpreta en LSC».
+chrome.runtime.onInstalled?.addListener(() => {
+  chrome.contextMenus.create({ id: MENU_ID, title: 'Interpreta en LSC', contexts: ['selection'] }, () => void chrome.runtime.lastError);
+});
+
+chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId !== MENU_ID || !tab?.id) return;
+  const parts = sentences(info.selectionText);
+  if (!parts.length) return;
+  let session = sessions.get(tab.id);
+  if (session && session.source !== 'text') { stop(session); session = undefined; }
+  if (!session) {
+    try {
+      if (!await activate(tab, 'text')) return;
+    } catch {
+      return;
+    }
+    session = sessions.get(tab.id);
+  }
+  if (!session) return;
+  session.lastCueAt = 0;
+  const now = Date.now();
+  parts.forEach((text, i) => cue(session, text, 'text', now + i));
 });
 
 chrome.tabs.onRemoved.addListener(id => { const session = sessions.get(id); if (session) stop(session); });

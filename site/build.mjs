@@ -19,6 +19,13 @@ const lookup = Object.fromEntries([...new Set(lines.flatMap(line => line.glosses
   if (!ref) throw new Error(`El catàleg no conté la glossa ${label}.`);
   return [label, ref];
 }));
+// The live demo (web/src/conversation/local-gloss.ts) can sign every clip whose licence lets the page carry it.
+if (unified) {
+  for (const [label, ref] of Object.entries(catalog.lookup)) {
+    const clip = JSON.parse(await readFile(resolve(clips, ref + '.json'), 'utf8'));
+    if (clip.licence?.startsWith('CC BY ') && clip.attribution) lookup[label] = ref;
+  }
+}
 const refs = new Set(Object.values(lookup));
 
 await build({

@@ -31,14 +31,21 @@ export function trimLiveQueue(queue, now = Date.now()) {
   return skipped;
 }
 
+/** Any ordinary web page: the extension works on every site with a video, and on any text you select. */
 export function supportedPage(url) {
   try {
     const { protocol, hostname } = new URL(url);
-    return protocol === 'https:' && ['youtube.com', 'tiktok.com', '3cat.cat'].some(domain =>
-      hostname === domain || hostname.endsWith(`.${domain}`));
+    return ['https:', 'http:'].includes(protocol) && Boolean(hostname) && hostname !== 'chrome.google.com'
+      && hostname !== 'chromewebstore.google.com';
   } catch {
     return false;
   }
+}
+
+/** Selected text, cut into sentences the interpreter can sign one after another. */
+export function sentences(value) {
+  const text = typeof value === 'string' ? value.replace(/\s+/gu, ' ').trim().slice(0, 4000) : '';
+  return (text.match(/[^.!?;:]+[.!?;:]*/gu) ?? []).map(part => part.trim()).filter(part => /\p{L}/u.test(part));
 }
 
 export function cleanText(value) {

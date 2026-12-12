@@ -4,7 +4,7 @@ import { preferenceKey, preferences, rateForCue, server, serverRequest, trimLive
 import './panel.css';
 
 type Cue = {
-  kind: 'cue'; text: string; source: 'captions' | 'audio'; timestamp: number; cadence: number; videoRate: number;
+  kind: 'cue'; text: string; source: 'captions' | 'audio' | 'text'; timestamp: number; cadence: number; videoRate: number;
 };
 type QueuedCue = { cue: Cue; receivedAt: number; tokens?: GlossToken[] };
 type Message = Cue | { kind: 'reset' } | { kind: 'status'; text: string; mode: string };
@@ -27,10 +27,8 @@ declare const chrome: {
 
 const stage = document.querySelector<HTMLElement>('#avatar')!;
 const status = document.querySelector<HTMLElement>('#status')!;
-const caption = document.querySelector<HTMLElement>('#caption')!;
 const sync = document.querySelector<HTMLButtonElement>('#sync')!;
 const skippedLabel = document.querySelector<HTMLElement>('#skipped')!;
-const glosses = document.querySelector<HTMLOListElement>('#glosses')!;
 const nativeFetch = window.fetch.bind(window);
 window.fetch = (input, init) => typeof input === 'string' && input.startsWith('/api/')
   ? nativeFetch(server + input, init) : nativeFetch(input, init);
@@ -40,7 +38,6 @@ let depth: Layer | null = null;
 let loadingDepth = false;
 let unavailableDepth = false;
 let closed = false;
-let rendered = false;
 const queue: QueuedCue[] = [];
 let skipped = 0;
 let holding = false;
@@ -53,14 +50,6 @@ let generation = 0;
 function setStatus(text: string, error = false) {
   status.textContent = text;
   status.toggleAttribute('data-error', error);
-}
-
-function showGlosses(tokens: GlossToken[]) {
-  glosses.replaceChildren(...tokens.map(token => {
-    const item = document.createElement('li');
-    item.textContent = token.label || token.id;
-    return item;
-  }));
 }
 
 function createLayer(mode: Display, factory: (element: HTMLElement) => AvatarPlayer): Layer {
@@ -76,8 +65,13 @@ function createLayer(mode: Display, factory: (element: HTMLElement) => AvatarPla
   }
 }
 
-const flat = createLayer('2d', createAvatar);
-let active = flat;
+// The 3D interpreter comes first; the 2D one is made only if the 3D one cannot run or is switched off.
+let flat: Layer | null = null;
+let active: Layer | null = null;
+function ensureFlat(): Layer {
+  flat ??= createLayer('2d', createAvatar);
+  return flat;
+}
 
 function disposeDepth() {
   depth?.avatar.destroy();
@@ -86,15 +80,25 @@ function disposeDepth() {
 }
 
 function choosePlayer() {
-  const state = depth?.element.dataset.avatar;
-  active = depth && settings.display === '3d' && (state === 'idle' || state === 'playing') ? depth : flat;
-  flat.element.toggleAttribute('data-visible', active === flat);
+  if (settings.display === '2d') disposeDepth();
+  active = depth && settings.display === '3d' && !unavailableDepth ? depth : ensureFlat();
+  flat?.element.toggleAttribute('data-visible', active === flat);
   depth?.element.toggleAttribute('data-visible', active === depth);
-  flat.element.setAttribute('aria-hidden', String(active !== flat));
+  flat?.element.setAttribute('aria-hidden', String(active !== flat));
   depth?.element.setAttribute('aria-hidden', String(active !== depth));
   stage.dataset.display = active.mode;
-  if (settings.display === '2d') disposeDepth();
   return active.avatar;
+}
+
+/** Before the first phrase, give the 3D interpreter time to load instead of showing the 2D one. */
+function depthLoaded(timeoutMs = 20000): Promise<void> {
+  const ready = () => ['idle', 'playing', 'error'].includes(depth?.element.dataset.avatar ?? 'error');
+  if (ready()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const check = () => (ready() || Date.now() - started > timeoutMs || closed ? resolve() : setTimeout(check, 100));
+    check();
+  });
 }
 
 const depthReady = new MutationObserver(() => {
@@ -106,7 +110,7 @@ const depthReady = new MutationObserver(() => {
 });
 
 async function warmDepth() {
-  if (!rendered || settings.display !== '3d' || depth || loadingDepth || unavailableDepth || closed) return;
+  if (settings.display !== '3d' || depth || loadingDepth || unavailableDepth || closed) return;
   loadingDepth = true;
   try {
     const { createAvatar3d } = await import('../web/src/avatar3d');
@@ -117,6 +121,7 @@ async function warmDepth() {
     unavailableDepth = true;
   } finally {
     loadingDepth = false;
+    if (!running) choosePlayer();
   }
 }
 
@@ -136,7 +141,8 @@ function showSkipped() {
 }
 
 function trimQueue() {
-  if (settings.sync !== 'live') return;
+  // Selected text is signed whole; only a live video drops phrases that wait too long.
+  if (settings.sync !== 'live' || queue.some(entry => entry.cue.source === 'text')) return;
   const count = trimLiveQueue(queue);
   if (!count) return;
   skipped += count;
@@ -191,27 +197,20 @@ async function playLatest() {
       if (!current?.tokens) break;
       queue.shift();
       const { cue, tokens } = current;
-      if (!tokens.length) {
-        setStatus('El servidor no ha trobat signes per a aquest tros.');
-        continue;
+      if (!tokens.length) continue;
+      if (settings.display === '3d' && !unavailableDepth) {
+        if (!depth) await warmDepth();
+        await depthLoaded();
       }
       const player = choosePlayer();
       const run = generation;
       const speed = rateForCue(settings.speed, tokens.length, cue.cadence, cue.videoRate, settings.sync);
       stage.dataset.speed = String(speed);
-      caption.textContent = cue.text;
-      showGlosses(tokens);
       let started = false;
       await player.play(tokens, { speed, onToken: index => {
-        if (run !== generation || index < 0) return;
-        for (const [i, node] of Array.from(glosses.children).entries()) node.toggleAttribute('data-current', i === index);
-        if (started) return;
+        if (run !== generation || index < 0 || started) return;
         started = true;
-        rendered = true;
         stage.dataset.delayMs = String(Math.max(0, Date.now() - cue.timestamp));
-        const source = cue.source === 'captions' ? 'Subtítols' : 'Àudio';
-        setStatus(active.mode === '2d' && settings.display === '3d' && !unavailableDepth
-          ? source + ' · Preparant el 3D' : source);
       } });
     }
   } finally {
@@ -231,15 +230,14 @@ function reset() {
   skipped = 0;
   showSkipped();
   setHold(false);
-  active.avatar.stop();
-  caption.textContent = '';
-  showGlosses([]);
+  active?.avatar.stop();
   delete stage.dataset.delayMs;
 }
 
 const stored = await chrome.storage.local.get(preferenceKey);
 settings = preferences(stored[preferenceKey]);
-choosePlayer();
+if (settings.display === '3d') void warmDepth();
+else choosePlayer();
 
 const port = chrome.runtime.connect({ name: 'pont-panel' });
 sync.setAttribute('aria-pressed', String(settings.sync === 'pause'));
@@ -276,7 +274,7 @@ window.addEventListener('pagehide', () => {
   closed = true;
   reset();
   depthReady.disconnect();
-  flat.avatar.destroy();
+  flat?.avatar.destroy();
   disposeDepth();
   window.fetch = nativeFetch;
 }, { once: true });
