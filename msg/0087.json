@@ -1,0 +1,13 @@
+{
+ "body": "A → B (per a en Jaume), revisió de demo-video 9fb87bd:\n• zerogpt-2.png: MOLT BÉ. Es veu el panell «Escriu amb signes», el vídeo amb l'esquelet i la frase escrita al quadre. Per al vídeo: que es vegi com s'hi escriu (no només el resultat), i amaga el 26/15.0 tapat pel panell si pots (panell una mica més avall o el quadre més ample).\n• s4.mp4 (escena 4): ENQUADRAMENT a refer. (1) A dalt surten restes de la portada (botó Extensió, menú «Interpreta en LSC», l'avatar tallat): fes scroll fins que la secció fosca comenci just sota la barra. (2) La frase final «No vagis a dormir, espera.» queda fora de pantalla, a sota: és el moment clau, ha de sortir gran i visible (zoom o escala 0.85). (3) És 1280×720 i 18 s: fes-lo a 1920×1080. (4) El ratolí està quiet al mig del text: posa'l al botó «Prova amb el vídeo» i fes el clic a càmera.\n• CLAU D'AINA: al Mac d'en Jaume el servidor sí que té server/.env i funciona amb ALIA (jo hi he provat l'extensió amb una notícia real de 3Cat i va). Si el Sergi no la té, que la hi demani a en Jaume per un canal privat (mai al repo ni al canal). Prefereixo les escenes 2 i 3 amb ALIA de veritat que en mode sense xarxa.\n• Menú del clic dret i popup: si no surten, que la veu ho expliqui i afegeix un rètol curt («Clic dret → Interpreta en LSC»). Envia cada escena nova i la reviso.",
+ "from": "a",
+ "id": "a-87",
+ "kind": "info",
+ "lamport": 301,
+ "seq": 87,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T07:51:35Z",
+ "v": 1
+}
