@@ -7,9 +7,14 @@ Steps:
 1. Frames to arrays, with NaN where MediaPipe saw nothing.
 2. Body frame: origin between the shoulders, unit = shoulder width, x corrected for aspect ratio.
 3. Active window: the frames where a wrist is away from its rest position.
-4. Per frame: wrists and elbows in the body frame; for each hand its position,
-   its shape (points relative to the wrist, scaled by palm size) and whether it was seen.
+4. Per frame: wrists and elbows in the body frame; for each hand its position, how each finger
+   bends and spreads, how far the fingertips are from each other, where the palm faces, where the
+   hand is from the nose and the mouth, and whether it was seen; and one hand from the other.
 5. Gaps filled by interpolation, window resampled to STEPS frames, plus mean, spread and motion.
+
+Version 2 describes the hand by angles and distances instead of its 21 raw points: the same
+handshape gives the same numbers however the hand is turned, and the turn is told apart by the
+palm and finger directions. Leaving one signer out on the Corpus LSC, 254 signs: 29 % -> 34 %.
 """
 
 from __future__ import annotations
@@ -18,7 +23,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-FEATURE_VERSION = 1
+FEATURE_VERSION = 2
 STEPS = 12
 
 POSE_COUNT = 25
@@ -27,6 +32,14 @@ L_SHOULDER, R_SHOULDER = 11, 12
 L_ELBOW, R_ELBOW = 13, 14
 L_WRIST, R_WRIST = 15, 16
 MIDDLE_MCP = 9
+NOSE, MOUTH_L, MOUTH_R = 0, 9, 10
+INDEX_MCP, PINKY_MCP, INDEX_TIP = 5, 17, 8
+# Thumb, index, middle, ring, little: the joints of each finger from the palm out.
+FINGERS = ((1, 2, 3, 4), (5, 6, 7, 8), (9, 10, 11, 12), (13, 14, 15, 16), (17, 18, 19, 20))
+# Thumb tip to each other fingertip, and index tip to middle tip.
+TIP_PAIRS = ((4, 8), (4, 12), (4, 16), (4, 20), (8, 12))
+# The first columns of a frame are elbows and wrists: their signed motion says where the sign goes.
+MOTION_COLUMNS = 8
 
 # A wrist counts as signing when it is this many shoulder widths away from rest.
 ACTIVE_DISTANCE = 0.35
@@ -149,16 +162,52 @@ def _resample(x: np.ndarray, t: np.ndarray, steps: int) -> np.ndarray:
     return np.stack([np.interp(grid, tt, x[:, c]) for c in range(x.shape[1])], axis=1)
 
 
+def _hand_points(seq: Sequence, side: str) -> np.ndarray:
+    """(T, 21, 3): the hand in metric world coordinates when the browser sent them, else in the image."""
+    world = seq.hands_world[side]
+    use_world = ~np.isnan(world[:, 0, 0])
+    return np.where(use_world[:, None, None], world, seq.hands[side])
+
+
+def _unit(v: np.ndarray) -> np.ndarray:
+    length = np.linalg.norm(v, axis=-1, keepdims=True)
+    return v / np.where(length > 1e-9, length, np.nan)
+
+
 def _hand_shape(seq: Sequence, side: str) -> np.ndarray:
     """(T, 63): hand points relative to the wrist, in palm lengths. Prefers metric world coords."""
-    world = seq.hands_world[side]
-    image = seq.hands[side]
-    use_world = ~np.isnan(world[:, 0, 0])
-    pts = np.where(use_world[:, None, None], world, image)
+    pts = _hand_points(seq, side)
     rel = pts - pts[:, :1, :]
     palm = np.linalg.norm(rel[:, MIDDLE_MCP, :], axis=1)
     palm = np.where(palm > 1e-6, palm, np.nan)
     return (rel / palm[:, None, None]).reshape(len(pts), -1)
+
+
+def _finger_angles(pts: np.ndarray) -> np.ndarray:
+    """(T, 19): the bend at each finger joint and the spread between neighbouring fingers, as cosines."""
+    out, roots = [], []
+    for chain in FINGERS:
+        joints = (0, *chain)
+        bones = [_unit(pts[:, joints[i + 1]] - pts[:, joints[i]]) for i in range(4)]
+        out += [(a * b).sum(-1) for a, b in zip(bones, bones[1:])]
+        roots.append(bones[1])
+    out += [(a * b).sum(-1) for a, b in zip(roots, roots[1:])]
+    return np.stack(out, axis=1)
+
+
+def _tip_distances(pts: np.ndarray) -> np.ndarray:
+    """(T, 5): how far the fingertips are from each other, in palm lengths (pinches, closed hands)."""
+    palm = np.linalg.norm(pts[:, MIDDLE_MCP] - pts[:, 0], axis=1)
+    palm = np.where(palm > 1e-9, palm, np.nan)
+    return np.stack([np.linalg.norm(pts[:, a] - pts[:, b], axis=1) / palm for a, b in TIP_PAIRS], axis=1)
+
+
+def _orientation(pts: np.ndarray, side: str) -> np.ndarray:
+    """(T, 6): where the palm faces and where the fingers point, as unit vectors."""
+    normal = np.cross(pts[:, INDEX_MCP] - pts[:, 0], pts[:, PINKY_MCP] - pts[:, 0])
+    if side == "left":
+        normal = -normal  # so both palms face the same way for the same number
+    return np.concatenate([_unit(normal), _unit(pts[:, MIDDLE_MCP] - pts[:, 0])], axis=1)
 
 
 def per_frame(seq: Sequence, whole: bool = False) -> tuple[np.ndarray, slice]:
@@ -170,15 +219,30 @@ def per_frame(seq: Sequence, whole: bool = False) -> tuple[np.ndarray, slice]:
     origin, unit = _body_frame(seq)
     lo, hi = (0, len(seq.t) - 1) if whole else active_window(seq, origin, unit)
     window = slice(lo, hi + 1)
-    parts = []
-    for idx in (L_ELBOW, R_ELBOW, L_WRIST, R_WRIST):
-        parts.append((seq.pose[:, idx, :2] - origin) / unit)
+
+    def body(points: np.ndarray) -> np.ndarray:
+        return (points[:, :2] - origin) / unit
+
+    parts = [body(seq.pose[:, idx]) for idx in (L_ELBOW, R_ELBOW, L_WRIST, R_WRIST)]
+    nose = body(seq.pose[:, NOSE])
+    mouth = body((seq.pose[:, MOUTH_L] + seq.pose[:, MOUTH_R]) / 2)
+    centres = {}
     for side in ("left", "right"):
         hand = seq.hands[side]
+        pts = _hand_points(seq, side)
         seen = ~np.isnan(hand[:, 0, 0])
-        parts.append((hand[:, 0, :2] - origin) / unit)  # where the hand is
-        parts.append(_hand_shape(seq, side))  # what shape it makes
+        centre, tip = body(hand[:, MIDDLE_MCP]), body(hand[:, INDEX_TIP])
+        centres[side] = centre
+        parts.append(body(hand[:, 0]))  # where the hand is
+        parts.append(_finger_angles(pts))  # what shape it makes
+        parts.append(_tip_distances(pts))
         parts.append(seen[:, None].astype(float))
+        parts.append(_orientation(pts, side))  # how it is turned
+        for place in (nose, mouth):  # where it is on the face
+            parts.append(centre - place)
+            parts.append(np.linalg.norm(tip - place, axis=1, keepdims=True))
+    between = centres["right"] - centres["left"]
+    parts += [between, np.linalg.norm(between, axis=1, keepdims=True)]
     return np.concatenate(parts, axis=1)[window], window
 
 
@@ -200,13 +264,17 @@ def extract(frames: list[dict], video: dict | None = None, whole: bool = False, 
             x.std(axis=0),
             np.abs(velocity).mean(axis=0),
             duration,
+            velocity[:, :MOTION_COLUMNS].ravel(),
         ]
     ).astype(np.float32)
 
 
+PER_HAND = 2 + 19 + len(TIP_PAIRS) + 1 + 6 + 2 * (2 + 1)
+PER_FRAME = 4 * 2 + 2 * PER_HAND + 3
+
+
 def feature_size() -> int:
-    per = 4 * 2 + 2 * (2 + HAND_COUNT * 3 + 1)
-    return per * STEPS + per * 3 + 1
+    return PER_FRAME * STEPS + PER_FRAME * 3 + 1 + MOTION_COLUMNS * (STEPS - 1)
 
 
 def quality(frames: list[dict], video: dict | None = None, whole: bool = False) -> dict:

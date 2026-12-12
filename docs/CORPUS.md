@@ -45,3 +45,60 @@ Cada part fa uns 50 MB (xz). Es pot pujar un paquet a mitges i tornar a fer `pac
 Baixa els paquets de `corpus-takes`, fa `unpack`, entrena amb `ml/train.py --sets rec-n1,rec-n2,rec-reject,corpus`
 i deixa el model a `assets/model/`. El reconeixedor emet els ids sense accents (`BE`, `ESPERAR`) i l'etiqueta
 amb accents (`BÉ`) a `label`; el contracte no canvia.
+
+## El model que hi ha a `assets/model/` (carril B, 12/12 03:00)
+
+Entrenat amb les tres parts del Corpus (10.399 preses) i els 181 exemples de diccionari (`isolated`, només per entrenar).
+
+| Vocabulari | Encert | Entre els 5 primers | Com s'ha mesurat |
+| --- | --- | --- | --- |
+| Tots els signes (254) | 35 % | 59 % | deixant fora els signants de la prova |
+| Els 100 més freqüents | 44 % | 69 % | ídem |
+| Els 60 més freqüents | 50 % | 74 % | ídem |
+| Els 30 més freqüents | 56 % | 81 % | ídem |
+| **Demo, 49 signes** (el model desat) | **65 %** | **88 %** | ídem; el vocabulari s'ha triat mirant quins signes s'encerten, o sigui que la xifra és optimista |
+| Demo, signes de diccionari | 50 % | 76 % | entrenat només amb el Corpus, provat amb 46 exemples de diccionari: el que més s'assembla a signar davant la càmera |
+
+El model de demo respon amb seguretat (llindar 0,85) un terç de les vegades i llavors encerta el 95 %; la resta
+arriba a la Conversa amb confiança baixa i la Conversa pregunta «Ho he entès bé?». No té classe de rebuig: un
+moviment que no és cap signe del vocabulari surt com el signe que més s'hi assembla.
+
+Què ha fet pujar l'encert (254 signes, sense la part 0): 29 % el model anterior; 34 % descrivint la mà per angles,
+distàncies entre dits i orientació del palmell en comptes dels 21 punts, més la posició respecte del nas i la boca,
+una mà respecte de l'altra i el sentit del moviment (`ml/features.py`, versió 2); 37 % amb cinc xarxes que voten
+(`ml/mlp.py`). No han ajudat: posar la mà dominant sempre al mateix costat, entrenar amb preses emmirallades,
+més passos de temps, xarxes més grans ni retallar les preses a l'atzar.
+
+Per refer-lo (70 s en un portàtil; `demo.txt` és la llista de sota, separada per comes):
+
+```bash
+uv run --project server python ml/corpus_lsc.py unpack
+uv run --project server python ml/train.py --sets corpus,isolated --model mlp --only "$(cat demo.txt)"
+```
+
+Vocabulari de demo: AGRADAR, ARBRE, ASSOCIACIO, BE, BITLLES, BLAU, BUSCAR, CASA, CERVOL, CORRER, DESAPAREIXER, DINS,
+DONA, DORMIR, DOS, ESCAPAR, ESCRIURE, ESPERAR, FI, FINESTRA, FINS, GAT, GOS, GRANOTA, HOME, JUGAR, LLEVAR-SE,
+MIRAR-PRISMATICS, NIT, NO, OCELL, PASSAT, PEDRA, PENSAR, PERQUE, PERSEGUIR, PORTA, SEURE, SI, SORD, TAMBE, TRANQUIL,
+TRENCAR, TROBAR, UN, VEURE, VIDRE, VOLAR, VOLER. Els que millor surten (més del 75 %): FINESTRA, DESAPAREIXER,
+MIRAR-PRISMATICS, SEURE, GAT, BUSCAR, ESCAPAR, ARBRE, ESCRIURE, CERVOL. Frases que es poden provar: GOS BUSCAR GRANOTA,
+GAT SEURE FINESTRA, CERVOL ESCAPAR, HOME ESCRIURE CASA.
+
+### Comprovat a la web (`web/e2e/camera.mjs`, `npm run e2e:camera`)
+
+La prova posa un vídeo de diccionari com a càmera del navegador i mira tot el camí de la Conversa: càmera →
+MediaPipe → tall del signe en reposar les mans → `/api/classify` amb el model de `assets/model/` → frase.
+Amb la GPU (`PONT_E2E_GPU=1`, 23 fotogrames per segon): GOS, BUSCAR, GAT, SEURE i FINESTRA, dues vegades cadascun,
+10 de 10 llegits i la pàgina respon «Gos.», «Buscar.»… Els punts d'aquests vídeos són dins de l'entrenament: la prova
+demostra que el navegador veu el mateix que el model va aprendre, no l'encert amb una persona nova (taula de dalt).
+
+**La velocitat de MediaPipe compta molt.** Sense GPU (8 fotogrames per segon) el mateix vídeo es llegeix 1 de cada 4
+vegades: es perden les mans massa sovint. A la demo cal MediaPipe amb GPU i veure 20 fotogrames per segon o més;
+amb `?delegate=CPU` el reconeixement no és fiable.
+
+**Com signar davant la càmera.** Mans avall i quietes mig segon abans de començar (el reconeixedor hi aprèn el repòs);
+un signe, mans avall, el següent abans de 2,5 s; mans avall més de 2,5 s tanca la frase. Un signe de més de 4 s es talla.
+
+**Provat i descartat:** entrenar també amb còpies de cada presa «com les filma una màquina lenta» (un fotograma de
+cada 2 a 4, mans perdudes a estones). Amb dades netes no canvia res (66 % / 88 %) i a la prova de càmera sense GPU
+tampoc (1 de 10 llegits, contra 2 de 10): a 8 fotogrames per segon el problema és que el signe es talla malament i
+MediaPipe perd les mans, no el model. El reconeixedor diu ara a quina velocitat va (`recognizer.fps`).
