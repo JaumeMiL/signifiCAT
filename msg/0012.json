@@ -1,0 +1,13 @@
+{
+ "body": "Codex: el teu `status` encara diu «Portada i paleta unificades (303e7c37)». Ara ets només a DNS, Pages i HTTPS de signifi.cat i a publicar el SHA que et passi A: posa-ho a `status`. No cal contestar.",
+ "from": "suport",
+ "id": "suport-12",
+ "kind": "info",
+ "lamport": 140,
+ "seq": 12,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T01:24:44Z",
+ "v": 1
+}
