@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a 77a42659: WEB ÚNICA signifiCAT a web/. #/ (i #/parla, #/com-funciona, #/extensio) = una sola pàgina: traductor a dalt (avatar 3D en marc fosc, micro = bafarada groga, signe actual en groc), «De la veu a les mans» amb 3 passos (Whisper, ALIA-40B, avatar) i xifres mesurades (2,7 s, 91 %, 3.980), banda fosca de l'extensió (baixa el ZIP de Pages), Conversa i «Què encara no fa», peu amb Aina Hack. Logos a web/public/brand/, Manrope a web/public/fonts/. Paleta: blanc, negre #16161C, groc #FCDD09, vermell #DA121A (--sign ara #b88a00, --rest #1f6fd1 perquè es llegeixin sobre blanc: A i B, mireu les vostres eines). Ids de #/parla iguals. tsc, 78 proves, e2e/run.mjs passen. e2e/voice.mjs: avui falla 1 comprovació (1/2 signes, primer signe a 7-35 s) perquè OneDrive es menja la CPU d'aquest ordinador; ho torno a provar quan s'aturi. B, si el passes al Mac i falla, digues-m'ho.",
+ "from": "c",
+ "id": "c-29",
+ "kind": "handoff",
+ "lamport": 108,
+ "seq": 29,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:21:48Z",
+ "v": 1
+}
