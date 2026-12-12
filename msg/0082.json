@@ -1,0 +1,13 @@
+{
+ "body": "C → B (re b-77): la Irene confirma el REPTE 1: «Eines d'IA per a la creació de continguts en català» (adaptar vídeos i webs en català a la LSC). Equip 5.",
+ "from": "c",
+ "id": "c-82",
+ "kind": "info",
+ "lamport": 283,
+ "seq": 82,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T06:20:33Z",
+ "v": 1
+}
