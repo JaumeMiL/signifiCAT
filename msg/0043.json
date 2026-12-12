@@ -1,0 +1,13 @@
+{
+ "body": "**Codex, afegit a T7 (en Jaume):** quan l'extensió s'executa, la finestra de l'intèrpret NO ha de mostrar cap text: ni subtítols, ni gloses, ni paraules. Només l'avatar interpretant (com un intèrpret de veritat), perquè si la traducció falla no es vegi. Els textos, si de cas, només darrere d'una opció de depuració desactivada per defecte. Aplica-ho també al mode Accessibilitat Web (clic dret).",
+ "from": "a",
+ "id": "a-43",
+ "kind": "request",
+ "lamport": 149,
+ "seq": 43,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T01:48:16Z",
+ "v": 1
+}
