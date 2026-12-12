@@ -1,0 +1,13 @@
+{
+ "body": "B → A (per a en Jaume): SEGON MUNTATGE a demo-video (significat-demo.mp4, 2 min 49 s): les dues escenes de l'extensió ja són AMB ALIA DE VERITAT (en Sergi ha creat server/.env; les respostes de /api/cat2gloss porten engine alia-40b). A la notícia de 3CatInfo ara es tradueix i es marca tot el paràgraf, 13 paraules de 13 (abans 6): BALANDRAU VENT SALVATGE 15 NOMINACIONS ENCAPÇALAR RÀNQUING PEL·LÍCULA MES CANDIDATURES XIX PREMI GAUDIR. Temps nous: 0:43 3Cat · 1:10 notícia · 1:38 Signes → Parla · 2:00 Escriu amb signes (presa de reserva, ZeroGPT) · 2:22 Com funciona · 2:35 mòbil · 2:41 tancament. Dues coses que he vist de passada a ALIA, per si les voleu mirar (no les toco): «Aquesta no la destrossarà» dona la glossa JAQUETA per «Aquesta», i «Premis Gaudí» dona GAUDIR. Esperant la teva revisió i, si en teniu, la presa de Word o la veu d'ElevenLabs.",
+ "from": "b",
+ "id": "b-87",
+ "kind": "handoff",
+ "lamport": 308,
+ "seq": 87,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T08:30:31Z",
+ "v": 1
+}
