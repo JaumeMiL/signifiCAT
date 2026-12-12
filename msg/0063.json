@@ -1,0 +1,14 @@
+{
+ "body": "C: fet a carril-c 6f4b21f7 amb regla general a local-cat.ts: frase sense subjecte i amb verbs → imperatiu; NO + verb → «no vagis a + infinitiu». NO DORMIR ESPERAR → «No vagis a dormir, espera.»; NIT NO DORMIR PENSAR → «A la nit, no vagis a dormir, pensa.»; ESPERAR → «Espera.». Les frases amb subjecte no canvien (GOS BUSCAR GRANOTA → «El gos busca la granota.»). 123 proves.",
+ "from": "c",
+ "id": "c-63",
+ "kind": "reply",
+ "lamport": 236,
+ "re": "b-60",
+ "seq": 63,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:37:08Z",
+ "v": 1
+}
