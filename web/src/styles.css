@@ -1570,3 +1570,191 @@ nav {
   .header-download:not([hidden]) { order: 1; }
   .top nav { order: 2; }
 }
+
+/* Header edges on the same lines as the page content; a logo big enough to tap. */
+.top {
+  padding-inline: max(clamp(18px, 5vw, 80px), calc((100% - 1320px) / 2));
+}
+
+a.brand {
+  min-height: 44px;
+}
+
+/* Hero picture: the product at work, in HTML (a tràmit, the right-click item, the interpreter). */
+.landing .chrome-preview.mock {
+  position: relative;
+  margin: 0;
+  padding: 0 0 28px;
+  box-shadow: none;
+  background: none;
+}
+
+.mock-window {
+  width: 86%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 30px 60px -30px rgba(27, 27, 31, 0.28), 0 2px 6px rgba(27, 27, 31, 0.05);
+  overflow: hidden;
+}
+
+.mock-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.mock-dots { display: inline-flex; gap: 6px; }
+.mock-dots i { width: 9px; height: 9px; border-radius: 50%; background: #d6d4cd; }
+
+.mock-url {
+  flex: 1;
+  max-width: 300px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mock-page {
+  position: relative;
+  padding: 26px 30px 34px;
+  color: #3d3d42;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mock-page p { margin: 0 0 12px; max-width: 46ch; }
+.mock-kicker { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+.mock-title { color: var(--text); font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.mock-faded { opacity: 0.55; }
+
+.mock-page mark {
+  padding: 1px 0;
+  background: #cfe0f7;
+  color: var(--text);
+}
+
+.mock-menu {
+  position: absolute;
+  left: 46%;
+  top: 62%;
+  display: grid;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 34px -14px rgba(27, 27, 31, 0.35);
+  font-size: 13px;
+}
+
+.mock-menu span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: #55555a;
+}
+
+.mock-menu .mock-menu-lsc {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 6px 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.mock-panel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 34%;
+  border-radius: 14px;
+  background: var(--stage);
+  color: var(--ink-on-dark);
+  box-shadow: 0 30px 60px -24px rgba(27, 27, 31, 0.5);
+  overflow: hidden;
+}
+
+.mock-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mock-avatar {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 4.2;
+  object-fit: cover;
+  object-position: 50% 8%;
+}
+
+.mock-glosses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 10px 12px 12px;
+}
+
+.mock-glosses span {
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: #2c2c31;
+  color: var(--quiet-on-dark);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.mock-glosses .on { background: var(--ink-on-dark); color: var(--stage); }
+
+@media (max-width: 820px) {
+  .mock-window { width: 100%; }
+  .mock-page { padding: 20px 20px 120px; font-size: 13px; }
+  .mock-menu { left: 22%; top: 58%; }
+  .mock-panel { width: 42%; bottom: -8px; }
+}
+
+/* The mock's own pictures: no screenshot frame, icons at icon size. */
+.landing .chrome-preview.mock img {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: none;
+}
+
+.landing .chrome-preview.mock .mock-menu img,
+.landing .chrome-preview.mock .mock-panel-head img {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.landing .chrome-preview.mock .mock-avatar {
+  width: 100%;
+}
+
+.mock-window { width: 80%; }
+.mock-page p { max-width: 40ch; }
+.mock-menu { left: 40%; top: 66%; }
+.mock-panel { width: 30%; bottom: 0; }
+
+@media (max-width: 820px) {
+  .mock-window { width: 100%; }
+  .mock-page { padding-bottom: 150px; }
+  .mock-page p { max-width: none; }
+  .mock-menu { left: 8%; top: auto; bottom: 26px; }
+  .mock-panel { width: 40%; right: -4px; bottom: -6px; }
+}

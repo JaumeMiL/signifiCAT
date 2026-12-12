@@ -37,13 +37,43 @@ export function chromeIcon(size: number): SVGSVGElement {
   return svg;
 }
 
+/** The product at work, drawn in HTML: a selected paragraph, the right-click item and the interpreter beside it. */
+function interpreterMock(featured: boolean): HTMLElement {
+  const glosses = ['CONTRACTE', 'LLOGUER', 'REBUT', 'PRESENTAR'];
+  return el('figure', { class: 'chrome-preview mock', 'aria-label': 'Un tràmit al navegador: el text seleccionat, l’opció Interpreta en LSC del clic dret i l’intèrpret virtual al costat' },
+    el('div', { class: 'mock-window' },
+      el('div', { class: 'mock-bar', 'aria-hidden': 'true' },
+        el('span', { class: 'mock-dots' }, el('i'), el('i'), el('i')),
+        el('span', { class: 'mock-url' }, 'tràmits · ajut al lloguer'),
+      ),
+      el('div', { class: 'mock-page', 'aria-hidden': 'true' },
+        el('p', { class: 'mock-kicker' }, 'Tràmit'),
+        el('p', { class: 'mock-title' }, 'Ajut per al pagament del lloguer'),
+        el('p', {}, 'L’ajut cobreix una part del lloguer de l’habitatge habitual durant un any.'),
+        el('p', {}, el('mark', {}, 'Per demanar-lo, cal presentar el contracte de lloguer i l’últim rebut pagat.')),
+        el('p', { class: 'mock-faded' }, 'La sol·licitud es pot fer en línia o a les oficines d’atenció ciutadana.'),
+        el('div', { class: 'mock-menu' },
+          el('span', {}, 'Copia'),
+          el('span', {}, 'Cerca la selecció'),
+          el('span', { class: 'mock-menu-lsc' }, el('img', { src: brand('simbol.svg'), alt: '', width: 14, height: 14 }), 'Interpreta en LSC'),
+        ),
+      ),
+    ),
+    el('div', { class: 'mock-panel', 'aria-hidden': 'true' },
+      el('div', { class: 'mock-panel-head' }, el('img', { src: brand('simbol.svg'), alt: '', width: 14, height: 14 }), 'Intèrpret'),
+      el('img', { class: 'mock-avatar', src: brand('interpret.webp'), alt: '', width: 720, height: 900, loading: featured ? 'eager' : 'lazy' }),
+      el('div', { class: 'mock-glosses' }, ...glosses.map((g, i) => el('span', { class: i === 1 ? 'on' : '' }, g))),
+    ),
+  );
+}
+
 function mountChromeSection(featured: boolean): HTMLElement {
   const logo = chromeIcon(20);
   return el('section', { class: `band chrome-band${featured ? ' featured' : ''}`, id: 'extensio' },
     el('div', { class: 'inner chrome-grid' },
       el('div', { class: 'chrome-copy' },
-        el(featured ? 'h1' : 'h2', {}, 'Els teus vídeos, ', el('span', {}, 'en llengua de signes.')),
-        el('p', { class: 'lead' }, 'Obre un vídeo a YouTube, 3Cat o TikTok i un intèrpret virtual el tradueix a la llengua de signes catalana, al costat del reproductor.'),
+        el(featured ? 'h1' : 'h2', {}, 'Vídeos i webs, ', el('span', {}, 'en llengua de signes.')),
+        el('p', { class: 'lead' }, 'Un intèrpret virtual tradueix a la llengua de signes catalana els subtítols de qualsevol vídeo, o el text que seleccionis amb el clic dret.'),
         el('div', { class: 'chrome-actions' },
           el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true, 'aria-label': 'Descarrega l’extensió per a Chrome' },
             logo,
@@ -62,9 +92,7 @@ function mountChromeSection(featured: boolean): HTMLElement {
           el('p', {}, 'Engega el servidor de signifiCAT amb AINA Kit per traduir els subtítols o l’àudio.'),
         ),
       ),
-      el('figure', { class: 'chrome-preview' },
-        el('img', { src: brand('extensio.jpg'), alt: 'L’extensió amb el vídeo a l’esquerra i l’intèrpret virtual a la dreta', loading: featured ? 'eager' : 'lazy', width: 1280, height: 800 }),
-      ),
+      interpreterMock(featured),
     ),
   );
 }
