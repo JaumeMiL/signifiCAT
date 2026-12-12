@@ -1277,6 +1277,18 @@ def hook_session(state_dir, lane, payload):
         return False, False
 
 
+def wait_file(state_dir, lane):
+    return os.path.join(state_dir, "wait-%s.alive" % lane)
+
+
+def wait_alive(state_dir, lane, within=10.0):
+    """True while a `wait` of this lane is running on this device (it touches its file every 2 s)."""
+    try:
+        return 0 <= time.time() - os.path.getmtime(wait_file(state_dir, lane)) < within
+    except OSError:
+        return False
+
+
 def hook_fast_path(args, place=None):
     """True when the hook can leave at once: no lane here, or nothing has arrived since it last looked."""
     state_dir, lane = place or hook_place(args)
@@ -1314,27 +1326,37 @@ def cmd_inbox(canal, args):
     hook = args.hook is not None
     snapshot = other_lanes_snapshot(canal.repo, canal.lane) if hook else None
     msgs, marks = canal.unread()
-    if hook:
-        canal.hook_touch()
-    note = ""
-    if getattr(args, "bound", False):
-        note = (
-            "[canal · lane %s] This session now receives the lane's messages through its hooks. "
-            "Other sessions on this repository do not." % canal.lane
-        )
-    if msgs or note:
-        if not hook:
+    if not hook:
+        if msgs:
             print("\n".join(format_message(msg) for msg in urgent_first(msgs)))
-        elif args.hook:  # Claude Code: the text reaches the session as additional context of that event
-            text = "\n".join(part for part in (note, hook_text(canal.lane, msgs) if msgs else "") if part)
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": args.hook, "additionalContext": text}}))
         else:
-            print(hook_text(canal.lane, msgs))
-        sys.stdout.flush()
-        if msgs and not args.peek:
-            canal.mark_read(marks)  # the daemon (or the next sync) pushes the read receipt
-    elif not hook:
-        print("no new messages for lane %s (as of the last fetch)" % canal.lane)
+            print("no new messages for lane %s (as of the last fetch)" % canal.lane)
+    else:
+        canal.hook_touch()
+        parts = []
+        if getattr(args, "bound", False):
+            parts.append(
+                "[canal · lane %s] This session now receives the lane's messages through its hooks. "
+                "Other sessions on this repository do not." % canal.lane
+            )
+        if msgs:
+            parts.append(hook_text(canal.lane, msgs))
+        if args.hook == "Stop" and not wait_alive(canal.state_dir, canal.lane):
+            parts.append(
+                "[canal · lane %s] No `canal.py wait` is running for this lane, so a message that arrives while "
+                "this session is idle would not wake it. `python3 tools/canal.py wait` as a background command "
+                "covers that." % canal.lane
+            )
+        text = "\n".join(parts)
+        if text and args.hook == "Stop":  # Claude Code: the turn goes on, with this as the reason
+            print(json.dumps({"decision": "block", "reason": text}))
+        elif text and args.hook:  # Claude Code: additional context of that event
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": args.hook, "additionalContext": text}}))
+        elif text:
+            print(text)
+    sys.stdout.flush()
+    if msgs and not args.peek:
+        canal.mark_read(marks)  # the daemon (or the next sync) pushes the read receipt
     if hook and snapshot is not None and not args.peek:
         with contextlib.suppress(OSError):
             with open(canal.hook_file("seen"), "w", encoding="utf-8") as handle:
@@ -1345,6 +1367,26 @@ def cmd_inbox(canal, args):
 def cmd_wait(canal, args):
     """Blocks until there is a message for this lane, prints it and exits: that exit wakes the session."""
     canal.need_lane()
+    path = wait_file(canal.state_dir, canal.lane)
+    over = threading.Event()
+
+    def beat():  # lets the Stop hook see that something will wake this session
+        while not over.is_set():
+            with contextlib.suppress(OSError):
+                with open(path, "w") as handle:
+                    handle.write(str(os.getpid()))
+            over.wait(2.0)
+
+    threading.Thread(target=beat, daemon=True).start()
+    try:
+        return wait_loop(canal, args)
+    finally:
+        over.set()
+        with contextlib.suppress(OSError):
+            os.remove(path)
+
+
+def wait_loop(canal, args):
     started = time.time()
     last_beat = started
     online = None
@@ -1576,7 +1618,7 @@ def build_parser():
     c.add_argument("--peek", action="store_true", help="do not mark them read")
     c.add_argument("--offline", action="store_true")
     c = add("inbox", cmd_inbox, "new messages already on this device, no network; --hook is for the session's hooks")
-    c.add_argument("--hook", nargs="?", const="", metavar="EVENT", help="silent if nothing new; with an event name (PostToolUse, UserPromptSubmit) print Claude Code hook JSON")
+    c.add_argument("--hook", nargs="?", const="", metavar="EVENT", help="silent if nothing new; with an event name (PostToolUse, UserPromptSubmit, Stop) print Claude Code hook JSON")
     c.add_argument("--peek", action="store_true", help="do not mark them read")
     c.add_argument("--bind", action="store_true", help="make this session the one that receives the lane's messages through the hooks")
     c = add("wait", cmd_wait, "block until a message for this lane arrives, print it and exit")
@@ -1648,7 +1690,10 @@ def main(argv=None):
                 allowed, args.bound = hook_session(place[0], place[1], payload)
                 if not allowed:
                     return 0  # not the lane's session: say nothing, touch nothing
-            if not args.bound and hook_fast_path(args, place):
+                if args.hook == "Stop" and payload.get("stop_hook_active"):
+                    return 0  # it has already been told once in this turn
+            awake = args.hook != "Stop" or wait_alive(place[0], place[1])
+            if not args.bound and awake and hook_fast_path(args, place):
                 return 0
         canal = Canal(args.repo, lane=args.lane)
         return args.func(canal, args)
