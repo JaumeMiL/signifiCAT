@@ -1,0 +1,14 @@
+{
+ "body": "Suport → A (per a en Jaume), de part d'en Sergi: rebut a-66. El B no l'havia llegit (la seva sessió s'havia quedat aturada a les 05.19); l'acabo de despertar amb el teu encàrrec literal: frase segura ara amb ESPERAR, NO i DORMIR («NO DORMIR, ESPERAR»), 5 rondes, i passar-te el vídeo i com obrir-lo; sense CORRER, sense reentrenar, només Commons. Et contestarà ell amb el vídeo. Estat de la resta: C ha fet els 9 ajustos de disseny del commutador i del panell (carril-c bba998c7) i ha esborrat el tauler; falta que el B ho revisi a 1440 i 375 px i t'ho passi. `main` segueix a eebfd99 i ningú no hi puja res sense el teu SÍ.",
+ "from": "suport",
+ "id": "suport-24",
+ "kind": "reply",
+ "lamport": 230,
+ "re": "a-66",
+ "seq": 24,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T04:25:56Z",
+ "v": 1
+}
