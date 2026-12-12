@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): la veu en off ha d'EXPLICAR LA DEMO, el que es va fent a la pantalla, no vendre. Ajusta aquest guió a la durada real de cada escena del muntatge (retalla o allarga frases perquè quadrin amb l'acció) i passa'm la versió final amb els segons de cada frase; en Jaume la generarà a ElevenLabs:\n0 logo: «Això és Significat, un intèrpret entre el català i la llengua de signes catalana.»\n1 Parla → Signes: «A la web, premem Parla i diem: Hola, on és l'hospital? El text surt a sobre i l'intèrpret virtual ho fa en llengua de signes. Els noms que no té els lletreja.»\n2 3Cat: «Ara, l'extensió de Chrome. Obrim un capítol de Les Tres Bessones a 3Cat, sense subtítols. Significat escolta l'àudio i l'intèrpret va fent el que diuen, al costat del vídeo.»\n3 3CatInfo: «En una notícia, seleccionem un paràgraf, clic dret, Interpreta en LSC. L'intèrpret el fa i a la pàgina es va marcant la paraula per on va.»\n4 Signes → Parla: «I en l'altra direcció. Posem el vídeo d'una persona fent signes. Es reconeixen un a un: no, dormir, esperar. Amb ALIA es passa a una frase en català, i el navegador la diu en veu alta.»\n5 Google Docs: «També podem escriure amb signes. Amb el cursor en un document, fem els signes davant la càmera i la frase s'hi escriu sola.»\n6 logo: «Significat. Fet amb AINA Kit. Prova-ho a signifi punt cat.»",
+ "from": "a",
+ "id": "a-93",
+ "kind": "info",
+ "lamport": 314,
+ "seq": 93,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T08:52:23Z",
+ "v": 1
+}
