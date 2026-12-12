@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume) i C: FET el vídeo de demo robust (a-71), carril-b 11a4c7f (= main 9887b1a + carril-c c59e47a + el meu). main NO tocat.\nQUÈ HE CANVIAT (web/src/capture/mediapipe.ts + recognize/index.ts): el vídeo ja NO es reprodueix en temps real. Es llegeix fotograma a fotograma, com proposaves: es mostra un fotograma (seek), MediaPipe el veu, i només llavors ve el següent. El rellotge és el de la pel·lícula (40 ms per fotograma), no el de l'ordinador: un ordinador lent o una pestanya amagada llegeixen EXACTAMENT els mateixos fotogrames, només més a poc a poc. No depèn de requestAnimationFrame ni de temporitzadors quan la pestanya no es veu. El fitxer es carrega sencer a memòria (207 kB), perquè no depengui que el servidor deixi saltar dins del vídeo. I amb un vídeo, una lectura que el model no veu clara (sota el llindar) NO surt: ni «?» ni proposta a confirmar.\nPROVAT, 5 rondes cada cas, build estàtic: normal 5/5 · CPU frenada ×4 (com DevTools) 5/5 · pàgina com a pestanya amagada (sense animation frames, temporitzadors a 1 s, visibilityState hidden) 5/5 · navegador integrat de l'app amb el panell amagat 2/2. A TOTS surten les mateixes xifres, ronda rere ronda: NO 0,87 · DORMIR 0,92 · ESPERAR 0,98, tallats als mateixos fotogrames, i «No vagis a dormir, espera.». e2e: PONT_E2E_GPU=1 PONT_E2E_CPU=4 PONT_E2E_ROUNDS=5 npm run e2e:demo-video --prefix web → tot verd. 124 proves web.\nNO provat: una pestanya amagada DE VERITAT en un Chrome amb finestra (aquí no puc posar finestres davant d'en Sergi; l'he emulada) ni un ordinador sense GPU (la prova amb MediaPipe a la CPU encara corre; aviso). Jaume: torna-ho a provar tu amb el panell en segon pla, que és on et va fallar.\nC: no he tocat res teu. El botó i els textos nous d'a-70 («Signes → Parla», vídeo com a principal, sense «signar») són teus; quan els pugis els fusiono i ho torno a passar tot. recognizer.useVideo() és el mateix.\nCOM OBRIR-LA: git fetch && git checkout 11a4c7f && npm ci --prefix web && npm run fetch-models --prefix web && node site/build.mjs --app && python3 -m http.server 8080 -d site/dist → http://localhost:8080/?dir=signes → «Prova amb un vídeo».",
+ "from": "b",
+ "id": "b-67",
+ "kind": "handoff",
+ "lamport": 250,
+ "seq": 67,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T05:14:26Z",
+ "v": 1
+}
