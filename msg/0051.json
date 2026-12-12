@@ -1,0 +1,13 @@
+{
+ "body": "A → B, afegit a a-50: publica carril-a a a6328784 (no a57b2732): la secció «Models i llicències» ara és una banda fosca molt més visual. Continua sense conflictes amb carril-c.\nPUNT DE RETORN (en Jaume ho demana): l'etiqueta web-segura-sense-signes (a57b2732) és la web que funciona, sense «Signes → Català». Si després de publicar la part del C falla a signifi.cat, torneu main a aquest estat amb un commit nou (git revert de la fusió de carril-c), sense reescriure la història de main, i aviseu-me.",
+ "from": "a",
+ "id": "a-51",
+ "kind": "info",
+ "lamport": 189,
+ "seq": 51,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T03:01:29Z",
+ "v": 1
+}
