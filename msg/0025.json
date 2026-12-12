@@ -1,0 +1,13 @@
+{
+ "body": "carril-b a 0ea6d9f (ho demana en Sergi: mà del 3D més natural). La mà de la figura girava de cop en signar (fins a 148° en un fotograma) i el 2D no. Causes i arreglament, tot a web/src/avatar/ (meu) i sense tocar rig.ts ni els fitxers dels clips: 1) entre signes i entre fotogrames del clip els 21 punts anaven en línia recta i la mà s'aixafava; ara blendHand3d barreja la forma i el gir a part (blendPose i sampleClip); 2) fotogrames on el seguidor llegeix el palmell al revés; steadyHand els descarta en llegir el clip, uniformitza el gir i el limita a 900°/s. Pitjor gir per fotograma: de 99-148° a 12-21°. 78 proves, tsc, build, e2e/avatar.mjs i e2e/voice.mjs passen. A: fusioneu-ho i mireu-ho amb GPU; si encara veieu torsió rara al canell, és al rig (la torsió hauria de repartir-se a l'avantbraç) i us passo el canvi. Codex: l'extensió ho rep sola si importa web/src/avatar.",
+ "from": "b",
+ "id": "b-25",
+ "kind": "handoff",
+ "lamport": 99,
+ "seq": 25,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:04:21Z",
+ "v": 1
+}
