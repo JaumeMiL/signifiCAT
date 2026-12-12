@@ -149,37 +149,26 @@ function mountMethodSection(demo: boolean): HTMLElement {
   );
 }
 
-/** The three AINA Kit models signifiCAT calls, in the same cards as Com funciona. */
+/** The three AINA Kit models signifiCAT calls: a yellow band of its own, the models as rows, and the way to the licences. */
 function mountAinaSection(): HTMLElement {
-  const listen = el('div', { class: 'step-visual kit-listen', 'aria-hidden': 'true' },
-    el('div', { class: 'wave small' }, ...Array.from({ length: 12 }, (_, i) => el('i', { style: `--i:${i}` }))),
-    el('span', { class: 'kit-text' }, 'Tinc mal de cap'),
-  );
-  const translate = el('div', { class: 'step-visual kit-both', 'aria-hidden': 'true' },
-    el('span', { class: 'kit-text' }, 'Tinc mal de cap'),
-    el('span', { class: 'kit-swap' }, '⇅'),
-    el('span', { class: 'words-glosses' }, el('b', {}, 'JO'), el('b', {}, 'MAL DE CAP')),
-  );
-  const voice = el('div', { class: 'step-visual kit-voice', 'aria-hidden': 'true' },
-    el('span', { class: 'kit-text' }, 'Bon dia'),
-    el('span', { class: 'kit-speaker' }, el('i'), el('i'), el('i')),
-  );
   const models = [
-    { visual: listen, model: 'Whisper Large v3 · català', title: 'De la veu al text', text: 'Escolta l’àudio del vídeo o el micròfon i en treu la frase en català.' },
-    { visual: translate, model: 'ALIA-40B', title: 'Entre el català i les gloses', text: 'Tradueix en tots dos sentits: del català als signes, i dels signes que llegeix la càmera al català.' },
-    { visual: voice, model: 'Matxa', title: 'Del text a la veu', text: 'Diu en veu alta, en català, el que l’altra persona ha dit en llengua de signes.' },
+    { model: 'Whisper Large v3', note: 'català', title: 'De la veu al text', text: 'Escolta l’àudio del vídeo o el micròfon i en treu la frase en català.' },
+    { model: 'ALIA-40B', note: 'BSC', title: 'Entre el català i les gloses', text: 'Tradueix en tots dos sentits: del català als signes, i dels signes que llegeix la càmera al català.' },
+    { model: 'Matxa', note: 'veu', title: 'Del text a la veu', text: 'Diu en veu alta, en català, el que l’altra persona ha dit en llengua de signes.' },
   ];
-  return el('section', { class: 'band method kit', id: 'aina-kit' },
-    el('div', { class: 'inner' },
-      el('div', { class: 'method-head' },
+  return el('section', { class: 'band kit', id: 'aina-kit' },
+    el('div', { class: 'inner kit-grid' },
+      el('div', { class: 'kit-head' },
         el('h2', {}, 'Fet amb AINA Kit'),
         el('p', { class: 'lead' }, 'Tres models en català, a través de l’API de l’AINA Hack.'),
+        el('a', { class: 'kit-licences', href: '#/llicencies' }, 'Tots els models i llicències', el('span', { 'aria-hidden': 'true' }, '→')),
       ),
-      el('ol', { class: 'flow' }, ...models.map((m) => el('li', { class: 'flow-step' },
-        m.visual,
-        el('span', { class: 'flow-index' }, m.model),
-        el('h3', {}, m.title),
-        el('p', {}, m.text),
+      el('ol', { class: 'kit-models' }, ...models.map((m) => el('li', {},
+        el('p', { class: 'kit-model' }, m.model, el('small', {}, m.note)),
+        el('div', {},
+          el('h3', {}, m.title),
+          el('p', {}, m.text),
+        ),
       ))),
     ),
   );
