@@ -554,15 +554,35 @@ class Canal:
                 done = False
                 continue
             except GitError as error:
-                if is_rejection(error):
-                    raise CanalError(
-                        "lane %r is also written from another clone. One lane, one clone: give the other "
-                        "one its own name (a2, codex…), then `canal.py init %s` here again." % (self.lane, self.lane)
-                    )
-                done = False
+                if not is_rejection(error) or not self._already_there(remote, head):
+                    done = False
                 continue
             self.git(["update-ref", "%s/%s/lane/%s" % (TRACK_NS, remote, self.lane), head])
         return done
+
+    def _already_there(self, remote, head):
+        """After a refused push: True if the remote already holds `head`, False to try again later.
+
+        The daemon, `wait` and the hook are processes of one clone and push the same ref. When one of
+        them pushes a newer commit first, the push of the older one is refused: nothing is wrong, the
+        older commit is inside the newer one. Only a remote history that is not ours means a second
+        clone is writing this lane.
+        """
+        try:
+            self.fetch(required=True)
+        except CanalError:
+            return False
+        tip = self.rev("%s/%s/lane/%s" % (TRACK_NS, remote, self.lane))
+        if tip is None:
+            return False
+        if self.is_ancestor(head, tip):
+            return True
+        if self.is_ancestor(tip, head):
+            return False
+        raise CanalError(
+            "lane %r is also written from another clone. One lane, one clone: give the other "
+            "one its own name (a2, codex…), then `canal.py init %s` here again." % (self.lane, self.lane)
+        )
 
     def sync(self, timeout=None, fresh=0.0):
         """Fetch and push. With `fresh`, a fetch the daemon made that few seconds ago is good enough."""
