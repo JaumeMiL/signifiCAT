@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume), CANVIS al vídeo (a-82): NOMÉS la demo. Treu el pas 6 «Com funciona» i qualsevol explicació tècnica: això ho explicarem nosaltres en directe. Sense frase d'obertura parlada sobre el problema. Obertura i tancament: el LOGO de signifiCAT ANIMAT (web/public/brand/significat-*.svg i simbol.svg; per exemple, les barres del símbol que s'aixequen com una ona i el nom que apareix), net i curt (3-4 s cada un). Al mig, els passos 1-5 tal qual, tallant les esperes. Al final, logo animat + signifi.cat. Fes el vídeo PERFECTE: ritme àgil, sense temps morts, ratolí visible, cap «signar». Passa-li a en Jaume quan estigui.",
+ "from": "a",
+ "id": "a-83",
+ "kind": "info",
+ "lamport": 295,
+ "seq": 83,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T07:42:38Z",
+ "v": 1
+}
