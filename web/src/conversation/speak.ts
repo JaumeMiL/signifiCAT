@@ -4,9 +4,10 @@ import type { AvatarPlayer } from '../contracts';
 import { beep } from '../ui/audio';
 import { el, readStored, writeStored } from '../ui/dom';
 import { catalanToGlosses, type SentenceKind, type SignToken } from './api';
-import { DEMO_SAMPLES, isDemo } from './demo';
+import { isDemo } from './demo';
 import { createTalkButton } from './talk';
 import { record } from '../../../site/history.mjs';
+import { scene, type SceneLine } from '../../../site/samples.mjs';
 import './styles.css';
 
 const HISTORY_KEY = 'pont.history';
@@ -41,14 +42,8 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
   let history = readStored<string[]>(HISTORY_KEY, []).filter((t) => typeof t === 'string').slice(0, HISTORY_SIZE);
   const historyList = el('ol', { class: 'history-list', id: 'history' });
 
-  // Without a server (the published site) the page signs the bundled sample sentences instead.
   const demo = isDemo();
-  const samples = el('div', { class: 'samples', id: 'speak-samples' },
-    ...DEMO_SAMPLES.map((sample) => el('button', {
-      type: 'button', class: 'sample', 'aria-pressed': 'false', onclick: () => void sign(sample.phrase),
-    }, sample.phrase)));
-  const demoNote = el('p', { class: 'demo-note' },
-    'El micròfon i el text lliure requereixen el servidor amb AINA Kit.');
+  const sceneControls = demo ? createSceneControls() : null;
   const talkButton = demo ? null : createTalkButton({
     onStart: () => avatar.stop(),
     onText: (text, _ms, _engine, released) => { input.value = text; return sign(text, released); },
@@ -63,8 +58,8 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
         el('div', { class: 'speak-caption' }, said, glosses),
       ),
       el('section', { class: 'speak-controls' },
-        ...(talkButton ? [talkButton.element, form] : [el('h2', { class: 'samples-title' }, 'Tria una frase'), samples, demoNote]),
-        el('div', { class: 'row' }, speedControl, el('span', { class: 'grow' }), total, modeButton, replay),
+        ...(talkButton ? [talkButton.element, form] : [sceneControls]),
+        el('div', { class: 'row' }, speedControl, el('span', { class: 'grow' }), total, modeButton, demo ? null : replay),
         el('div', { class: 'history' }, el('h3', {}, 'Últimes frases'), historyList),
       ),
     ),
@@ -140,23 +135,67 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
   let lastKind: SentenceKind = 'statement';
   let request = 0;
 
-  async function sign(text: string, started = performance.now()): Promise<void> {
-    const mine = ++request;
-    if (demo) {
-      samples.querySelectorAll('button').forEach((button) => {
-        button.setAttribute('aria-pressed', String(button.textContent === text));
-      });
+  function createSceneControls(): HTMLElement {
+    const cue = el('p', { class: 'scene-cue', role: 'status' }, 'Algú busca l’hospital. Li indiques el camí?');
+    const start = el('button', { type: 'button', class: 'scene-action' }, 'Comença l’escena');
+    const directions = el('div', { class: 'scene-directions', hidden: true, role: 'group', 'aria-label': 'Indica el camí' });
+    const choices = scene.choices.map(({ label, line }) => el('button', {
+      type: 'button',
+      class: 'scene-action',
+      onclick: async () => {
+        directions.hidden = true;
+        start.hidden = false;
+        cue.textContent = 'L’avatar signa la direcció que has triat.';
+        await playLines([line, scene.closing]);
+        if (!alive) return;
+        cue.textContent = 'Has indicat el camí.';
+        start.textContent = 'Torna a començar';
+        if (document.activeElement === document.body) start.focus();
+      },
+    }, label));
+    directions.append(...choices);
+    start.addEventListener('click', async () => {
+      cue.textContent = 'L’avatar et saluda i et demana una adreça.';
+      await playLines(scene.opening);
+      if (!alive) return;
+      cue.textContent = 'Cap a on és l’hospital?';
+      start.hidden = true;
+      directions.hidden = false;
+      if (document.activeElement === start || document.activeElement === document.body) choices[0]?.focus();
+    });
+
+    async function playLines(lines: SceneLine[]): Promise<void> {
+      start.disabled = true;
+      start.textContent = 'Signant…';
+      modeButton.disabled = true;
+      for (const button of speedButtons) button.disabled = true;
+      for (const line of lines) {
+        if (!alive) return;
+        await sign(line.phrase, performance.now(), line);
+      }
+      start.disabled = false;
+      modeButton.disabled = false;
+      for (const button of speedButtons) button.disabled = false;
     }
+
+    return el('div', { class: 'scene-controls' },
+      el('h2', { class: 'scene-title' }, 'Una trobada al carrer'),
+      cue,
+      start,
+      directions,
+    );
+  }
+
+  async function sign(text: string, started = performance.now(), prepared?: SceneLine): Promise<void> {
+    const mine = ++request;
     said.textContent = text;
     said.classList.remove('hint');
     glosses.textContent = '…';
     total.textContent = '';
     avatar.stop();
     try {
-      const sample = demo ? DEMO_SAMPLES.find((candidate) => candidate.phrase === text) : undefined;
-      if (demo && !sample) throw new Error('not a sample');
-      const value = sample
-        ? { glosses: sample.glosses.map((label) => ({ id: label, label })), sentence: 'statement' as SentenceKind }
+      const value = prepared
+        ? { glosses: prepared.glosses.map((label) => ({ id: label, label })), sentence: prepared.kind }
         : (await catalanToGlosses(text)).value;
       if (!alive || mine !== request) return;
       remember(text);
@@ -194,10 +233,11 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
               spelled: tokens.filter((token) => token.fingerspell).length,
               delay,
             });
+          } else {
+            total.textContent = `${seconds.toFixed(1).replace('.', ',')} s`;
+            total.title = 'Del final de la frase al primer signe';
+            total.dataset.slow = String(seconds > 3);
           }
-          total.textContent = `${seconds.toFixed(1).replace('.', ',')} s`;
-          total.title = 'Del final de la frase al primer signe';
-          total.dataset.slow = String(seconds > 3);
         }
         first = false;
         chips.forEach((chip, i) => chip.classList.toggle('current', i === index));

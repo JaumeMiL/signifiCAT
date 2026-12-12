@@ -1,6 +1,6 @@
 # Web de signifiCAT
 
-La versió pública inclou el traductor amb tres frases preparades, el tauler d’activitat i el paquet de l’extensió per a Chrome. El build empaqueta l’avatar, els clips de les mostres (CC BY 3.0), les llicències i el ZIP. Les rutes relatives funcionen a l’arrel d’un domini i al subdirectori de GitHub Pages.
+La versió pública inclou una escena interactiva en llengua de signes catalana, el tauler d’activitat i el paquet de l’extensió per a Chrome. El build empaqueta l’avatar, els clips de l’escena (CC BY 3.0), les llicències i el ZIP. Les rutes relatives funcionen a l’arrel d’un domini i al subdirectori de GitHub Pages.
 
 La icona de Chrome enllaça amb la descàrrega de l’extensió i prové dels fitxers oficials de [Google Chrome](https://www.google.com/chrome/static/images/chrome-logo.svg).
 

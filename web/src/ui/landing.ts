@@ -78,7 +78,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   const introduction = el('div', { class: 'speak-intro' },
     el('h1', {}, 'El català, ', el('span', {}, 'en signes.')),
     el('p', { class: 'lead' }, demo
-      ? 'Tria una frase i mira com l’avatar la signa en llengua de signes catalana.'
+      ? 'Segueix una escena en llengua de signes catalana i decideix com continua.'
       : 'Parla o escriu en català i mira com l’avatar signa la frase en llengua de signes catalana.'),
     live,
   );

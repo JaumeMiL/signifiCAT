@@ -1,13 +1,10 @@
 import { languageStatus } from './api';
-import { samples } from '../../../site/samples.mjs';
 
 /**
  * Demo mode for the published site (https://signifi.cat/, GitHub Pages): there is no Python server,
  * so no Whisper and no ALIA. The build (site/build.mjs, Codex) bundles the clips of a few sentences
  * as demo-clips/index.json and demo-clips/<ref>.json; the avatar reads them as if they came from /api/clips.
  */
-
-export const DEMO_SAMPLES = samples;
 
 let demo = false;
 
@@ -19,7 +16,7 @@ export function isDemo(): boolean {
 /**
  * Call before the first avatar is created (its clip library fetches /api/clips straight away).
  * With a server, nothing changes. Without one, and with demo-clips/ next to the page, /api/clips
- * is served from the bundle and the translator shows the sample sentences instead of the microphone.
+ * is served from the bundle and the translator shows the interactive scene instead of the microphone.
  */
 export async function detectDemo(): Promise<boolean> {
   if (new URLSearchParams(location.search).has('server')) return false;

@@ -821,37 +821,45 @@ button {
   overflow: visible;
 }
 
-.landing .translator .samples-title {
+.landing .scene-controls {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+}
+
+.landing .scene-title {
   color: var(--text);
-  font: 750 17px/1.3 Manrope, sans-serif;
-  letter-spacing: normal;
+  font: 600 clamp(24px, 2.45vw, 33px)/1.08 Newsreader, Georgia, serif;
+  letter-spacing: -0.02em;
   text-transform: none;
 }
 
-.landing .translator .samples {
+.landing .scene-cue {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+
+.landing .scene-directions:not([hidden]) {
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.landing .translator .sample {
-  min-height: 44px;
-  padding: 8px 14px;
+.landing .scene-action {
+  min-height: 46px;
+  padding: 8px 18px;
   border: 1px solid #bdab86;
   border-radius: 8px;
   background: #f0e5ca;
   color: var(--text);
-  font-size: 15px;
+  font-weight: 800;
 }
 
-.landing .translator .sample:is(:hover, [aria-pressed='true']) {
+.landing .scene-action:hover:not(:disabled),
+.landing .scene-action:focus-visible {
   background: var(--amber);
-  border-color: var(--amber);
-  color: var(--text);
 }
 
-.landing .translator .demo-note,
 .landing .translator .history h3 {
   color: var(--muted);
 }

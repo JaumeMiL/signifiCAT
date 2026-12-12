@@ -3,7 +3,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { build } from '../web/node_modules/vite/dist/node/index.js';
-import { samples } from './samples.mjs';
+import { samples, scene } from './samples.mjs';
 
 const site = dirname(fileURLToPath(import.meta.url));
 const root = resolve(site, '..');
@@ -12,14 +12,15 @@ const clips = resolve(root, 'assets/clips');
 const bundled = resolve(out, 'demo-clips');
 const catalog = JSON.parse(await readFile(resolve(clips, 'index.json'), 'utf8'));
 const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/[^A-Z0-9]/gu, '');
-const lookup = Object.fromEntries([...new Set(samples.flatMap(sample => sample.glosses.map(plain)))].map(label => {
+const unified = process.argv.includes('--app');
+const lines = unified ? [...scene.opening, ...scene.choices.map(({ line }) => line), scene.closing] : samples;
+const lookup = Object.fromEntries([...new Set(lines.flatMap(line => line.glosses.map(plain)))].map(label => {
   const ref = catalog.lookup[label];
   if (!ref) throw new Error(`El catàleg no conté la glossa ${label}.`);
   return [label, ref];
 }));
 const refs = new Set(Object.values(lookup));
 
-const unified = process.argv.includes('--app');
 await build({
   configFile: false,
   root: unified ? resolve(root, 'web') : site,
@@ -38,6 +39,7 @@ if (unified) {
     configFile: false,
     root: site,
     base: './',
+    define: { 'import.meta.env.VITE_PONT_STATIC': 'true' },
     publicDir: false,
     build: {
       outDir: out, emptyOutDir: false,
