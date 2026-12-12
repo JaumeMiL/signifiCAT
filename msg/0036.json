@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `t3a-robust`. reconeixement robust per a la demo: fps baix, mans perdudes i classe de rebuig (ml/**, web/src/recognize/**)",
+ "from": "b",
+ "id": "b-36",
+ "kind": "claim",
+ "lamport": 161,
+ "seq": 36,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:21:31Z",
+ "v": 1
+}
