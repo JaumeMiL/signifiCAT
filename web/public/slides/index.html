@@ -60,17 +60,11 @@
     aside { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; }
     aside h1 { margin: 4px 0 6px; font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; }
     aside h1 span { color: var(--muted); font-weight: 500; }
-    .dl { display: grid; grid-template-columns: 52px 1fr 22px; align-items: center; gap: 14px; padding: 16px 18px 16px 16px; border-radius: 16px; background: var(--ink); color: var(--stage); text-decoration: none; transition: transform .15s cubic-bezier(.2,.8,.2,1), box-shadow .15s; box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 10px 30px rgba(0,0,0,.3); }
-    .dl:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 16px 38px rgba(0,0,0,.4); }
-    .dl:active { transform: translateY(0); }
-    .dl .type { width: 52px; height: 60px; border-radius: 6px 14px 6px 6px; display: grid; place-items: end center; padding-bottom: 9px; color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .02em; position: relative; }
-    .dl .type::before { content: ''; position: absolute; top: 0; right: 0; width: 14px; height: 14px; background: rgba(255,255,255,.35); border-bottom-left-radius: 5px; }
-    .dl.pdf .type { background: var(--red); }
-    .dl.ppt .type { background: #c43e1c; }
-    .dl strong { display: block; font-size: 16.5px; white-space: nowrap; font-weight: 700; letter-spacing: -.01em; }
-    .dl small { display: block; margin-top: 3px; color: #5f5f66; font-size: 13px; font-weight: 500; }
-    .dl svg { width: 22px; height: 22px; }
-    .downloads { display: grid; gap: 16px; }
+    .dl { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 18px 0 20px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px; transition: background .15s, border-color .15s; }
+    .dl:hover { background: rgba(246,245,241,.06); border-color: rgba(246,245,241,.32); }
+    .dl svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+    .dl:hover svg { color: var(--ink); }
+    .downloads { display: grid; gap: 10px; }
     aside p { margin: 8px 2px 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
     aside p a { color: var(--ink); }
 
@@ -85,13 +79,7 @@
       aside { position: static; order: -1; }
       aside h1 { display: none; }
       main { align-content: start; }
-      .downloads { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-      .dl { min-width: 0; }
-      .dl strong { white-space: normal; line-height: 1.2; }
-      .dl { grid-template-columns: 40px 1fr; padding: 12px; gap: 10px; }
-      .dl .type { width: 40px; height: 46px; font-size: 11px; padding-bottom: 6px; }
-      .dl > svg { display: none; }
-      .dl strong { font-size: 15px; }
+      .dl { height: 52px; font-size: 15px; }
       .stage, .bar, .thumbs { max-width: none; }
       .keys { display: none; }
       aside p { display: none; }
@@ -131,13 +119,11 @@
       <h1>La presentació <span>de signifiCAT</span></h1>
       <div class="downloads">
         <a class="dl pdf" href="signifiCAT-presentacio.pdf" download="signifiCAT-presentacio.pdf">
-          <span class="type" aria-hidden="true">PDF</span>
-          <span><strong>Descarrega el PDF</strong></span>
+          <span>Descarrega en PDF</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
         </a>
         <a class="dl ppt" href="signifiCAT-presentacio.pptx" download="signifiCAT-presentacio.pptx">
-          <span class="type" aria-hidden="true">PPTX</span>
-          <span><strong>Descarrega el PowerPoint</strong></span>
+          <span>Descarrega en PowerPoint</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
         </a>
       </div>
