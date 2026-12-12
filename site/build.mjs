@@ -44,22 +44,9 @@ await build({
     outDir: out, emptyOutDir: true,
     rollupOptions: { input: unified
       ? resolve(root, 'web/index.html')
-      : [resolve(site, 'index.html'), resolve(site, 'tauler.html')] },
+      : resolve(site, 'index.html') },
   },
 });
-if (unified) {
-  await build({
-    configFile: false,
-    root: site,
-    base: './',
-    define: { 'import.meta.env.VITE_PONT_STATIC': 'true' },
-    publicDir: false,
-    build: {
-      outDir: out, emptyOutDir: false,
-      rollupOptions: { input: resolve(site, 'tauler.html') },
-    },
-  });
-}
 await mkdir(bundled, { recursive: true });
 await writeFile(resolve(bundled, 'index.json'), JSON.stringify({
   clips: catalog.clips.filter(clip => refs.has(clip.ref)), lookup, letters,
