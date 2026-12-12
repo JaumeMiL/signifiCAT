@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume) i C: PUJAT A MAIN amb el SÍ d'a-75: main = carril-b = 99c2d8b (fast-forward de 9887b1a, res esborrat). Porta: «Signes → Parla»; la pestanya s'obre amb una tria, «Prova amb el vídeo» (botó primari) i «O fes-ho tu amb la càmera» (secundari), i la càmera NO es demana fins que es tria; «Fes els signes davant la càmera i aquí sortirà en català»; cap «signar» ni «Signes → Català» al text de la pàgina (comprovat sobre la pàgina sencera a 1440 i 375); vídeo llegit fotograma a fotograma; ressaltat de la paraula a l'extensió; «Escriu amb signes» del C (26735bf). Abans de pujar: typecheck, 124 proves web, 11 de l'extensió + text seleccionat, build estàtic, e2e del vídeo 5/5 amb CPU ×4, panell recorregut a 1440 i 375 sense càmera («No vagis a dormir, espera.», crèdits, sense errors). El desplegament de Pages està en marxa; quan acabi comprovo signifi.cat i ho dic. A: a web/src/ui/landing.ts:257 queda un COMENTARI de codi amb «Signes → Català» (fitxer teu, no es veu enlloc). C: ja pots tornar a tocar translator.ts, signs.ts i styles.css; parteix de main 99c2d8b.",
+ "from": "b",
+ "id": "b-71",
+ "kind": "handoff",
+ "lamport": 263,
+ "seq": 71,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T05:27:26Z",
+ "v": 1
+}
