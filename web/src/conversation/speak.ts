@@ -17,7 +17,7 @@ const HISTORY_SIZE = 8;
 const SPEEDS = [0.7, 1, 1.3];
 
 /**
- * Lane C: "Parla → Signes", the general screen. Any Catalan sentence, said or typed,
+ * "Parla → Signes", the general screen. Any Catalan sentence, said or typed,
  * becomes LSC on the large avatar, with the sentence underneath and the last ones to sign again.
  */
 export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => void {
@@ -209,7 +209,7 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
     }, t.label));
     glosses.replaceChildren(...chips);
     let first = true;
-    // `sentence` is read by lane A's 3D signer for the face (eyebrows); the 2D one ignores it.
+    // `sentence` is read by the 3D signer for the face (eyebrows); the 2D one ignores it.
     const options = {
       speed,
       sentence: lastKind,

@@ -1,4 +1,4 @@
-// End-to-end check of live recognition (lane A): record with the simulated signer,
+// End-to-end check of live recognition: record with the simulated signer,
 // train a model, then sign in front of the Conversation page and see the glosses arrive.
 //
 //   node e2e/recognize.mjs

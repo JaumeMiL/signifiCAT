@@ -26,8 +26,8 @@ PUBLIC = REPO / "assets" / "clips"
 LOCAL = REPO / "data" / "clips"
 # Best first. "team" are the signs recorded by the team itself.
 SOURCES = ["team", "commons", "mqdic", "wikisign"]
-# Sources whose clips must stay out of git. Empty since the team decided (11/12/2026) to commit
-# the Mira què dic! clips: its videos carry no licence statement, which every clip file records.
+# Sources whose clips must stay out of git. Empty: the Mira què dic! clips are committed too; its
+# videos carry no licence statement, which every clip file records.
 LOCAL_ONLY: set[str] = set()
 # A clip is offered only if its main hand was really seen in at least this share of its frames.
 MIN_SEEN = 0.5

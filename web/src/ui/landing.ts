@@ -279,7 +279,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
     ),
   ));
 
-  // Both directions (lane C): «Parla → Signes» and «Signes → Català» behind one switch.
+  // Both directions: «Parla → Signes» and «Signes → Català» behind one switch.
   const unmountSpeak = mountTranslator(tool, introduction);
   if (!demo) void languageStatus().then((status) => {
     live.textContent = status ? (status.online ? 'Models AINA en línia' : 'Mode sense xarxa') : 'Sense servidor';

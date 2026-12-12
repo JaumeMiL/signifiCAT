@@ -1,6 +1,6 @@
 # Corpus LSC: extracció repartida entre els tres ordinadors
 
-El reconeixement general (carril A) s'entrena amb el Corpus de referència de la LSC de l'IEC
+El reconeixement general s'entrena amb el Corpus de referència de la LSC de l'IEC
 (CC BY 4.0, DOI 10.2436/10.2500.22.1): 147 vídeos, 45 persones sordes, 241 signes amb 20 exemples o més
 (15.335 exemples). Treure'n els punts va per CPU (~1,2 s per signe), unes 4-5 hores en un sol ordinador.
 Repartit en tres, ~1,5 hores.
@@ -9,17 +9,17 @@ Repartit en tres, ~1,5 hores.
 
 | Part | Qui | Vídeos | Signes |
 |---|---|---|---|
-| 0 | carril A | 48 | ~5.090 |
-| 1 | carril B | 50 | ~5.090 |
-| 2 | qui acabi primer (A o B) | 49 | ~5.090 |
+| 0 | ordinador 1 | 48 | ~5.090 |
+| 1 | ordinador 2 | 50 | ~5.090 |
+| 2 | qui acabi primer | 49 | ~5.090 |
 
-## Què ha de fer cada ordinador (carril B: `--shard 1`; la 2, qui acabi primer)
+## Què ha de fer cada ordinador (exemple amb `--shard 1`)
 
-No cal canviar de branca: un worktree a part amb `carril-a`.
+No cal canviar de branca: un worktree a part amb `main`.
 
 ```bash
 git fetch origin
-git worktree add ../pont-corpus origin/carril-a
+git worktree add ../pont-corpus origin/main
 cd ../pont-corpus
 (cd web && npm run fetch-models)          # models de MediaPipe a web/public/models
 uv run --project server python ml/corpus_lsc.py download --shard 1   # .eaf (20 MB) + els vídeos de la part (~2 GB)
@@ -38,15 +38,15 @@ cd ../pont-takes && git add shard-1.tar.xz && git commit -m "Corpus LSC: part 1"
 
 Cada part fa uns 50 MB (xz). Es pot pujar un paquet a mitges i tornar a fer `pack` i pujar-lo quan acabi.
 
-`extract` deixa lliures 2 nuclis; `--workers N` ho canvia. Si un ordinador no pot, el carril A fa la seva part.
+`extract` deixa lliures 2 nuclis; `--workers N` ho canvia. Si un ordinador no pot, un altre fa la seva part.
 
-## Carril A
+## Entrenar amb el corpus
 
 Baixa els paquets de `corpus-takes`, fa `unpack`, entrena amb `ml/train.py --sets rec-n1,rec-n2,rec-reject,corpus`
 i deixa el model a `assets/model/`. El reconeixedor emet els ids sense accents (`BE`, `ESPERAR`) i l'etiqueta
 amb accents (`BÉ`) a `label`; el contracte no canvia.
 
-## El model que hi ha a `assets/model/` (carril B, 12/12 03:00)
+## El model que hi ha a `assets/model/`
 
 Entrenat amb les tres parts del Corpus (10.399 preses) i els 181 exemples de diccionari (`isolated`, només per entrenar).
 

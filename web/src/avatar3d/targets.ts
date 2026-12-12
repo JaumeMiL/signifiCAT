@@ -1,5 +1,5 @@
 /**
- * Lane A: from one avatar pose (lane B's player, body units) to where each bone should point.
+ * From one avatar pose (the 2D player's, in body units) to where each bone should point.
  *
  * Model-agnostic: directions are unit vectors in avatar space, x = the signer's left, y up, z towards the camera.
  * World tracks carry measured depth. Clips without that track use two-bone inverse kinematics.
@@ -216,7 +216,7 @@ function clearArm(pose: AvatarPose, side: Side, motion: ArmTargets, hand: HandTa
     ? solveArm(shoulder, add(wrist, [0, 0, 1], lift), motion.upper, true) : motion;
 }
 
-/** The 3D pose as lane B's player gives it: 15 body points and both hands. */
+/** The 3D pose as the 2D player gives it: 15 body points and both hands. */
 function isFull(world: NonNullable<AvatarPose['world']>): world is PoseWorld {
   return world.body.length === 45 && world.left?.length === 63 && world.right?.length === 63;
 }

@@ -1,5 +1,5 @@
 /**
- * Lane B (T2c): where the figure's wrist has to be, instead of which way the signer's bones pointed.
+ * Where the figure's wrist has to be, rather than which way the signer's bones pointed.
  *
  * The figure's arms are shorter for its shoulders than a signer's, so copying bone directions
  * leaves its hand short of the place: beside the head in every sign that touches the face.

@@ -1,7 +1,6 @@
 /**
- * What the three lanes promise each other. Change these only by agreement:
- * every lane builds against them from the first minute, using the placeholders
- * in recognize/ and avatar/ until the real implementations land.
+ * The interfaces between the recognizer, the conversation and the avatar. Change them only
+ * with all three sides in mind.
  */
 
 export interface GlossToken {
@@ -14,7 +13,6 @@ export interface RecognizedGloss extends GlossToken {
   confidence: number;
 }
 
-/** Lane A provides it, lane C consumes it. */
 export interface Recognizer {
   start(): void;
   stop(): void;
@@ -23,7 +21,6 @@ export interface Recognizer {
   onUtteranceEnd(listener: () => void): () => void;
 }
 
-/** Lane B provides it, lane C consumes it. */
 export interface AvatarPlayer {
   /**
    * Signs the tokens in order and resolves when the avatar is back at rest.

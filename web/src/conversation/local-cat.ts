@@ -1,8 +1,8 @@
 import { plain } from './local-gloss';
 
 /**
- * Lane C: signs → Catalan with no server (signifi.cat has no ALIA). A small grammar for the signs
- * lane B's model reads (assets/model/model.json): articles and gender, verbs in the present
+ * Signs → Catalan with no server (signifi.cat has no ALIA). A small grammar for the signs
+ * the recognition model reads (assets/model/model.json): articles and gender, verbs in the present
  * (or the perfect with PASSAT), plural with DOS, negation, "voler/agradar + verb", "perquè".
  * LSC often puts the verb last (GOS GRANOTA BUSCAR): the first noun is the subject either way.
  * Signs it does not know are kept as lower-case words, so nothing the reader signed is lost.

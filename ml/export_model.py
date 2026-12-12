@@ -1,4 +1,4 @@
-"""The trained model, in a form the browser can run. Lane B (recognition).
+"""The trained model, in a form the browser can run.
 
     uv run --project server python ml/export_model.py
 

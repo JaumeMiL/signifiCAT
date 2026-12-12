@@ -5,7 +5,7 @@ import { createRecognizer } from '../web/src/recognize/index';
 import './signs.css';
 
 /**
- * signifiCAT · Escriu amb signes (lane C). The camera reads the signs with lane B's model, which ships
+ * signifiCAT · Escriu amb signes. The camera reads the signs with the sign model, which ships
  * with the extension (sign-model/), the local grammar turns them into Catalan, and write.js puts the
  * sentence in the text field the cursor was in. Nothing is sent to a server.
  */

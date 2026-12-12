@@ -1,5 +1,5 @@
 /**
- * Lane B: a 3D hand that turns as a hand does.
+ * A 3D hand that turns as a hand does.
  *
  * A figure with bones needs the hand's orientation, and the 21 points of a clip give it only
  * through three of them. Two things made the figure's hand whip round:

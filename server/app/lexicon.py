@@ -1,11 +1,11 @@
-"""Dictionary of every LSC sign signifiCAT knows by name. Lane C.
+"""Dictionary of every LSC sign signifiCAT knows by name.
 
 Catalan -> glosses is not limited to a fixed list: ALIA-40B writes the glosses freely and
 this dictionary maps each one to a sign that exists. Sources, in order of preference:
 
-    assets/clips/index.json        clips lane B has built (the avatar can sign them)
+    assets/clips/index.json        the avatar clips already built (it can sign them)
     Vocabulari bàsic en LSC        Wikimedia Commons, ~1,075 signs, CC BY 3.0
-    Mira què dic!                  mqdic.edigital.cat, ~3,600 signs (names only; videos stay with lane B)
+    Mira què dic!                  mqdic.edigital.cat, ~3,600 signs (names only; videos are not used here)
 
 Build or refresh (needs network; the server also builds it on start if it is missing):
 

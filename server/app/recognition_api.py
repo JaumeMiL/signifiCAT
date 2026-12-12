@@ -1,6 +1,6 @@
-"""Sign recognition: landmark frames in, gloss out. Lane A (recognition).
+"""Sign recognition: landmark frames in, gloss out.
 
-Contract (see docs/PARALLEL.md):
+Contract:
 
     POST /api/classify
     { "frames": [Frame, ...], "video": {"width": int, "height": int} | null }

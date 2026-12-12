@@ -14,4 +14,4 @@ Obre http://127.0.0.1:4173. Per utilitzar el micròfon, el text lliure i el mode
 
 ## Publicació
 
-El workflow `.github/workflows/pages.yml` compila els canvis de `main` i `codex-a`. Només `main` publica l’artefacte de `site/dist`. A la configuració de GitHub Pages la font ha de ser **GitHub Actions**. Si s’activa després del primer push, es pot tornar a executar el workflow.
+El workflow `.github/workflows/pages.yml` compila els canvis de `main`. Només `main` publica l’artefacte de `site/dist`. A la configuració de GitHub Pages la font ha de ser **GitHub Actions**. Si s’activa després del primer push, es pot tornar a executar el workflow.

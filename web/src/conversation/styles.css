@@ -1,4 +1,3 @@
-/* Lane C owns this file. */
 .conversation {
   /* Nurse -> avatar on top and large: it is the direction the demo leads with. */
   display: grid;
@@ -332,7 +331,7 @@
   font-weight: 600;
 }
 
-/* Patient camera (lane A's source), mirrored. */
+/* Patient camera, mirrored. */
 .conversation .cam {
   position: relative;
   flex: 0 0 auto;
@@ -384,7 +383,7 @@
   grid-template-columns: 1fr;
 }
 
-/* --- T1: "Parla → Signes", the general screen: large avatar, the sentence underneath ---- */
+/* --- "Parla → Signes", the general screen: large avatar, the sentence underneath ---- */
 .conversation.speak {
   grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -757,7 +756,7 @@
 }
 
 
-/* --- Translator on the dark stage (signifi.cat): the band's own type, colours and buttons (a-57, b-51) --- */
+/* --- Translator on the dark stage (signifi.cat): the band's own type, colours and buttons --- */
 .landing .scene-band.dark .direction-switch {
   border: 1px solid var(--line-on-dark);
   background: transparent;

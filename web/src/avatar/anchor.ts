@@ -31,7 +31,7 @@ const HEAD_RAISED = 0.1;
 const HEAD_AHEAD = 0.25;
 const FACE_DEPTH = 0.015;
 /**
- * Metres from the head: there, and no longer near it. The band is wide because a signer leans
+ * Metres from the head within which the hand counts as at it. The band is wide because a signer leans
  * and shifts the head towards the hand and a figure may only turn it: near the head, what counts
  * is where the hand is from the nose.
  */

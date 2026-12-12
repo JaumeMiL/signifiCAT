@@ -1,5 +1,5 @@
 /**
- * Lane A: the realistic 3D signer (Microsoft Rocketbox Male_Adult_08, MIT) and how to pose its bones.
+ * The realistic 3D signer (Microsoft Rocketbox Male_Adult_08, MIT) and how to pose its bones.
  *
  * Bones are aimed: each bone is turned so that the direction to its child matches the target direction.
  * That works with any rest pose (Rocketbox rests in an A pose) and any bone axes.

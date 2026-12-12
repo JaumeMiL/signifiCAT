@@ -1,7 +1,7 @@
 import type { Frame } from '../capture/types';
 
 /**
- * Lane B: the frames of one sign -> one feature vector, in the browser.
+ * The frames of one sign -> one feature vector, in the browser.
  *
  * The same sums as ml/features.py, version 2, number for number: the page uses them where there
  * is no server to ask (the public site). A change there needs the same change here and a new

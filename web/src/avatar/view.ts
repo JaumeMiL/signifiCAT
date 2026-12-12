@@ -6,7 +6,7 @@ import { clipLibrary, createAvatar } from './index';
 const EXAMPLES = ['TU AL·LÈRGIA MEDICAMENT', 'ESPERAR AQUÍ', 'ARA METGE VENIR', 'AVUI DOLOR CAP', 'PENICIL·LINA'];
 const LIST_LIMIT = 150;
 
-/** Lane B workbench: type glosses, watch the avatar sign them, browse every sign there is. */
+/** Workbench: type glosses, watch the avatar sign them, browse every sign there is. */
 export function mountAvatarPreview(
   root: HTMLElement,
   make: (container: HTMLElement) => AvatarPlayer = createAvatar,

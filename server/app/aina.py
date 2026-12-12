@@ -1,4 +1,4 @@
-"""Client for the AINA Hack API (OpenAI-compatible). Lane C.
+"""Client for the AINA Hack API (OpenAI-compatible).
 
 Three calls, one per Aina Kit component used by signifiCAT:
 

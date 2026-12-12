@@ -1,4 +1,4 @@
-"""Recorded takes -> training set, and a report that says which takes are worth keeping. Lane A.
+"""Recorded takes -> training set, and a report that says which takes are worth keeping.
 
 Reads data/takes/<set>/<gloss>/<signer>/<session>/<id>.json, the layout of server/app/storage.py.
 """

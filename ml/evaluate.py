@@ -1,4 +1,4 @@
-"""How well the classifier will do on a take it has not seen. Lane A (recognition).
+"""How well the classifier will do on a take it has not seen.
 
 Two tests:
 - leave one session out: train without one recording round of one person, test on it

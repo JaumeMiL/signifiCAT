@@ -166,7 +166,7 @@ async function guidedRecording() {
 }
 
 async function conversationLoop() {
-  console.log('Conversation loop with the lane placeholders');
+  console.log('Conversation loop with the placeholders');
   const browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];
@@ -178,7 +178,7 @@ async function conversationLoop() {
     window.__pontSign('MAL', 'MAL', 0.9);
     window.__pontSign('PANXA', 'PANXA', 0.8);
   });
-  // The texts are the language lane's to word: check what must hold, not the exact sentence.
+  // The texts are worded elsewhere: check what must hold, not the exact sentence.
   const compact = async (selector) => ((await page.textContent(selector)) ?? '').replace(/\s+/g, '');
   await page.waitForFunction(() => document.querySelector('#patient-glosses')?.textContent?.includes('PANXA'));
   check((await compact('#patient-glosses')) === 'MALPANXA', 'recognised glosses are listed as they arrive');

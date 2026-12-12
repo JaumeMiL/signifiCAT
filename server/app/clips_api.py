@@ -1,4 +1,4 @@
-"""Avatar clips: one landmark animation per sign. Lane B (avatar)."""
+"""Avatar clips: one landmark animation per sign."""
 
 from __future__ import annotations
 

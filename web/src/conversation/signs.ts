@@ -67,7 +67,7 @@ const SCREENS = {
 };
 
 /**
- * Lane C: "Signes → Parla". The page reads the signs (lane B's recognizer and model), ALIA-40B turns
+ * "Signes → Parla". The page reads the signs (the recognizer and its model), ALIA-40B turns
  * the glosses into a Catalan sentence and Matxa says it aloud. It opens on a choice: the recorded
  * demo video first, the visitor's own camera second; the camera is asked for only when chosen.
  */
@@ -80,7 +80,7 @@ export function mountSigns(root: HTMLElement): () => void {
   const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, HINT_CAMERA);
   const confirmBox = el('div', { class: 'confirm', id: 'signs-confirm', hidden: true });
   const speakAgain = el('button', { type: 'button', class: 'ghost small', disabled: true }, 'Torna-ho a dir');
-  // A recorded sentence (lane B: web/public/sign-model/demo.mp4 and demo.json) is the first choice;
+  // A recorded sentence (web/public/sign-model/demo.mp4 and demo.json) is the first choice;
   // the visitor's own camera, the second.
   const videoFirst = el('button', { type: 'button', class: 'scene-action live-talk', id: 'signs-try-video' }, 'Prova amb el vídeo');
   const cameraSecond = el('button', { type: 'button', class: 'ghost', id: 'signs-try-camera' }, SCREENS.choose.camera);
@@ -219,7 +219,7 @@ export function mountSigns(root: HTMLElement): () => void {
 
   speakAgain.addEventListener('click', () => { if (lastSentence) void speak(lastSentence); });
 
-  // The camera and lane B's recognizer. On signifi.cat (no server) it classifies with the model the
+  // The camera and the recognizer. On signifi.cat (no server) it classifies with the model the
   // page carries (web/public/sign-model/); the sentence is then shown large on the camera picture.
   if (demo) cam.append(el('div', { class: 'signs-subtitle' }, sentence));
   stageSection.append(cameraNeeded);

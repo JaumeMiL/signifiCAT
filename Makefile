@@ -19,11 +19,11 @@ test:
 e2e:
 	cd web && npm run e2e
 
-# Lane A: record with the simulated signer, train, recognise live in the conversation page.
+# Record with the simulated signer, train, recognise live in the conversation page.
 e2e-recognize:
 	cd web && node e2e/recognize.mjs
 
-# Lane A: dataset report only (counts, takes to review). Then train and evaluate into assets/model/.
+# Dataset report only (counts, takes to review). Then train and evaluate into assets/model/.
 check-data:
 	uv run --project server python ml/train.py --check
 

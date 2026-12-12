@@ -1345,7 +1345,7 @@ button {
   }
 }
 
-/* --- signifiCAT 2: demo on a dark stage, one band for the rest -------------- */
+/* --- Demo on a dark stage, one band for the rest -------------- */
 .landing .scene-band.dark {
   background: var(--stage);
   color: var(--ink-on-dark);
@@ -1502,7 +1502,7 @@ button {
   }
 }
 
-/* Calm pass: the screenshot sits quieter next to the ink and bone page. */
+/* The screenshot sits quieter next to the ink and bone page. */
 .landing .chrome-preview img {
   filter: saturate(0.45) contrast(0.98);
 }
@@ -2001,7 +2001,7 @@ a.brand {
   .mobile-steps li { grid-template-columns: 1fr; gap: 4px; }
 }
 
-/* --- Hero, recomposed: copy and the product scene share the screen evenly; nothing is cut. ----- */
+/* --- Hero: copy and the product scene share the screen evenly; nothing is cut. ----- */
 .landing .featured .chrome-grid {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: clamp(32px, 5vw, 80px);

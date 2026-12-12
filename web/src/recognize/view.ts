@@ -5,7 +5,7 @@ import { createRecognizer, labelFor, type ClassifyResponse, type RecognizerStatu
 import './styles.css';
 
 /**
- * Lane A: the "Provar" page. Sign in front of the camera and see what the model reads,
+ * The "Provar" page. Sign in front of the camera and see what the model reads,
  * with its top three guesses. For checking a new model, a new signer or the room's light.
  */
 

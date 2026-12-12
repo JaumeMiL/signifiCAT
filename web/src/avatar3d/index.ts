@@ -1,6 +1,6 @@
 /**
- * Lane A: the realistic 3D signing avatar. Same contract as lane B's createAvatar() (AvatarPlayer):
- * it reuses lane B's clip library and player, which chain signs and fingerspell the rest, and only
+ * The realistic 3D signing avatar. Same contract as the 2D createAvatar() (AvatarPlayer):
+ * it reuses the 2D clip library and player, which chain signs and fingerspell the rest, and only
  * replaces the flat drawing with a lit, skinned 3D person.
  *
  * The container gets data-avatar="loading" | "idle" | "playing" | "error" and data-token, like the 2D one.
@@ -215,7 +215,7 @@ export function createAvatar3d(container: HTMLElement): AvatarPlayer {
   return {
     async play(tokens: GlossToken[], options) {
       const mine = ++request;
-      // Lane C may say what kind of sentence this is; otherwise guess it from the glosses.
+      // The caller may say what kind of sentence this is; otherwise guess it from the glosses.
       const said = (options as { sentence?: SentenceKind } | undefined)?.sentence;
       sentence = said && said in EXPRESSIONS ? said : guessKind(tokens.map((t) => t.label || t.id));
       await Promise.all([library.ready, ready]);
