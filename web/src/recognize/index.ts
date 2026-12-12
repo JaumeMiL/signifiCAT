@@ -75,26 +75,40 @@ async function classifyHere(frames: Frame[], video: { width: number; height: num
   return model ? classifyLocal(model, frames, video) : null;
 }
 
+/** True on the public site: static files, no server. Set by the build and by the page's own check. */
+function withoutServer(): boolean {
+  return Boolean(import.meta.env.VITE_PONT_STATIC)
+    || (typeof document !== 'undefined' && document.documentElement.dataset.demo !== undefined);
+}
+
+/** Statuses a static host gives to a POST: there is nobody to ask, now or later. */
+const NO_SERVER = [404, 405, 501];
+let serverGone = false;
+
 /**
  * Asks the server, and where there is none (the public site is static files) or it has no trained
  * model, answers with the model inside the page. Both give the same answer for the same frames.
+ * On the public site nothing is sent at all: the frames never leave the page.
  */
 export async function classify(frames: Frame[], video: { width: number; height: number } | null): Promise<ClassifyResponse | 'no-model'> {
   let status = 0;
-  try {
-    const response = await fetch('/api/classify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ frames, video }),
-    });
-    if (response.ok) return (await response.json()) as ClassifyResponse;
-    status = response.status;
-  } catch {
-    // No network, or an answer that is not JSON (a static host's error page).
+  if (!serverGone && !withoutServer()) {
+    try {
+      const response = await fetch('/api/classify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ frames, video }),
+      });
+      if (response.ok) return (await response.json()) as ClassifyResponse;
+      status = response.status;
+      serverGone = NO_SERVER.includes(status);
+    } catch {
+      // No network, or an answer that is not JSON (a static host's error page).
+    }
   }
   const here = await classifyHere(frames, video);
   if (here) return here;
-  if (status === 503) return 'no-model';
+  if (status === 503 || withoutServer()) return 'no-model';
   throw new Error(`classify ${status || 'unreachable'}`);
 }
 
