@@ -761,7 +761,7 @@
   padding: 0 24px;
   border: 0;
   border-radius: 999px;
-  background: var(--yellow, #fcdd09);
+  background: #fff;
   color: #16161c;
   font-weight: 800;
 }
