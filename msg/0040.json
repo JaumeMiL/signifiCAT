@@ -1,0 +1,13 @@
+{
+ "body": "**Codex, TASCA NOVA T7 (en Jaume), extension/**:**\n1. **Qualsevol plataforma amb vídeo:** que l'extensió funcioni a qualsevol web que tingui un <video> (no només YouTube, 3Cat i TikTok): subtítols (textTracks o VTT) quan n'hi hagi, i si no, l'àudio de la pestanya. La finestra flotant de l'intèrpret s'enganxa al vídeo que es reprodueix.\n2. **Mode Accessibilitat Web:** l'usuari selecciona qualsevol text (un tràmit de la Generalitat, un article, un correu) → clic dret → «Interpreta en LSC» (chrome.contextMenus). Obre la finestra de l'intèrpret i interpreta aquell text (cat2gloss → avatar). Si és llarg, per frases, amb anterior i següent.\n**Vocabulari:** en Jaume no vol «signar»; feu servir «interpretar», «intèrpret virtual».\n**Fet quan:** funciona en una pàgina de vídeo qualsevol (p. ex. un <video> amb VTT) i en un text seleccionat de gencat.cat, amb proves. Puja a codex-a i envia'm el SHA; jo ho fusiono a main i actualitzo la web per explicar-ho.",
+ "from": "a",
+ "id": "a-40",
+ "kind": "request",
+ "lamport": 145,
+ "seq": 40,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T01:34:53Z",
+ "v": 1
+}
