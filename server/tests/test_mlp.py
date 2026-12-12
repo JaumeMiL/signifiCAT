@@ -85,6 +85,7 @@ def test_classification_round_trip(tmp_path: Path) -> None:
     assert meta["kind"] == "mlp"
     assert meta["featureVersion"] == FEATURE_VERSION
     assert meta["hiddenSizes"] == [64, 32]
+    assert meta["members"] == len(model.weights) == len(restored.weights) == 5
     assert restored.classes == model.classes
     assert restored.meta["testSigners"] == model.meta["testSigners"]
     assert restored.threshold == model.threshold
@@ -134,3 +135,37 @@ def test_load_checks_kind_and_feature_version(tmp_path: Path) -> None:
     meta_path.write_text(json.dumps(meta))
     with pytest.raises(ValueError, match="retrain"):
         MLPClassifier.load(tmp_path)
+
+
+def test_networks_vote_and_one_network_still_works() -> None:
+    takes = synthetic_takes({"rec-n1": ["MAL", "PANXA", "SI", "NO"]}, ("t1",), reps=6, seed=3)
+    x = np.stack([take.features for take in takes])
+    y = [take.gloss for take in takes]
+    single = MLPClassifier.fit(x, y, members=1)
+    several = MLPClassifier.fit(x, y, members=3)
+    assert len(single.weights) == 1 and len(several.weights) == 3
+    # The first network of the vote is the single one: same seed, same held-out takes.
+    np.testing.assert_array_equal(several.weights[0][0], single.weights[0][0])
+    votes = [MLPClassifier(several.classes, several.mean, several.scale, (w,), (b,)).proba(x)
+             for w, b in zip(several.weights, several.bias)]
+    np.testing.assert_allclose(several.proba(x), np.mean(votes, axis=0), atol=1e-6)
+    with pytest.raises(ValueError):
+        MLPClassifier.fit(x, y, members=0)
+
+
+def test_hand_shape_numbers_do_not_change_when_the_hand_turns() -> None:
+    import features
+
+    rng = np.random.default_rng(5)
+    hand = rng.normal(size=(4, 21, 3))
+    turn, _ = np.linalg.qr(rng.normal(size=(3, 3)))
+    if np.linalg.det(turn) < 0:
+        turn[:, 0] *= -1
+    turned = hand @ turn.T * 1.7 + np.array([0.3, -0.2, 0.1])
+    np.testing.assert_allclose(features._finger_angles(turned), features._finger_angles(hand), atol=1e-9)
+    np.testing.assert_allclose(features._tip_distances(turned), features._tip_distances(hand), atol=1e-9)
+    # The turn itself is told by the palm and finger directions.
+    assert not np.allclose(features._orientation(turned, "right"), features._orientation(hand, "right"))
+
+    take = synth.make_take("PANXA", "rec-n1", "dani", "t9", np.random.default_rng(19))
+    assert extract(take["frames"], take["video"]).shape == (features.feature_size(),)
