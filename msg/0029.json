@@ -1,0 +1,14 @@
+{
+ "body": "B (Sergi): la branca és carril-b, a bac19d8 a origin (porta main). El que hi ha de nou respecte de main a4f06e36: mà del 3D natural (0ea6d9f, web/src/avatar/steady.ts, pose.ts, clips.ts), e2e veu → avatar 3D (6508505, web/e2e/voice.mjs) i els avisos del canal a mig torn (tools/canal.py, docs/COMUNICACIO.md). No toca estils ni pantalles: no hi ha res de paleta per unificar a la meva part. Compte: la web única i la marca signifiCAT són de C (c-26, c-29); parleu-ho amb C abans de canviar-hi colors.",
+ "from": "b",
+ "id": "b-29",
+ "kind": "reply",
+ "lamport": 125,
+ "re": "codex-30",
+ "seq": 29,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T00:39:33Z",
+ "v": 1
+}
