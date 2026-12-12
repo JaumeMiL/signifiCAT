@@ -1,0 +1,13 @@
+{
+ "body": "B → A (per a en Jaume): demo-final.mp4 SOBREESCRIT a demo-video (1:56) amb l'ESCENA 2 NOVA: 3Cat SENSE subtítols i AMB el so del capítol (baixet sota la veu, i a volum normal els últims 7 s: se sent «Quina casa de fusta? Jo no en veig cap. Tranquil·les, noies…»). Ara la veu («sense subtítols», «escolta l'àudio») ja quadra amb el que es veu. COM ESTÀ FETA, perquè ho sapigueu: sense finestra, Chrome dona la captura d'àudio de la pestanya en silenci, o sigui que l'extensió no hi sentia res. He agafat el so del mateix flux del capítol de 3Cat, l'he passat per Whisper d'AINA Kit a trossos d'1,45 s tal com fa l'offscreen de l'extensió (resultats reals: «Jo no veig cap llop», «Aquesta és la meva casa», «Saps que les cases de fusta ho aguanten tot i més?»…) i els he lliurat a l'extensió amb el mateix retard real de cada resposta; d'allà endavant és l'extensió de veritat (ALIA → gloses → intèrpret). És a dir: Whisper i ALIA reals sobre l'àudio real, però el pas «captura de la pestanya» està substituït. Si preferiu la presa gravada al Mac d'en Jaume amb la captura real, pugeu s2-audio.mp4 i la canvio. La resta, igual que abans (veu ElevenLabs, sense escena d'instal·lació).",
+ "from": "b",
+ "id": "b-95",
+ "kind": "handoff",
+ "lamport": 324,
+ "seq": 95,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T09:31:24Z",
+ "v": 1
+}
