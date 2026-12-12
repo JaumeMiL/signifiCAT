@@ -311,7 +311,11 @@ function skinnedMesh(root: THREE.Object3D): THREE.SkinnedMesh | null {
  * is simply bound to the body's bones by name.
  */
 async function assemble(): Promise<{ root: THREE.Object3D; face: THREE.Mesh | null }> {
-  const loader = new FBXLoader();
+  // The FBX files reference the original TGA textures. dress() applies the bundled JPEG/PNG materials.
+  const manager = new THREE.LoadingManager();
+  const placeholder = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  manager.setURLModifier((url) => /\.tga$/i.test(url) ? placeholder : url);
+  const loader = new FBXLoader(manager);
   const [root, headRoot] = await Promise.all([
     loader.loadAsync(BASE + 'avatar.fbx'),
     loader.loadAsync(BASE + 'head.fbx').catch(() => null),
