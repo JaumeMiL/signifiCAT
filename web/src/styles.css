@@ -2119,3 +2119,98 @@ html[data-app] .landing.app-only .scene-band.dark {
 html[data-app] .landing.app-only .speak-intro .lead {
   display: none;
 }
+
+/* --- The installed app: full screen, dark, the interpreter on top and one round talk button. -- */
+html[data-app],
+html[data-app] body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--stage);
+  overscroll-behavior: none;
+}
+
+html[data-app] .top { display: none; }
+
+html[data-app] .content { overflow: hidden; scroll-snap-type: none; }
+
+html[data-app] .landing.app-only .scene-band.dark {
+  min-height: 0;
+  height: 100svh;
+  padding: env(safe-area-inset-top, 0) 0 0;
+  display: block;
+}
+
+html[data-app] .landing.app-only .inner {
+  height: 100%;
+  max-width: 560px;
+  padding: 0;
+}
+
+html[data-app] .landing.app-only .translator,
+html[data-app] .landing.app-only .translator .speak {
+  height: 100%;
+}
+
+html[data-app] .landing.app-only .translator .speak {
+  display: grid;
+  grid-template: 'intro' auto 'stage' minmax(0, 1fr) 'controls' auto / 1fr;
+  gap: 0;
+}
+
+html[data-app] .app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 0 10px;
+  color: var(--ink-on-dark);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+html[data-app] .app-bar img { width: 22px; height: 22px; }
+
+html[data-app] .landing.app-only .translator .speak-stage,
+html[data-app] .landing.app-only .translator .speak-stage .avatar-stage {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+html[data-app] .landing.app-only .translator .conversation.speak .speak-controls {
+  padding: 16px 20px calc(18px + env(safe-area-inset-bottom, 0));
+  border: 0;
+  background: var(--stage);
+}
+
+html[data-app] .landing.app-only .speak-controls .row,
+html[data-app] .landing.app-only .scene-title,
+html[data-app] .landing.app-only .history { display: none; }
+
+html[data-app] .scene-controls.live-controls {
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+html[data-app] .live-heard { min-height: 2.8em; font-size: 15px; color: var(--quiet-on-dark); }
+html[data-app] .live-heard.said-now { font-size: 19px; color: var(--ink-on-dark); }
+
+/* One big round button, like a voice app. */
+html[data-app] .landing .live-talk {
+  width: 76px;
+  height: 76px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+  background: var(--ink-on-dark);
+  box-shadow: 0 0 0 8px rgba(247, 247, 242, 0.08);
+}
+
+html[data-app] .landing .live-talk .live-dot { width: 22px; height: 22px; }
+html[data-app] .landing .live-talk[data-state='listening'] { box-shadow: 0 0 0 14px rgba(218, 18, 26, 0.22); }
+
+html[data-app] .live-form { max-width: none; }
+html[data-app] .live-form input { min-height: 42px; font-size: 16px; }

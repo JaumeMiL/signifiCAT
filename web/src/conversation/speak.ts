@@ -142,7 +142,9 @@ export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => 
   function createSceneControls(): HTMLElement {
     let lookup: Record<string, string> = {};
     void fetch('/api/clips').then((r) => r.json()).then((index: { lookup?: Record<string, string> }) => { lookup = index.lookup ?? {}; }).catch(() => {});
-    const heard = el('p', { class: 'live-heard', 'aria-live': 'polite' }, 'Prova-ho: «Hola, tinc mal de cap» o «On és l’hospital?»');
+    const heard = el('p', { class: 'live-heard', 'aria-live': 'polite' }, document.documentElement.hasAttribute('data-app')
+      ? 'Prem el botó i parla en català'
+      : 'Prova-ho: «Hola, tinc mal de cap» o «On és l’hospital?»');
     const interpret = async (text: string): Promise<void> => {
       heard.textContent = `«${text}»`;
       heard.classList.add('said-now');

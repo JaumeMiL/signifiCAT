@@ -162,8 +162,10 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   if (openedAsApp()) {
     // Opened from the home-screen icon: only the interpreter you speak to.
     document.documentElement.dataset.app = '';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#1d1d21');
     root.replaceChildren(el('main', { class: 'landing app-only' }, translator));
-    return mountSpeak(tool, introduction);
+    return mountSpeak(tool, el('div', { class: 'speak-intro app-bar' },
+      el('img', { src: brand('simbol.svg'), alt: '', width: 22, height: 22 }), el('span', {}, 'signifiCAT')));
   }
   root.replaceChildren(el('main', { class: 'landing' },
     ...(demo ? [chrome, translator] : [translator, chrome]),
