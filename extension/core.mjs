@@ -9,21 +9,32 @@ export function preferences(value) {
   return {
     speed: signingSpeeds.includes(value?.speed) ? value.speed : 'auto',
     source: ['captions', 'audio'].includes(value?.source) ? value.source : 'auto',
+    sync: value?.sync === 'pause' ? 'pause' : 'live',
     display: value?.display === '2d' ? '2d' : '3d',
   };
 }
 
-export function rateForCue(speed, glosses, cadence, videoRate, age) {
+export function rateForCue(speed, glosses, cadence, videoRate, sync = 'live') {
   if (speed !== 'auto') return speed;
+  if (sync === 'pause') return 1;
   const planned = 280 + glosses * 850;
-  const window = Math.max(850, cadence - Math.min(1000, Math.max(0, age - 500)));
-  return Math.max(1, Math.min(2.4, Math.max(videoRate, planned / window)));
+  return Math.max(1, Math.min(1.25, Math.max(videoRate, planned / Math.max(850, cadence))));
+}
+
+/** Keep the live queue short by dropping whole waiting phrases, never a phrase already signing. */
+export function trimLiveQueue(queue, now = Date.now()) {
+  let skipped = 0;
+  while (queue.length > 1 && (queue.length > 4 || now - queue[0].receivedAt > 4000)) {
+    queue.shift();
+    skipped++;
+  }
+  return skipped;
 }
 
 export function supportedPage(url) {
   try {
     const { protocol, hostname } = new URL(url);
-    return protocol === 'https:' && ['youtube.com', 'tiktok.com'].some(domain =>
+    return protocol === 'https:' && ['youtube.com', 'tiktok.com', '3cat.cat'].some(domain =>
       hostname === domain || hostname.endsWith(`.${domain}`));
   } catch {
     return false;

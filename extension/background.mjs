@@ -102,6 +102,8 @@ function videoUpdate(session, message) {
   }
   session.rate = Number.isFinite(message.rate) ? Math.min(3, Math.max(.25, message.rate)) : 1;
   if (!message.playing) {
+    // A pause owned by the extension must not tear down the tab's audio capture.
+    if (message.held && session.hold) return;
     const wasPlaying = session.playingSince > 0;
     session.playingSince = 0;
     if (wasPlaying) session.audioTried = false;
@@ -136,7 +138,7 @@ export async function activate(tab, input) {
   const session = {
     id: tab.id, source: preferences({ source: input }).source, playingSince: 0, captionsAt: 0,
     lastCueAt: 0, cadence: 2300, rate: 1, audioTried: false, panel: null, pending: null,
-    status: { kind: 'status', text: 'Buscant el vídeo…', mode: '' },
+    hold: false, status: { kind: 'status', text: 'Buscant el vídeo…', mode: '' },
   };
   session.reader = createCaptionReader((text, timestamp) => cue(session, text, 'captions', timestamp));
   sessions.set(tab.id, session);
@@ -165,6 +167,12 @@ async function changeSource(id, input) {
   if (state && sessions.get(id) === session) videoUpdate(session, { ...state, reset: !keepCapture });
 }
 
+function holdVideo(session, hold) {
+  if (session.hold === hold) return;
+  session.hold = hold;
+  chrome.tabs.sendMessage(session.id, { kind: 'pont-hold', hold }).catch(() => {});
+}
+
 chrome.runtime.onConnect.addListener(port => {
   if (port.name !== 'pont-panel' || port.sender?.url !== chrome.runtime.getURL('panel.html')) return;
   const session = sessions.get(port.sender.tab?.id);
@@ -175,7 +183,16 @@ chrome.runtime.onConnect.addListener(port => {
     port.postMessage(session.pending);
     session.pending = null;
   }
-  port.onDisconnect.addListener(() => { if (session.panel === port) session.panel = null; });
+  port.onMessage.addListener(message => {
+    if (session.panel === port && message?.kind === 'hold' && typeof message.hold === 'boolean') {
+      holdVideo(session, message.hold);
+    }
+  });
+  port.onDisconnect.addListener(() => {
+    if (session.panel !== port) return;
+    session.panel = null;
+    holdVideo(session, false);
+  });
 });
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {

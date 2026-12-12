@@ -4,7 +4,7 @@ Icona de publicació de 128 × 128 px a [icons/128.png](../icons/128.png). Les d
 
 ## Descripció curta
 
-Mostra en llengua de signes catalana els subtítols o l’àudio de YouTube i TikTok amb l’avatar de PONT.
+Mostra en llengua de signes catalana els subtítols o l’àudio de YouTube, TikTok i 3Cat amb l’avatar de PONT.
 
 ## Descripció
 
