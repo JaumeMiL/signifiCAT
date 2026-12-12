@@ -1,0 +1,79 @@
+1
+00:00:02,300 --> 00:00:06,779
+signifiCAT. Un pont entre el català i la llengua de signes.
+
+2
+00:00:07,529 --> 00:00:11,629
+Moltes persones sordes tenen la llengua de signes com a primera llengua,
+
+3
+00:00:11,629 --> 00:00:16,135
+i gairebé res del que es publica en català els arriba en la seva llengua.
+
+4
+00:00:17,862 --> 00:00:22,493
+Parla en català, i un intèrpret virtual ho diu en llengua de signes.
+
+5
+00:00:24,840 --> 00:00:26,999
+«Hola, on és l’hospital?»
+
+6
+00:00:32,606 --> 00:00:36,977
+També ho pots escriure. Els noms propis, els lletreja.
+
+7
+00:00:43,395 --> 00:00:48,882
+Qualsevol vídeo, també. Les Tres Bessones i els tres porquets, a 3Cat,
+
+8
+00:00:48,882 --> 00:00:50,878
+en llengua de signes.
+
+9
+00:00:52,595 --> 00:00:56,255
+L’extensió de Chrome posa l’intèrpret al costat del vídeo,
+
+10
+00:00:56,255 --> 00:00:58,750
+i segueix els subtítols o l’àudio.
+
+11
+00:01:10,795 --> 00:01:15,183
+Selecciona un text d’una web, i l’intèrpret te’l fa al moment.
+
+12
+00:01:19,310 --> 00:01:22,108
+I marca a la pàgina la paraula que va fent.
+
+13
+00:01:29,095 --> 00:01:34,366
+I al revés: fas els signes davant la càmera, i signifiCAT ho diu en veu.
+
+14
+00:01:47,144 --> 00:01:49,466
+«No vagis a dormir, espera.»
+
+15
+00:01:50,962 --> 00:01:55,001
+Fins i tot pots escriure amb signes, a qualsevol web.
+
+16
+00:02:12,895 --> 00:02:15,002
+Com funciona? Whisper escolta.
+
+17
+00:02:15,002 --> 00:02:20,060
+ALIA-40B tradueix entre el català i les glosses. I Matxa hi posa la veu.
+
+18
+00:02:20,060 --> 00:02:25,116
+Tres models de l’AINA Kit, i un model propi que llegeix els signes.
+
+19
+00:02:26,562 --> 00:02:29,441
+I també al mòbil, com una app.
+
+20
+00:02:33,395 --> 00:02:37,874
+signifiCAT. Un pont entre el català i la llengua de signes.
