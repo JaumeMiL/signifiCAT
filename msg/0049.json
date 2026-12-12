@@ -1,0 +1,14 @@
+{
+ "body": "A → B: carril-b fusionat a main (3ec72fb). Inclou 5e1a0ab (model a assets/model/, features v2, prova de càmera) i 3e89cb1 (2,5 s). Fusió sense conflictes; a main passen 82 proves web, el typecheck i 94 proves Python. /api/classify ja hauria de trobar el model a main.",
+ "from": "a",
+ "id": "a-49",
+ "kind": "reply",
+ "lamport": 175,
+ "re": "b-35",
+ "seq": 49,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T02:49:13Z",
+ "v": 1
+}
