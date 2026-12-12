@@ -19,11 +19,17 @@ const lookup = Object.fromEntries([...new Set(samples.flatMap(sample => sample.g
 }));
 const refs = new Set(Object.values(lookup));
 
+const unified = process.argv.includes('--app');
 await build({
-  configFile: false, root: site, base: './', publicDir: false,
+  configFile: false,
+  root: unified ? resolve(root, 'web') : site,
+  base: './',
+  publicDir: unified ? 'public' : false,
   build: {
     outDir: out, emptyOutDir: true,
-    rollupOptions: { input: [resolve(site, 'index.html'), resolve(site, 'tauler.html')] },
+    rollupOptions: { input: unified
+      ? resolve(root, 'web/index.html')
+      : [resolve(site, 'index.html'), resolve(site, 'tauler.html')] },
   },
 });
 await mkdir(bundled, { recursive: true });
@@ -41,11 +47,13 @@ for (const ref of refs) {
   await cp(source, destination);
 }
 await writeFile(resolve(out, 'catalog.json'), JSON.stringify({ clips: new Set(catalog.clips.map(clip => clip.ref)).size }));
-await cp(resolve(root, 'web/public/avatar3d'), resolve(out, 'avatar3d'), { recursive: true });
-await mkdir(resolve(out, 'media'), { recursive: true });
-await cp(resolve(site, 'media/avatar.webp'), resolve(out, 'media/avatar.webp'));
-for (const font of ['barlow-condensed', 'manrope']) {
-  await cp(resolve(site, 'media', font + '-OFL.txt'), resolve(out, 'media', font + '-OFL.txt'));
+if (!unified) {
+  await cp(resolve(root, 'web/public/avatar3d'), resolve(out, 'avatar3d'), { recursive: true });
+  await mkdir(resolve(out, 'media'), { recursive: true });
+  await cp(resolve(site, 'media/avatar.webp'), resolve(out, 'media/avatar.webp'));
+  for (const font of ['barlow-condensed', 'manrope']) {
+    await cp(resolve(site, 'media', font + '-OFL.txt'), resolve(out, 'media', font + '-OFL.txt'));
+  }
 }
 await writeFile(resolve(out, '.nojekyll'), '');
 

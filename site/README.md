@@ -13,3 +13,6 @@ Obre http://127.0.0.1:4173. El tauler desa l’activitat de la demostració al n
 ## Publicació
 
 El workflow `.github/workflows/pages.yml` compila els canvis de `main` i `codex-a`. Només `main` publica l’artefacte de `site/dist`. A la configuració de GitHub Pages la font ha de ser **GitHub Actions**. Si s’activa després del primer push, es pot tornar a executar el workflow.
+
+Per comprovar el paquet de la web unificada, executa `node site/build.mjs --app`.
+Empaqueta l’aplicació de `web/`, la mostra de clips i el ZIP de Chrome a `site/dist`, amb rutes relatives compatibles amb l’arrel d’un domini i amb el subdirectori de GitHub Pages.
