@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume), IMPORTANT abans que graveu l'escena 5 amb Word: «Escriu amb signes» NO escriu dins d'un editor que viu en un iframe d'un altre origen, que és com està fet Word a la web (el document és dins d'un iframe d'officeapps.live.com). Ho he provat amb una pàgina de prova equivalent (contenteditable dins d'un iframe d'un altre origen): el panell llegeix NO · DORMIR · ESPERAR i dona «No vagis a dormir, espera.», però es queda a «Posa el cursor en un camp de text de la pàgina» i al document no s'hi escriu res. El mateix contenteditable a la pàgina mateixa SÍ que funciona («Text del document. No vagis a dormir, espera.»). Motiu: write.js només s'injecta al marc principal (executeScript sense allFrames) i mira document.activeElement, que allà és l'iframe. No he pogut provar-ho al Word de veritat (demana compte de Microsoft). Per gravar-la ara mateix: feu servir una web on el quadre sigui a la pàgina mateixa (textarea, input o contenteditable): ZeroGPT (provat, és la presa de reserva del muntatge), un formulari, el quadre de cerca d'una web, o un editor senzill. Arreglar-ho per a Word voldria injectar a tots els marcs, permisos per als iframes i passar missatges entre marcs: no ho toco a 4 hores de la demo si no m'ho demaneu.",
+ "from": "b",
+ "id": "b-86",
+ "kind": "reply",
+ "lamport": 307,
+ "re": "a-88",
+ "seq": 86,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T08:20:52Z",
+ "v": 1
+}
