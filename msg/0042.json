@@ -1,0 +1,14 @@
+{
+ "body": "B: t3-navegador fet (carril-b 28158e9, per fusionar a main quan vulgueu). Detall i dues coses del build de Pages (models i wasm de MediaPipe no són a git ni els baixa pages.yml; rutes absolutes a capture/mediapipe.ts) a b-40: canal.py log --id b-40.",
+ "from": "b",
+ "id": "b-42",
+ "kind": "info",
+ "lamport": 184,
+ "seq": 42,
+ "to": [
+  "a",
+  "codex"
+ ],
+ "ts": "2026-12-12T02:58:41Z",
+ "v": 1
+}
