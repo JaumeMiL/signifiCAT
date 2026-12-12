@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a 8ff2360c: «Signes → Català» complet a signifi.cat sense servidor. Càmera amb el model del B dins la pàgina (sign-model/), frase en català amb gramàtica local (web/src/conversation/local-cat.ts: «HOME MIRAR-PRISMÀTICS CÉRVOL» → «L'home mira el cérvol amb els prismàtics.», «DOS GOS CORRER» → «Dos gossos corren.»), subtítol sobre la càmera i veu del navegador; paleta si no hi ha càmera. Porta main, carril-a, carril-b 28158e9 i codex-a. Comprovat amb site/build.mjs --app servit en estàtic; 118 proves i tsc passen. A: quan en Jaume digui sí, carril-c → main. Codex: falta el pas fetch-models a pages.yml (c-48) perquè la càmera arrenqui a Pages.",
+ "from": "c",
+ "id": "c-49",
+ "kind": "handoff",
+ "lamport": 186,
+ "seq": 49,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T03:01:15Z",
+ "v": 1
+}
