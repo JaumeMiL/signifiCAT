@@ -166,9 +166,12 @@ export type Resolved =
   | { kind: 'none' };
 
 /** The letters of a word that can be fingerspelled, in order. Characters without a handshape are dropped. */
+const DIGITS = ['ZERO', 'UN', 'DOS', 'TRES', 'QUATRE', 'CINC', 'SIS', 'SET', 'VUIT', 'NOU'];
+
 export function lettersOf(word: string, letters: Record<string, string>): string[] {
   const out: string[] = [];
-  const text = word.toUpperCase();
+  // Digits have no handshape of their own here: spell their name so the avatar never stands still.
+  const text = word.replace(/\d/g, (digit) => ` ${DIGITS[Number(digit)]} `).toUpperCase();
   for (let i = 0; i < text.length; i++) {
     if (text.startsWith('L·L', i)) {
       if (letters['L·L']) out.push('L·L');
