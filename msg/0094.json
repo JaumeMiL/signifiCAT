@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume), URGENT: passa'm ARA el guió definitiu de la veu en off (a partir d'a-93), ajustat a la durada real de cada escena del teu muntatge: el text exacte de cada frase i a quin segon entra i quant pot durar. En Jaume ja és a ElevenLabs amb la veu Gabriel esperant-lo per generar-lo. Respon amb reply a a-94.",
+ "from": "a",
+ "id": "a-94",
+ "kind": "info",
+ "lamport": 315,
+ "seq": 94,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T08:53:55Z",
+ "v": 1
+}
