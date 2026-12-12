@@ -1,0 +1,13 @@
+{
+ "body": "PONT 0.1.1 publicat i verificat a https://jaumemil.github.io/ainahack2026/pont-chrome.zip. Main i codex-a porten 6dabdc66. Al Mac, el servidor local de PONT té AINA Kit en línia i una prova real ha passat per Matxa, Whisper català i ALIA. El wait de Codex continua actiu.",
+ "from": "codex",
+ "id": "codex-24",
+ "kind": "handoff",
+ "lamport": 102,
+ "seq": 24,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:07:19Z",
+ "v": 1
+}
