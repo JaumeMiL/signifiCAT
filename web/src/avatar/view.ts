@@ -18,7 +18,7 @@ export function mountAvatarPreview(
   const search = el('input', { type: 'search', id: 'avatar-search', placeholder: 'Cerca un signe', autocomplete: 'off' });
   const count = el('h2', {}, 'Signes');
   const list = el('ul', { class: 'signs', id: 'avatar-signs' });
-  const form = el('form', {}, input, el('button', { class: 'primary', type: 'submit' }, 'Signa'));
+  const form = el('form', {}, input, el('button', { class: 'primary', type: 'submit' }, 'Interpreta'));
   const examples = el(
     'div',
     { class: 'examples' },

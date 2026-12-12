@@ -26,7 +26,13 @@ if (unified) {
     if (clip.licence?.startsWith('CC BY ') && clip.attribution) lookup[label] = ref;
   }
 }
-const refs = new Set(Object.values(lookup));
+// Fingerspelling on the public page: Wikisign's alphabet (CC BY-SA 2.0 ES), not the dictionary's letters (no licence stated).
+const letters = {};
+if (unified) {
+  for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXY') letters[letter] = 'wikisign/' + letter;
+  Object.assign(letters, { Z: 'wikisign/LLETRAZ', Ñ: 'wikisign/LLETRANYCAST', 'L·L': 'wikisign/LL' });
+}
+const refs = new Set([...Object.values(lookup), ...Object.values(letters)]);
 
 await build({
   configFile: false,
@@ -56,14 +62,14 @@ if (unified) {
 }
 await mkdir(bundled, { recursive: true });
 await writeFile(resolve(bundled, 'index.json'), JSON.stringify({
-  clips: catalog.clips.filter(clip => refs.has(clip.ref)), lookup, letters: {},
+  clips: catalog.clips.filter(clip => refs.has(clip.ref)), lookup, letters,
 }));
 for (const ref of refs) {
   const destination = resolve(bundled, ref + '.json');
   await mkdir(dirname(destination), { recursive: true });
   const source = resolve(clips, ref + '.json');
   const clip = JSON.parse(await readFile(source, 'utf8'));
-  if (!clip.licence?.startsWith('CC BY ') || !clip.attribution) {
+  if (!clip.licence?.startsWith('CC BY') || !clip.attribution) {
     throw new Error(`La mostra pública ${ref} necessita una llicència i atribució.`);
   }
   await cp(source, destination);

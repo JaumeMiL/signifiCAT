@@ -14,7 +14,7 @@ Extensió de Chrome per veure l’avatar de signifiCAT al costat d’un vídeo d
 
 3. Obre `chrome://extensions`, activa **Mode de desenvolupador** i prem **Carrega l’extensió desempaquetada**. Tria `extension/dist`.
 4. Obre un vídeo en català, prem signifiCAT a la barra d’extensions i tria **Inicia signifiCAT**. El mateix menú permet aturar-lo, canviar la velocitat i triar entre l’avatar 3D i el 2D. La velocitat automàtica d’**En directe** no passa d’1,25×. Si hi ha massa frases a la cua, signifiCAT salta fragments complets i ho indica al panell.
-5. Arrossega la capçalera per moure el panell o la nansa inferior per canviar-ne la mida. La finestra mostra el text i les gloses a mesura que l’avatar signa. El botó **Pausa per signar** atura el vídeo mentre l’avatar signa i el reprèn quan acaba. En aquest mode, la velocitat automàtica és 1×.
+5. Arrossega la capçalera per moure el panell o la nansa inferior per canviar-ne la mida. La finestra mostra el text i les gloses a mesura que l’avatar ho diu en llengua de signes. El botó **Pausa per interpretar** atura el vídeo mentre l’avatar ho diu en llengua de signes i el reprèn quan acaba. En aquest mode, la velocitat automàtica és 1×.
 
 ## Subtítols i àudio
 

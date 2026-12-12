@@ -18,7 +18,7 @@ const GROUPS: { title: string; text: string; items: Source[] }[] = [
   },
   {
     title: 'Avatar',
-    text: 'L’intèrpret virtual que signa a la pantalla.',
+    text: 'L’intèrpret virtual que ho diu en llengua de signes a la pantalla.',
     items: [
       { name: 'Microsoft Rocketbox', by: 'Microsoft', use: 'La persona en 3D.', licence: 'MIT', href: 'https://github.com/microsoft/Microsoft-Rocketbox' },
       { name: 'three.js', by: 'Comunitat de three.js', use: 'La dibuixa al navegador.', licence: 'MIT', href: 'https://threejs.org/' },

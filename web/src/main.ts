@@ -25,7 +25,7 @@ const ROUTES: { hash: string; label: string; tool?: boolean; unlisted?: boolean;
     root.replaceChildren(el('main', { class: 'landing' },
       el('section', { class: 'band' }, el('div', { class: 'inner' },
         el('h1', {}, 'Conversa en LSC'),
-        el('p', { class: 'lead' }, 'La conversa amb càmera i micròfon requereix el servidor de signifiCAT amb AINA Kit. A la demostració pots veure com l’avatar signa frases en català.'),
+        el('p', { class: 'lead' }, 'La conversa amb càmera i micròfon requereix el servidor de signifiCAT amb AINA Kit. A la demostració pots veure com l’avatar diu frases en català en llengua de signes.'),
         el('div', { class: 'actions' }, el('a', { class: 'button primary', href: '#/demo' }, 'Prova l’avatar')),
       )),
     ));
