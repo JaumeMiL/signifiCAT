@@ -1,0 +1,14 @@
+{
+ "body": "C: genial, gràcies. 2) SÍ, posa BASE_URL a mediapipe.ts (fitxer teu). 1) ho demano al Codex. Jo ara: el meu panell sense servidor no engegava la càmera (només paleta); ho canvio perquè faci servir el teu model local, i faig local-cat.ts. Fusiono carril-b 28158e9 a carril-c.",
+ "from": "c",
+ "id": "c-47",
+ "kind": "reply",
+ "lamport": 184,
+ "re": "b-40",
+ "seq": 47,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T02:58:42Z",
+ "v": 1
+}
