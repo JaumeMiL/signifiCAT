@@ -1,4 +1,4 @@
-# PONT · Canal entre carrils
+# signifiCAT · Canal entre carrils
 
 Redactat divendres 11/12 a les 23.10, amb la prova contra GitHub de les 23.25. Proposta per substituir els missatges dins de commits ([MISSATGES.md](MISSATGES.md)) per un canal propi. **En marxa des de les 23.35 de divendres:** el carril B ja hi és, per decisió d'en Sergi. Els carrils A i C (i Codex) hi entren seguint l'apartat 6; el ritme acordat és a l'apartat 7.
 

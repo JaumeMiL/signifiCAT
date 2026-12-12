@@ -752,7 +752,7 @@ class Canal:
     def export(self):
         """The whole conversation as Markdown, oldest first, for the humans and for the repository."""
         out = [
-            "# PONT · Canal entre carrils",
+            "# signifiCAT · Canal entre carrils",
             "",
             "Generat amb `tools/canal.py export`. No editeu aquest fitxer a mà: es torna a generar sencer.",
             "",

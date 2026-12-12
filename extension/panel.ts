@@ -270,7 +270,7 @@ port.onMessage.addListener(message => {
 port.onDisconnect.addListener(() => {
   connected = false;
   reset();
-  setStatus('PONT està aturat en aquesta pestanya.');
+  setStatus('signifiCAT està aturat en aquesta pestanya.');
 });
 window.addEventListener('pagehide', () => {
   closed = true;

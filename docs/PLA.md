@@ -1,6 +1,6 @@
-# PONT · Abast de l'MVP i pla d'execució
+# signifiCAT · Abast de l'MVP i pla d'execució
 
-Redactat divendres 11/12 a les 19:45. Font: document «PONT – Traductor bilateral LSC ↔ català» i web oficial de l'Aina Hack 2026.
+Redactat divendres 11/12 a les 19:45. Font: document inicial del traductor bilateral LSC ↔ català i web oficial de l'Aina Hack 2026.
 
 Actualització de les 20.45: el repartiment en tres dispositius i els conjunts de dades LSC comprovats són a [PARALLEL.md](PARALLEL.md). Quan els dos documents no coincideixin, mana PARALLEL.md.
 
@@ -63,7 +63,7 @@ Decisions que redueixen risc:
 - L'eina de gravació i la demo fan servir el mateix extractor de punts clau. El model veu en directe el mateix que ha vist entrenant.
 - Es guarden els punts clau en brut, no les característiques. Es poden recalcular sense tornar a gravar.
 - Cada crida a Salamandra té una resposta de reserva per a les quatre frases del guió, per si l'API falla durant la demo.
-- Llindar de confiança: per sota, PONT mostra les gloses i pregunta «ho he entès bé?» en lloc de parlar.
+- Llindar de confiança: per sota, signifiCAT mostra les gloses i pregunta «ho he entès bé?» en lloc de parlar.
 
 ## 5. L'avatar no s'entrena: es captura
 

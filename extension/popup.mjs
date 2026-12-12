@@ -14,9 +14,9 @@ let supported = false;
 function update(next) {
   active = next;
   toggle.disabled = !supported;
-  toggle.textContent = active ? 'Atura PONT' : 'Inicia PONT';
+  toggle.textContent = active ? 'Atura signifiCAT' : 'Inicia signifiCAT';
   status.textContent = supported
-    ? active ? 'PONT actiu en aquesta pestanya.' : 'Preparat per signar en LSC.'
+    ? active ? 'signifiCAT actiu en aquesta pestanya.' : 'Preparat per signar en LSC.'
     : 'Obre un vídeo a YouTube, TikTok o 3Cat.';
 }
 
@@ -49,6 +49,6 @@ toggle.addEventListener('click', async () => {
     update(next === true);
   } catch (error) {
     update(false);
-    status.textContent = error.message || 'No s’ha pogut iniciar PONT.';
+    status.textContent = error.message || 'No s’ha pogut iniciar signifiCAT.';
   }
 });

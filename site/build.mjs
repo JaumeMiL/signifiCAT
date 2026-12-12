@@ -71,7 +71,7 @@ if (!unified) {
 await writeFile(resolve(out, '.nojekyll'), '');
 
 execFileSync(process.execPath, [resolve(root, 'extension/build.mjs')], { stdio: 'inherit' });
-execFileSync('zip', ['-q', '-r', resolve(out, 'pont-chrome.zip'), '.'], {
+execFileSync('zip', ['-q', '-r', resolve(out, 'significat-chrome.zip'), '.'], {
   cwd: resolve(root, 'extension/dist'), stdio: 'inherit',
 });
 console.log('Web i paquet de Chrome preparats a site/dist.');

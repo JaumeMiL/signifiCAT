@@ -1,26 +1,33 @@
 :root {
   color-scheme: dark;
-  color: #f6faf3;
-  background: #12282a;
+  color: #fffaf0;
+  background: #2f2c27;
   font: 14px/1.45 system-ui, sans-serif;
 }
 body { margin: 0; }
 main { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-#avatar { min-height: 0; position: relative; overflow: hidden; background: #293b3a; }
+#avatar { min-height: 0; position: relative; overflow: hidden; background: #453e34; }
 #avatar canvas { display: block; width: 100%; height: 100%; }
-#avatar .avatar-credit { position: absolute; inset: auto 5px 4px; color: #fff; background: #12282ab8; font-size: 10px; white-space: normal; padding: 2px 4px; }
+#avatar .avatar-credit { position: absolute; inset: auto 5px 4px; color: #fff; background: #2f2c27b8; font-size: 10px; white-space: normal; padding: 2px 4px; }
 #avatar .avatar-credit:empty { display: none; }
-.translation { padding: 10px 12px 12px; border-top: 1px solid #4b6560; }
+.translation { padding: 10px 12px 12px; border-top: 1px solid #776b59; }
 #caption { margin: 0 0 6px; font-weight: 650; max-height: 3em; overflow-y: auto; }
 #caption:empty, #glosses:empty { display: none; }
 #glosses { display: flex; gap: 4px; overflow-x: auto; padding: 1px 0 4px; margin: 0; list-style: none; }
-#glosses li { background: #2b4240; border-radius: 4px; padding: 2px 6px; color: #e5f0e2; font-size: 12px; white-space: nowrap; }
-#glosses li[data-current] { background: #c9dcc1; color: #162b24; font-weight: 750; }
-#status { color: #c2d5cb; margin: 0; font-size: 12px; }
-#status[data-error] { color: #ffd1b2; }
+#glosses li { background: #504638; border-radius: 4px; padding: 2px 6px; color: #efe9dd; font-size: 12px; white-space: nowrap; }
+#glosses li[data-current] { background: #dec386; color: #24221e; font-weight: 750; }
+#status { color: #ddd1be; margin: 0; font-size: 12px; }
+#status[data-error] { color: #f0bba9; }
 .player { position: absolute; inset: 0; visibility: hidden; }
 .player[data-visible] { visibility: visible; }
 
-#sync { float: right; margin: 0 0 2px 6px; border: 1px solid #799389; border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 11px; padding: 3px 6px; cursor: pointer; }
-#sync[aria-pressed="true"] { color: #162b24; background: #c9dcc1; }
-#skipped { color: #ffd1b2; margin: 0; font-size: 12px; }
+#sync { float: right; margin: 0 0 2px 6px; border: 1px solid #95836a; border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 11px; padding: 3px 6px; cursor: pointer; }
+#sync[aria-pressed="true"] { color: #24221e; background: #dec386; }
+#skipped { color: #f0bba9; margin: 0; font-size: 12px; }
+
+#avatar {
+  --avatar-light: #72685b;
+  --avatar-mid: #51493f;
+  --avatar-dark: #312d28;
+  --avatar-backdrop: radial-gradient(ellipse at 50% 30%, var(--avatar-light), var(--avatar-mid) 55%, var(--avatar-dark));
+}

@@ -18,7 +18,7 @@ const speed = Math.min(10, Math.max(1, Number(params.get('speed')) || 1));
 // `tool` routes are the team's workbench: they go in a smaller group at the end of the bar.
 // The one page (#/) also answers its sections (#/com-funciona, #/extensio) and #/parla, without remounting.
 const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [
-  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/com-funciona', '#extensio', '#/extensio', ''], mount: mountLanding },
+  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/com-funciona', '#extensio', '#/extensio', '#/mobil', ''], mount: mountLanding },
   { hash: '#/conversa', label: 'Conversa', mount: (root) => {
     if (!isDemo()) return mountConversation(root);
     root.replaceChildren(el('main', { class: 'landing' },
@@ -36,12 +36,12 @@ const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[];
   { hash: '#/avatar', label: 'Avatar', tool: true, mount: (root) => mountAvatarPreview(root) },
   { hash: '#/avatar3d', label: 'Avatar 3D', tool: true, mount: (root) => mountAvatarPreview(root, createAvatar3d) },
 ];
-const SECTIONS = [{ hash: '#/com-funciona', label: 'Com funciona' }, { hash: '#/extensio', label: 'Extensió' }];
+const SECTIONS = [{ hash: '#/extensio', label: 'Extensió' }, { hash: '#/mobil', label: 'Mòbil' }, { hash: '#/com-funciona', label: 'Com funciona' }];
 const home = ROUTES[0];
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const link = (route: { hash: string; label: string; tool?: boolean }) => el('a', { href: route.hash, class: route.tool ? 'tool' : undefined }, route.label);
-const nav = el('nav', {},
+const nav = el('nav', { 'aria-label': 'Navegació principal' },
   link(home),
   ...SECTIONS.map(link),
   ...ROUTES.slice(1).filter((route) => !route.tool).map(link),
@@ -73,8 +73,9 @@ function render(): void {
   });
   if (route === mounted && route === home) {
     // Same page: only scroll, so the avatar keeps playing.
-    if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
-    else content.scrollTo({ top: 0, behavior: 'smooth' });
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    if (section) document.getElementById(section)?.scrollIntoView({ behavior });
+    else content.scrollTo({ top: 0, behavior });
     return;
   }
   unmount?.();

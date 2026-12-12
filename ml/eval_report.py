@@ -117,10 +117,10 @@ def markdown(report: dict, figure: str | None) -> str:
                     f"{pct(s['acceptedShare'])} | {pct(s['acceptedPrecision'])} |")
     if rows:
         lines += ["## Resum", "",
-                  "| Prova | Encert | Preses | Llindar | PONT respon | Encert quan respon |",
+                  "| Prova | Encert | Preses | Llindar | signifiCAT respon | Encert quan respon |",
                   "|---|---:|---:|---:|---:|---:|", *rows, ""]
         lines += ["«Deixant fora una persona» és la xifra honesta per a la presentació: el model no ha vist mai "
-                  "aquella persona. Per sota del llindar, PONT no tradueix: pregunta «Ho he entès bé?».", ""]
+                  "aquella persona. Per sota del llindar, signifiCAT no tradueix: pregunta «Ho he entès bé?».", ""]
     else:
         lines += ["Encara no hi ha avaluació al report.", ""]
 

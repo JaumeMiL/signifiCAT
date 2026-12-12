@@ -61,20 +61,20 @@ try {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.route(url, route => route.fulfill({
       contentType: 'text/html',
-      body: `<!doctype html><meta charset="utf-8"><html lang="ca"><title>PONT al vídeo</title>
+      body: `<!doctype html><meta charset="utf-8"><html lang="ca"><title>signifiCAT al vídeo</title>
         <style>
-          body {margin:0;background:#e8eee8;color:#142c2b;font:18px system-ui}
-          header {padding:20px 5%;font-weight:750;border-bottom:1px solid #becdc3}
+          body {margin:0;background:#f0e9dd;color:#24221e;font:18px system-ui}
+          header {padding:20px 5%;font-weight:750;border-bottom:1px solid #dbd2c2}
           main {margin:34px 5%;max-width:780px}
-          video {display:block;width:100%;height:auto;border-radius:12px;background:#1a3b3a}
+          video {display:block;width:100%;height:auto;border-radius:12px;background:#51493f}
           .cue {padding:12px 0;font-weight:650}
           h1 {margin:.3em 0;letter-spacing:-.03em}
           p {max-width:34ch}
         </style>
-        <body><header>Vídeo de demostració de PONT</header><main><div ${container}>
+        <body><header>Vídeo de demostració de signifiCAT</header><main><div ${container}>
           <video width="780" height="438" muted autoplay playsinline></video>
           <div class="cue"><span ${caption}>Hola avui</span></div>
-        </div><h1>Un vídeo en català</h1><p>PONT mostra les gloses i els signes al costat del vídeo.</p></main>
+        </div><h1>Un vídeo en català</h1><p>signifiCAT mostra les gloses i els signes al costat del vídeo.</p></main>
         <script>
           const video = document.querySelector('video');
           const canvas = document.createElement('canvas');
@@ -83,8 +83,8 @@ try {
           video.srcObject = canvas.captureStream(12);
           video.play().catch(console.error);
           function draw() {
-            frame.fillStyle = '#1a3b3a'; frame.fillRect(0,0,780,438);
-            frame.fillStyle = '#c9dcc1'; frame.fillRect(54,63,82,6);
+            frame.fillStyle = '#51493f'; frame.fillRect(0,0,780,438);
+            frame.fillStyle = '#dec386'; frame.fillRect(54,63,82,6);
             frame.font = 'bold 55px system-ui'; frame.fillText('Hola, avui.', 52,205);
             frame.font = '24px system-ui'; frame.fillText('Demostració dels subtítols en català',55,254);
             requestAnimationFrame(draw);

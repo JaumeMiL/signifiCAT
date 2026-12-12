@@ -1,4 +1,4 @@
-# PONT
+# signifiCAT
 
 Traductor bilateral entre la llengua de signes catalana (LSC) i el català, per a l'acollida d'un pacient sord a urgències. Prototip de l'Aina Hack 2026.
 

@@ -27,7 +27,7 @@ async function catalog() {
       const result = await fetch('/api/language/status', { signal: AbortSignal.timeout(1500) });
       if (result.ok) {
         const { clips } = await result.json();
-        if (Number.isFinite(clips)) return { clips, source: 'Catàleg del servidor PONT' };
+        if (Number.isFinite(clips)) return { clips, source: 'Catàleg del servidor signifiCAT' };
       }
     } catch { /* Local static previews use the packaged catalog. */ }
   }

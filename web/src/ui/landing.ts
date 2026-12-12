@@ -3,102 +3,129 @@ import { isDemo } from '../conversation/demo';
 import { mountSpeak } from '../conversation/speak';
 import { el } from './dom';
 
-/** The Chrome extension, packed next to the page by site/build.mjs (Codex) for https://signifi.cat/. */
-const EXTENSION_URL = `${import.meta.env.BASE_URL}pont-chrome.zip`;
+const base = import.meta.env.BASE_URL;
+const brand = (name: string) => `${base}brand/${name}`;
 
 const STEPS = [
   { title: 'Escolta', text: 'Whisper d’AINA Kit transcriu l’àudio en català.' },
   { title: 'Tradueix', text: 'ALIA ordena la frase en gloses, les etiquetes dels signes que farà l’avatar.' },
-  { title: 'Signa', text: 'L’avatar 3D encadena els signes del diccionari i lletreja els noms que hi falten.' },
+  { title: 'Signa', text: 'L’avatar encadena signes del diccionari i lletreja els noms que hi falten.' },
 ];
 
-// Measured, not estimated: language_eval (42 sentences), e2e/voice.mjs with real Whisper, the sign dictionary.
+// Results measured on the development setup, using a suite of 42 phrases for dictionary coverage.
 const FIGURES = [
-  { value: '2,7 s', text: 'del final de la frase al primer signe, amb veu real' },
-  { value: '91 %', text: 'dels signes de 42 frases de prova surten del diccionari; la resta es lletreja' },
+  { value: '2,7 s', text: 'Del final de la frase al primer signe en una prova de veu.' },
+  { value: '91 %', text: 'Gloses trobades al diccionari en 42 frases de prova.' },
 ];
 
-/** signifiCAT's one page: the translator first, then how it works, the extension and the rest. */
-export function mountLanding(root: HTMLElement, section?: string): () => void {
-  const live = el('span', { class: 'live', id: 'language-status' }, 'Connectant…');
-  const tool = el('div', { class: 'tool' });
-
-  root.replaceChildren(
-    el('main', { class: 'landing' },
-      el('section', { class: 'band hero' },
-        el('div', { class: 'inner hero-grid' },
-          el('div', { class: 'hero-copy' },
-            el('h1', {}, 'Del català a la ', el('span', {}, 'llengua de signes')),
-            el('div', {},
-              el('p', { class: 'lead' }, isDemo()
-                ? 'Prova com signa l’avatar en llengua de signes catalana (LSC).'
-                : 'Parla o escriu en català i mira com l’avatar signa la frase en llengua de signes catalana (LSC).'),
-              live,
-            ),
+function mountChromeSection(): HTMLElement {
+  const logo = el('img', { class: 'chrome-logo', src: brand('chrome.svg'), alt: '', width: 30, height: 30 });
+  return el('section', { class: 'band chrome-band', id: 'extensio' },
+    el('div', { class: 'inner chrome-grid' },
+      el('div', { class: 'chrome-copy' },
+        el('h2', {}, 'Els teus vídeos, ', el('span', {}, 'en signes.')),
+        el('p', { class: 'lead' }, 'Obre un vídeo a YouTube, 3Cat o TikTok i segueix l’avatar al costat del reproductor.'),
+        el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true },
+          logo,
+          el('span', {}, 'Descarrega per a Chrome', el('small', {}, 'Extensió per a ordinador · ZIP')),
+        ),
+        el('details', { class: 'install' },
+          el('summary', {}, 'Com instal·lar-la'),
+          el('ol', {},
+            el('li', {}, 'Descomprimeix el ZIP que t’has baixat.'),
+            el('li', {}, 'Obre ', el('code', {}, 'chrome://extensions'), ' i activa el mode de desenvolupador.'),
+            el('li', {}, 'Prem «Carrega l’extensió desempaquetada» i tria la carpeta descomprimida.'),
           ),
-          el('section', { class: 'translator', 'aria-label': 'Traductor' }, tool),
+          el('p', {}, 'Engega el servidor de signifiCAT amb AINA Kit per traduir els subtítols o l’àudio. Activa «Pausa per signar» per aturar el vídeo mentre l’avatar signa.'),
         ),
       ),
-      el('section', { class: 'band method', id: 'com-funciona' },
-        el('div', { class: 'inner' },
-          el('h2', {}, 'Com funciona'),
-          el('div', { class: 'steps' }, ...STEPS.map((step) =>
-            el('div', { class: 'step' }, el('h3', {}, step.title), el('p', {}, step.text)))),
-          el('div', { class: 'figures' }, ...FIGURES.map((figure) =>
-            el('div', { class: 'figure' }, el('strong', {}, figure.value), el('span', {}, figure.text)))),
-          isDemo() && el('a', { class: 'dashboard-link', href: `${import.meta.env.BASE_URL}tauler.html` }, 'Consulta el tauler de la demostració'),
-        ),
-      ),
-      el('section', { class: 'band dark', id: 'extensio' },
-        el('div', { class: 'inner split' },
-          el('div', {},
-            el('h2', {}, 'Signes al costat dels teus vídeos'),
-            el('p', { class: 'lead' }, 'Mira YouTube, 3Cat i TikTok amb l’avatar al costat. L’extensió fa servir els subtítols o escolta l’àudio amb AINA Kit. Activa «Pausa per signar» per donar temps a l’avatar entre fragments.'),
-            el('div', { class: 'actions' },
-              el('a', { class: 'button primary', href: EXTENSION_URL, download: true }, 'Descarrega per a Chrome'),
-            ),
-            el('details', { class: 'install' },
-              el('summary', {}, 'Com instal·lar-la'),
-              el('ol', {},
-                el('li', {}, 'Descomprimeix el ZIP que t’has baixat.'),
-                el('li', {}, 'Obre ', el('code', {}, 'chrome://extensions'), ' i activa el mode de desenvolupador.'),
-                el('li', {}, 'Prem «Carrega l’extensió desempaquetada» i tria la carpeta descomprimida.'),
-              ),
-              el('p', {}, 'Per traduir vídeos, engega el servidor de PONT amb AINA Kit al teu ordinador.'),
-            ),
-          ),
-          el('img', { src: `${import.meta.env.BASE_URL}brand/extensio.jpg`, alt: 'Un vídeo de YouTube amb l’avatar de signifiCAT signant al costat', loading: 'lazy' }),
-        ),
-      ),
-      el('section', { class: 'band' },
-        el('div', { class: 'inner two' },
-          el('div', {},
-            el('h3', {}, 'Conversa en les dues direccions'),
-            el('p', {}, 'El mode de conversa incorpora un reconeixedor experimental de signes amb la càmera. ',
-              el('a', { href: '#/conversa' }, 'Obre el mode de conversa')),
-          ),
-          el('div', {},
-            el('h3', {}, 'Validació del prototip'),
-            el('p', {}, 'Encara queda pendent revisar les traduccions amb persones signants de LSC.'),
-          ),
-        ),
-      ),
-      el('footer', {},
-        el('img', { src: `${import.meta.env.BASE_URL}brand/significat-negre.svg`, alt: 'signifiCAT' }),
-        el('span', {}, 'Fet a l’AINA Hack 2026 amb els models de català del projecte AINA. Avatar: Microsoft Rocketbox (MIT).'),
-        el('img', { src: `${import.meta.env.BASE_URL}brand/aina-hack.svg`, alt: 'Aina Hack' }),
+      el('figure', { class: 'chrome-preview' },
+        el('img', { src: brand('extensio.jpg'), alt: 'L’extensió amb el vídeo a l’esquerra i l’avatar signant a la dreta', loading: 'lazy', width: 1280, height: 800 }),
+        el('figcaption', {}, 'L’extensió de Chrome en una prova amb subtítols.'),
       ),
     ),
   );
+}
 
-  const unmountSpeak = mountSpeak(tool);
-  if (isDemo()) {
-    live.textContent = 'Demostració pública';
-    live.dataset.state = 'demo';
-  } else void languageStatus().then((status) => {
-    live.textContent = status ? (status.online ? 'Models AINA en línia' : 'Mode sense xarxa: frases de demostració') : 'Sense servidor';
+function mountMobileSection(): HTMLElement {
+  return el('section', { class: 'band mobile-band', id: 'mobil' },
+    el('div', { class: 'inner mobile-grid' },
+      el('div', { class: 'mobile-copy' },
+        el('img', { src: brand('app-192.png'), alt: '', loading: 'lazy', width: 78, height: 78 }),
+        el('div', {},
+          el('h2', {}, 'signifiCAT al mòbil'),
+          el('p', { class: 'lead' }, 'Afegeix la web a la pantalla d’inici per obrir el traductor amb la seva icona.'),
+        ),
+      ),
+      el('div', { class: 'mobile-instructions' },
+        el('details', { class: 'install' },
+          el('summary', {}, 'iPhone i iPad'),
+          el('p', {}, 'A Safari, obre el menú Compartir, tria «Afegeix a la pantalla d’inici» i activa «Obre com a app web» si apareix.'),
+        ),
+        el('details', { class: 'install' },
+          el('summary', {}, 'Android'),
+          el('p', {}, 'A Chrome, obre el menú de tres punts, tria «Afegeix a la pantalla d’inici» i confirma «Instal·la» o «Afegeix».'),
+        ),
+      ),
+    ),
+  );
+}
+
+export function mountLanding(root: HTMLElement, section?: string): () => void {
+  const demo = isDemo();
+  const live = el('span', { class: 'live', id: 'language-status', role: 'status' }, demo ? 'Demostració pública' : 'Connectant…');
+  const tool = el('div', { class: 'translator' });
+  const introduction = el('div', { class: 'speak-intro' },
+    el('h1', {}, 'El català, ', el('span', {}, 'en signes.')),
+    el('p', { class: 'lead' }, demo
+      ? 'Tria una frase i mira com l’avatar la signa en llengua de signes catalana.'
+      : 'Parla o escriu en català i mira com l’avatar signa la frase en llengua de signes catalana.'),
+    live,
+  );
+
+  root.replaceChildren(el('main', { class: 'landing' },
+    el('section', { class: 'band hero', 'aria-label': 'Traductor' }, el('div', { class: 'inner' }, tool)),
+    mountChromeSection(),
+    mountMobileSection(),
+    el('section', { class: 'band method', id: 'com-funciona' },
+      el('div', { class: 'inner method-grid' },
+        el('div', {},
+          el('h2', {}, 'De la veu als signes'),
+          el('ol', { class: 'steps' }, ...STEPS.map((step) =>
+            el('li', { class: 'step' }, el('h3', {}, step.title), el('p', {}, step.text)))),
+        ),
+        el('div', { class: 'results' },
+          el('h3', {}, 'Resultats de les proves'),
+          el('dl', { class: 'figures' }, ...FIGURES.map((figure) =>
+            el('div', { class: 'figure' }, el('dt', {}, figure.value), el('dd', {}, figure.text)))),
+          demo && el('a', { class: 'dashboard-link', href: `${base}tauler.html` }, 'Consulta el tauler de la demostració'),
+        ),
+      ),
+    ),
+    el('section', { class: 'band conversation-band' },
+      el('div', { class: 'inner conversation-grid' },
+        el('div', {},
+          el('h2', {}, 'Conversa en LSC'),
+          el('p', { class: 'lead' }, 'El mode de conversa incorpora un reconeixedor experimental de signes amb la càmera.'),
+          el('a', { class: 'button primary', href: '#/conversa' }, 'Obre el mode de conversa'),
+        ),
+        el('p', { class: 'validation-note' }, 'Les traduccions encara estan pendents de revisió amb persones signants de LSC.'),
+      ),
+    ),
+    el('footer', {},
+      el('div', { class: 'inner footer-grid' },
+        el('a', { href: '#/' }, el('img', { src: brand('significat-negre.svg'), alt: 'signifiCAT', width: 106, height: 32 })),
+        el('span', {}, 'Fet a l’AINA Hack 2026 amb AINA Kit. Avatar de Microsoft Rocketbox (MIT).'),
+        el('img', { src: brand('aina-hack.svg'), alt: 'AINA Hack', class: 'aina-logo' }),
+      ),
+    ),
+  ));
+
+  const unmountSpeak = mountSpeak(tool, introduction);
+  if (!demo) void languageStatus().then((status) => {
+    live.textContent = status ? (status.online ? 'Models AINA en línia' : 'Mode sense xarxa') : 'Sense servidor';
     live.dataset.state = status?.online ? 'online' : 'offline';
   });
-  if (section) requestAnimationFrame(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }));
+  if (section) requestAnimationFrame(() => document.getElementById(section)?.scrollIntoView());
   return unmountSpeak;
 }

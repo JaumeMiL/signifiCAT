@@ -20,7 +20,7 @@ Quan acabeu una tasca: commit + push, `canal.py send all --kind handoff` amb el 
 - **C:** `web/src/conversation/**`, `web/src/styles.css`, `web/src/main.ts`, el servidor de veu i llengua.
 - **Codex:** `extension/**`, `site/**`, `.github/workflows/pages.yml`.
 
-**Identitat compartida** (portada de `site/` i portada de l'app): el nom és PONT. Colors del logo d'Aina Hack: negre, vermell #ee4135 i blanc. Mana `site/` (Codex), i C n'adopta la paleta i la frase.
+**Identitat compartida** (portada de `site/` i portada de l'app): el nom és signifiCAT. El logotip conserva els seus colors originals i les interfícies fan servir tons neutres i càlids. Mana `site/` (Codex), i C n'adopta la paleta i la frase.
 
 Les seccions de sota són el detall original de les 23.25. T2b (Codex) ha quedat substituïda per T2c (B).
 
@@ -47,7 +47,7 @@ Les seccions de sota són el detall original de les 23.25. T2b (Codex) ha quedat
 
 ### T1 · Disseny web i funcions generals (DESPRÉS DE T4)
 - **Objectiu:** que la web sembli un producte per a tothom, no una eina d'hospital.
-  - Portada clara: què és PONT i dos botons, «Parla → Signes» i «Signes → Veu» (el segon, «aviat», fins a T3).
+  - Portada clara: què és signifiCAT i dos botons, «Parla → Signes» i «Signes → Veu» (el segon, «aviat», fins a T3).
   - Textos generals, sense referències mèdiques.
   - L'avatar 3D (`createAvatar3d`) en gran i amb la frase a sota.
   - Control de velocitat del signat (0,7×, 1× i 1,3×).

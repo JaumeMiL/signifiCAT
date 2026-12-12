@@ -29,26 +29,26 @@
     overlay.style.setProperty('display', 'block', 'important');
     Object.assign(overlay.style, {
       right: '22px', bottom: '70px', width: 'min(340px, calc(100vw - 20px))',
-      color: '#f6faf3', font: '500 14px system-ui',
+      color: '#fffaf0', font: '500 14px system-ui',
     });
     const shadow = overlay.attachShadow({ mode: 'closed' });
     shadow.innerHTML = `
       <style>
-        section { background:#12282a; border:1px solid #667f76; border-radius:11px; overflow:hidden;
+        section { background:#2f2c27; border:1px solid #8d7a60; border-radius:11px; overflow:hidden;
           box-shadow:0 12px 40px #0008; }
         header { padding:5px 8px 5px 12px; display:flex; align-items:center; justify-content:space-between;
-          cursor:move; touch-action:none; user-select:none; background:#1c3433; }
+          cursor:move; touch-action:none; user-select:none; background:#423a30; }
         header span { display:flex; align-items:center; gap:9px; font-weight:740; }
         header img { width:20px; height:20px; border-radius:5px; }
         button { color:inherit; border:0; border-radius:6px; background:transparent; min-width:32px;
           min-height:32px; cursor:pointer; font:inherit; font-size:21px; }
-        button:hover, button:focus-visible { background:#3e5a56; }
+        button:hover, button:focus-visible { background:#5a4e3d; }
         iframe { display:block; width:100%; height:min(365px,55vh); border:0; }
-        footer { display:flex; justify-content:flex-end; background:#1c3433; }
+        footer { display:flex; justify-content:flex-end; background:#423a30; }
         footer button { display:grid; place-items:center; min-height:26px; cursor:nwse-resize; touch-action:none; }
       </style>
       <section>
-        <header><span><img alt="">PONT · Signes al vídeo</span><button aria-label="Atura PONT" type="button">×</button></header>
+        <header><span><img alt="">signifiCAT · Signes al vídeo</span><button aria-label="Atura signifiCAT" type="button">×</button></header>
         <iframe title="Avatar de llengua de signes catalana"></iframe>
         <footer><button aria-label="Canvia la mida del panell" type="button"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14 14 2m-8 12 8-8m-4 8 4-4"/></svg></button></footer>
       </section>`;

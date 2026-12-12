@@ -91,16 +91,16 @@ export async function serverRequest(path, options = {}) {
     response = await fetch(server + path, { ...options, signal });
   } catch (error) {
     if (options.signal?.aborted) throw error;
-    if (error.name === 'TimeoutError') throw new Error('El servidor PONT triga massa a respondre.');
-    throw new Error('No es pot connectar al servidor PONT (127.0.0.1:8000).');
+    if (error.name === 'TimeoutError') throw new Error('El servidor signifiCAT triga massa a respondre.');
+    throw new Error('No es pot connectar al servidor signifiCAT (127.0.0.1:8000).');
   }
   if (!response.ok) {
     if (path === '/api/stt' && response.status === 503) {
-      const error = new Error('PONT rep l’àudio, però AINA Kit no està configurat al servidor. Activa AINA Kit al servidor de PONT.');
+      const error = new Error('signifiCAT rep l’àudio, però AINA Kit no està configurat al servidor. Activa AINA Kit al servidor de signifiCAT.');
       error.code = 'aina-unavailable';
       throw error;
     }
-    throw new Error(`El servidor PONT ha retornat un error (${response.status}).`);
+    throw new Error(`El servidor signifiCAT ha retornat un error (${response.status}).`);
   }
   return response.json();
 }

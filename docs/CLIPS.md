@@ -1,4 +1,4 @@
-# PONT · Format dels clips de l'avatar
+# signifiCAT · Format dels clips de l'avatar
 
 Un clip és un signe (o una lletra) tret d'un vídeo: només el tros on les mans signen, sense la pujada des del repòs ni la baixada. El genera `ml/clips.py` i el serveix `GET /api/clips/<font>/<ID>`. La llista és a `GET /api/clips`.
 

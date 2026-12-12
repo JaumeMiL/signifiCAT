@@ -1,4 +1,4 @@
-# PONT · Treball en paral·lel des de tres dispositius
+# signifiCAT · Treball en paral·lel des de tres dispositius
 
 Redactat divendres 11/12 a les 20.45. Complementa [PLA.md](PLA.md): allà hi ha l'abast i els riscos; aquí, qui fa què i com no trepitjar-se.
 

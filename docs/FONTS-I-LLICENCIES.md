@@ -1,10 +1,10 @@
-# PONT · Fonts, llicències i atribucions
+# signifiCAT · Fonts, llicències i atribucions
 
-Què fa servir PONT que no hem fet nosaltres, amb quina llicència i com s'atribueix. Redactat pel carril C el divendres 11/12 a les 23.25. **Cal que l'equip el revisi**: sobretot el punt de Mira què dic!
+Què fa servir signifiCAT que no hem fet nosaltres, amb quina llicència i com s'atribueix. Redactat pel carril C el divendres 11/12 a les 23.25. **Cal que l'equip el revisi**: sobretot el punt de Mira què dic!
 
 ## Models d'IA (Aina Kit, via l'API de l'AINA Hack 2026)
 
-| Model | Per a què a PONT | On |
+| Model | Per a què a signifiCAT | On |
 |---|---|---|
 | **ALIA-40B** (BSC) | Gloses → català i català → gloses, sinònims de les gloses sense signe | `server/app/language_api.py` |
 | **Whisper Large v3 català** | Veu de la infermera → text | `/api/stt` |
@@ -41,4 +41,4 @@ Els noms dels signes (paraules soles) no són obra protegida; el diccionari `ser
 
 ## Text per a la diapositiva de crèdits
 
-> PONT fa servir ALIA-40B, Whisper Large v3 català i Matxa de l'Aina Kit. Signes de: Vocabulari bàsic en LSC (Secretaria de Política Lingüística, CC BY 3.0), Wikisign LSC (CC BY-SA 2.0 ES) i Mira què dic! (XTEC). Reconeixement entrenat amb el Corpus de referència de la LSC (IEC, CC BY 4.0). Exemples i avaluació amb LSC-CARE (BSC, CC BY 4.0).
+> signifiCAT fa servir ALIA-40B, Whisper Large v3 català i Matxa de l'Aina Kit. Signes de: Vocabulari bàsic en LSC (Secretaria de Política Lingüística, CC BY 3.0), Wikisign LSC (CC BY-SA 2.0 ES) i Mira què dic! (XTEC). Reconeixement entrenat amb el Corpus de referència de la LSC (IEC, CC BY 4.0). Exemples i avaluació amb LSC-CARE (BSC, CC BY 4.0).

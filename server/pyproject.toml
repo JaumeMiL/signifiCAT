@@ -1,7 +1,7 @@
 [project]
 name = "pont-server"
 version = "0.1.0"
-description = "PONT local server: take storage, sign classification and bridge to the Aina API"
+description = "signifiCAT local server: take storage, sign classification and bridge to the Aina API"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi>=0.115",

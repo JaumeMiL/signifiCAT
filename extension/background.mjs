@@ -36,7 +36,7 @@ async function ensureOffscreen() {
   });
   if (contexts.length) return;
   offscreenOpening ??= chrome.offscreen.createDocument({
-    url: 'offscreen.html', reasons: ['USER_MEDIA'], justification: 'Transcripció de l’àudio de la pestanya a PONT.',
+    url: 'offscreen.html', reasons: ['USER_MEDIA'], justification: 'Transcripció de l’àudio de la pestanya a signifiCAT.',
   }).finally(() => { offscreenOpening = undefined; });
   await offscreenOpening;
 }
@@ -59,7 +59,7 @@ function stop(session) {
 async function startAudio(session) {
   if (audioOwner?.session === session) return;
   if (audioOwner) {
-    status(session, 'Una altra pestanya ja envia àudio a PONT.');
+    status(session, 'Una altra pestanya ja envia àudio a signifiCAT.');
     return;
   }
   session.audioTried = true;
@@ -81,7 +81,7 @@ async function startAudio(session) {
     stopAudio(session);
     const description = String(error?.message ?? '');
     status(session, /active|invoked|permission|grant/i.test(description)
-      ? 'Chrome no ha autoritzat la captura. Obre el menú de PONT i tria «Àudio del vídeo» a Font.'
+      ? 'Chrome no ha autoritzat la captura. Obre el menú de signifiCAT i tria «Àudio del vídeo» a Font.'
       : 'No s’ha pogut obrir l’àudio. Tria «Àudio del vídeo» a Font per tornar-ho a provar.', 'audio');
   }
 }
@@ -154,7 +154,7 @@ export async function activate(tab, input) {
     return sessions.get(tab.id) === session;
   } catch {
     stop(session);
-    throw new Error('No s’ha pogut obrir PONT a la pestanya. Recarrega el vídeo i torna-ho a provar.');
+    throw new Error('No s’ha pogut obrir signifiCAT a la pestanya. Recarrega el vídeo i torna-ho a provar.');
   }
 }
 

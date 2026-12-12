@@ -17,7 +17,7 @@ const SPEEDS = [0.7, 1, 1.3];
  * Lane C: "Parla → Signes", the general screen. Any Catalan sentence, said or typed,
  * becomes LSC on the large avatar, with the sentence underneath and the last ones to sign again.
  */
-export function mountSpeak(root: HTMLElement): () => void {
+export function mountSpeak(root: HTMLElement, introduction: HTMLElement): () => void {
   const stage = el('div', { class: 'avatar-stage', id: 'avatar-stage' });
   const said = el('p', { class: 'said', id: 'speak-sentence', 'aria-live': 'polite' }, 'Digues o escriu una frase en català');
   const glosses = el('div', { class: 'gloss-row', id: 'speak-glosses' });
@@ -48,7 +48,7 @@ export function mountSpeak(root: HTMLElement): () => void {
       type: 'button', class: 'sample', 'aria-pressed': 'false', onclick: () => void sign(sample.phrase),
     }, sample.phrase)));
   const demoNote = el('p', { class: 'demo-note' },
-    'Amb el servidor d’AINA Kit, també pots fer servir el micròfon o escriure una frase.');
+    'El micròfon i el text lliure requereixen el servidor amb AINA Kit.');
   const talkButton = demo ? null : createTalkButton({
     onStart: () => avatar.stop(),
     onText: (text, _ms, _engine, released) => { input.value = text; return sign(text, released); },
@@ -57,6 +57,7 @@ export function mountSpeak(root: HTMLElement): () => void {
 
   root.replaceChildren(
     el('div', { class: 'conversation speak' },
+      introduction,
       el('section', { class: 'speak-stage' },
         stage,
         el('div', { class: 'speak-caption' }, said, glosses),

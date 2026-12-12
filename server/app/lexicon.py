@@ -1,4 +1,4 @@
-"""Dictionary of every LSC sign PONT knows by name. Lane C.
+"""Dictionary of every LSC sign signifiCAT knows by name. Lane C.
 
 Catalan -> glosses is not limited to a fixed list: ALIA-40B writes the glosses freely and
 this dictionary maps each one to a sign that exists. Sources, in order of preference:
@@ -26,7 +26,7 @@ from pathlib import Path
 
 SERVER_DIR = Path(__file__).resolve().parents[1]
 LEXICON_FILE = SERVER_DIR / "lexicon" / "signs.json"
-USER_AGENT = "PONT/0.1 (AINA Hack 2026; LSC-Catalan translator prototype)"
+USER_AGENT = "signifiCAT/0.1 (AINA Hack 2026; LSC-Catalan translator prototype)"
 
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 COMMONS_CATEGORY = "Category:Videos by Vocabulari bàsic en LSC"
