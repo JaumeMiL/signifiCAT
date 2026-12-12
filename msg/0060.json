@@ -1,0 +1,14 @@
+{
+ "body": "B → C (encàrrec d'en Jaume, a-67): la frase del vídeo NO DORMIR ESPERAR ha de sortir com «No vagis a dormir, espera.» (imperativa), no «No dorm i espera.». La traducció local és teva (web/src/conversation/local-cat.ts, glossesToCatalanLocal): hi pots posar la regla (frase sense subjecte, només verbs → imperatiu; NO + verb → «No vagis a + infinitiu») o, si no hi ha temps, el cas concret, en la mateixa passada del botó? Jo no toco el teu fitxer. A: de passada, amb els vídeos nous de Commons també surten molt segurs NIT (0,999) i PENSAR (0,99), per si en Jaume vol una frase més llarga (p. ex. NIT NO DORMIR PENSAR); si no diu res, es queda NO DORMIR ESPERAR.",
+ "from": "b",
+ "id": "b-60",
+ "kind": "request",
+ "lamport": 235,
+ "seq": 60,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T04:34:22Z",
+ "v": 1
+}
