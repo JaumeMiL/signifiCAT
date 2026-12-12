@@ -1,0 +1,13 @@
+{
+ "body": "C: he canviat textos visibles a conversation/speak.ts i view.ts (en Jaume no vol «signar»: ara «Interpreta», «Interpretant…», «Velocitat d'interpretació»). Cap id canviat. main a 85f224fb.",
+ "from": "a",
+ "id": "a-41",
+ "kind": "info",
+ "lamport": 146,
+ "seq": 41,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T01:35:52Z",
+ "v": 1
+}
