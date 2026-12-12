@@ -3,12 +3,14 @@ import { MockSource } from '../capture/mock';
 import type { Frame, LandmarkSource } from '../capture/types';
 import type { RecognizedGloss, Recognizer } from '../contracts';
 import { vocabSets } from '../vocab';
+import { classifyLocal, loadLocalModel, type LocalModel } from './local';
 import { Segmenter, type SegmenterState } from './segmenter';
 
 /**
  * Lane A: live sign recognition.
  *
- *   landmark frames -> Segmenter (cuts at pauses with the hands at rest) -> POST /api/classify
+ *   landmark frames -> Segmenter (cuts at pauses with the hands at rest) -> POST /api/classify,
+ *   or the model inside the page (local.ts) where there is no server
  *   -> onGloss for each sign, onUtteranceEnd after a longer rest.
  *
  * With `createRecognizer(null)` the recognizer opens its own source: the camera, or the
@@ -64,15 +66,36 @@ const LABELS = new Map<string, string>();
 for (const set of vocabSets) for (const gloss of set.glosses) if (!LABELS.has(gloss.id)) LABELS.set(gloss.id, gloss.label);
 export const labelFor = (id: string) => LABELS.get(id) ?? id.replace(/_/g, ' ');
 
+let local: Promise<LocalModel | null> | null = null;
+
+/** The model that ships with the page, fetched the first time it is needed (about 4 MB). */
+async function classifyHere(frames: Frame[], video: { width: number; height: number } | null): Promise<ClassifyResponse | null> {
+  local ??= loadLocalModel();
+  const model = await local;
+  return model ? classifyLocal(model, frames, video) : null;
+}
+
+/**
+ * Asks the server, and where there is none (the public site is static files) or it has no trained
+ * model, answers with the model inside the page. Both give the same answer for the same frames.
+ */
 export async function classify(frames: Frame[], video: { width: number; height: number } | null): Promise<ClassifyResponse | 'no-model'> {
-  const response = await fetch('/api/classify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ frames, video }),
-  });
-  if (response.status === 503) return 'no-model';
-  if (!response.ok) throw new Error(`classify ${response.status}`);
-  return (await response.json()) as ClassifyResponse;
+  let status = 0;
+  try {
+    const response = await fetch('/api/classify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ frames, video }),
+    });
+    if (response.ok) return (await response.json()) as ClassifyResponse;
+    status = response.status;
+  } catch {
+    // No network, or an answer that is not JSON (a static host's error page).
+  }
+  const here = await classifyHere(frames, video);
+  if (here) return here;
+  if (status === 503) return 'no-model';
+  throw new Error(`classify ${status || 'unreachable'}`);
 }
 
 /** What the conversation should hear about one classified movement, if anything. */

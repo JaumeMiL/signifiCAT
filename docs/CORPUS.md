@@ -102,3 +102,22 @@ un signe, mans avall, el següent abans de 2,5 s; mans avall més de 2,5 s tanca
 cada 2 a 4, mans perdudes a estones). Amb dades netes no canvia res (66 % / 88 %) i a la prova de càmera sense GPU
 tampoc (1 de 10 llegits, contra 2 de 10): a 8 fotogrames per segon el problema és que el signe es talla malament i
 MediaPipe perd les mans, no el model. El reconeixedor diu ara a quina velocitat va (`recognizer.fps`).
+
+### El model també corre dins del navegador (signifi.cat no té servidor)
+
+`ml/export_model.py` passa `assets/model/` a `web/public/sign-model/` (`model.json` + `model.bin`, 3,6 MB, que la pàgina
+només baixa quan cal). `web/src/recognize/features.ts` i `local.ts` fan en TypeScript les mateixes característiques
+(versió 2) i el vot de les cinc xarxes. `classify()` de `web/src/recognize/index.ts` pregunta al servidor i, si no n'hi
+ha (web estàtica) o no té model, respon el model de la pàgina: la resposta té la mateixa forma.
+
+- **Són el mateix càlcul:** `web/src/recognize/local.test.ts` compara, amb sis preses (`fixtures/takes.json`), les
+  característiques i la resposta del navegador amb les del Python. Si es toca `ml/features.py`, cal tocar
+  `features.ts` igual, pujar la versió als dos llocs i refer els fitxers.
+- **Comprovat sense servidor:** `PONT_E2E_LOCAL=1 PONT_E2E_GPU=1 npm run e2e:camera`: 10 de 10, igual que amb servidor.
+- **Després de cada `ml/train.py`:**
+
+```bash
+uv run --project server python ml/export_model.py --fixture data
+```
+
+(`--fixture data` refà també les preses de prova a partir de `data/takes/corpus`; sense, només exporta el model.)

@@ -169,3 +169,25 @@ def test_hand_shape_numbers_do_not_change_when_the_hand_turns() -> None:
 
     take = synth.make_take("PANXA", "rec-n1", "dani", "t9", np.random.default_rng(19))
     assert extract(take["frames"], take["video"]).shape == (features.feature_size(),)
+
+
+def test_export_for_the_browser_keeps_every_network(tmp_path: Path) -> None:
+    import export_model
+
+    takes = synthetic_takes({"rec-n1": ["MAL", "PANXA", "SI", "NO"]}, ("t1",), reps=6, seed=3)
+    x = np.stack([take.features for take in takes])
+    model = MLPClassifier.fit(x, [take.gloss for take in takes], members=2, hidden_sizes=(16,))
+    model.meta = {"kind": "mlp", "labels": {"SI": "SÍ"}}
+    manifest = export_model.export(model, tmp_path)
+    saved = json.loads((tmp_path / "model.json").read_text(encoding="utf-8"))
+    assert saved == manifest
+    assert saved["featureVersion"] == FEATURE_VERSION and saved["networks"] == 2
+    assert saved["layers"] == [[x.shape[1], 16], [16, 4]] and saved["labels"] == {"SI": "SÍ"}
+    data = (tmp_path / "model.bin").read_bytes()
+    assert len(data) == saved["bytes"] == x.shape[1] * 8 + 2 * (x.shape[1] * 16 + 16 + 16 * 4 + 4) * 2
+    np.testing.assert_array_equal(np.frombuffer(data, "<f4", count=x.shape[1]), model.mean)
+    first = np.frombuffer(data, "<f2", count=x.shape[1] * 16, offset=x.shape[1] * 8).reshape(x.shape[1], 16)
+    np.testing.assert_allclose(first, model.weights[0][0], atol=2e-3)
+    # What the browser computes with the halved weights is what this model answers.
+    browser = export_model.halved(model)
+    np.testing.assert_allclose(browser.proba(x), model.proba(x), atol=0.02)
