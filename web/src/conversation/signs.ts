@@ -101,12 +101,18 @@ export function mountSigns(root: HTMLElement): () => void {
   let stageSection: HTMLElement;
   root.replaceChildren(
     el('main', { class: 'conversation speak signs' },
+      // The same title and lead as «Parla → Signes», so both directions read as one page.
+      el('div', { class: 'speak-intro' },
+        el('h2', {}, 'Prova-ho aquí. ', el('span', {}, 'Fes els signes i et parla.')),
+        el('p', { class: 'lead' }, 'La càmera, o el vídeo, llegeix la llengua de signes catalana i el navegador ho diu en català.'),
+      ),
       stageSection = el('section', { class: 'speak-stage signs-stage' },
         cam,
         el('div', { class: 'speak-caption' }, recStatus),
       ),
       el('section', { class: 'speak-controls' },
         el('h2', { class: 'scene-title' }, 'Signes llegits'),
+        el('p', { class: 'live-heard' }, 'Prova-ho amb el vídeo, o fes-ho tu amb la càmera.'),
         chips,
         confirmBox,
         sentence,
@@ -114,8 +120,8 @@ export function mountSigns(root: HTMLElement): () => void {
         el('div', { class: 'row' }, videoButton),
         credits,
         el('p', { class: 'demo-note' }, demo
-          ? 'Els signes es llegeixen al teu navegador: el vídeo de la càmera no s’envia enlloc. Mans avall i quietes mig segon abans de començar; un signe, mans avall, i el següent. Experimental: coneix 49 signes i encerta aproximadament la meitat dels d’una persona nova.'
-          : 'Mans avall i quietes mig segon abans de començar. Un signe, mans avall, i el següent. Experimental: encerta aproximadament la meitat dels signes d’una persona nova.'),
+          ? 'El vídeo no surt del teu navegador. Un signe, mans avall, i el següent.'
+          : 'Un signe, mans avall, i el següent.'),
       ),
     ),
   );
@@ -149,7 +155,13 @@ export function mountSigns(root: HTMLElement): () => void {
   function add(gloss: RecognizedGloss): void {
     clearTimeout(pauseTimer);
     confirmBox.hidden = true;
-    if (translated) { pending = []; translated = false; }
+    if (translated) {
+      // A new sentence starts: the last one leaves the screen with its signs.
+      pending = [];
+      translated = false;
+      sentence.classList.add('hint');
+      sentence.textContent = usingVideo ? HINT_VIDEO : HINT_CAMERA;
+    }
     const candidates = gloss.confidence < CONFIRM_THRESHOLD && lastCandidates.some((c) => c.id === gloss.id)
       ? lastCandidates : undefined;
     pending.push({ ...gloss, candidates });
@@ -268,8 +280,16 @@ export function mountSigns(root: HTMLElement): () => void {
     cam.querySelectorAll('video').forEach((v) => v.remove());
     clearTimeout(pauseTimer);
     pending = [];
+    translated = false;
     render();
     confirmBox.hidden = true;
+    // A new run starts clean: the last sentence goes, the hint comes back.
+    audio?.pause();
+    speechSynthesis?.cancel();
+    lastSentence = '';
+    speakAgain.disabled = true;
+    sentence.classList.remove('working');
+    sentence.classList.add('hint');
     usingVideo = video !== null;
     showChoice();
     if (started) recognizer.stop();
