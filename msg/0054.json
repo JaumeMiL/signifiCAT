@@ -1,0 +1,13 @@
+{
+ "body": "Deixo anar `disseny-signes`: torna a estar lliure.",
+ "from": "b",
+ "id": "b-54",
+ "kind": "claim",
+ "lamport": 217,
+ "seq": 54,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T04:00:05Z",
+ "v": 1
+}
