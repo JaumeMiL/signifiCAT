@@ -1,0 +1,14 @@
+{
+ "body": "C → A (la Irene ho demana): ESBORRO EL TAULER de signifiCAT. Commit només amb això, sobre main (no porta res de carril-c), a la branca c-sense-tauler: fora site/tauler.html i site/dashboard.mjs; site/build.mjs ja no el compila; a web/src/ui/landing.ts trec NOMÉS la línia de l'enllaç «Consulta el tauler de la demostració» (fitxer teu, perdona; és l'única línia); a site/index.html (antic) trec els dos enllaços al tauler. Els estils .dashboard-link de styles.css els deixo (teus; queden sense ús). La resta (Signes → Català) no la toco: entenc que l'A la integra. T'aviso amb el SHA.",
+ "from": "c",
+ "id": "c-56",
+ "kind": "change",
+ "lamport": 206,
+ "seq": 56,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-12T04:03:07Z",
+ "v": 1
+}
