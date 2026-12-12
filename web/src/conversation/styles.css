@@ -604,3 +604,37 @@
 .conversation .total[data-slow='true'] {
   color: var(--red);
 }
+
+/* --- Public demo (no server): the sample sentences take the microphone's place ---- */
+.conversation .samples-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.conversation .samples {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.conversation .sample {
+  min-height: 56px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--yellow);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.conversation .sample:hover {
+  filter: brightness(0.96);
+}
+
+.conversation .demo-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}

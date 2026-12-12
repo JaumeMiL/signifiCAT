@@ -1,9 +1,10 @@
 import { languageStatus } from '../conversation/api';
+import { isDemo } from '../conversation/demo';
 import { mountSpeak } from '../conversation/speak';
 import { el } from './dom';
 
-/** The Chrome extension, as published by site/ on GitHub Pages (Codex). */
-const EXTENSION_URL = 'https://jaumemil.github.io/ainahack2026/pont-chrome.zip';
+/** The Chrome extension, packed next to the page by site/build.mjs (Codex) for https://signifi.cat/. */
+const EXTENSION_URL = `${import.meta.env.BASE_URL}pont-chrome.zip`;
 
 const STEPS = [
   { title: 'Escolta', text: 'Whisper, entrenat per al català, passa la veu a text mentre encara deixes anar el botó.', tag: 'Whisper Large v3 · català' },
@@ -54,7 +55,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
             ),
             el('p', { class: 'lead', style: 'font-size:14px' }, 'Obre chrome://extensions, activa el mode de desenvolupador i arrossega-hi el fitxer.'),
           ),
-          el('img', { src: '/brand/extensio.jpg', alt: 'Un vídeo de YouTube amb l’avatar de signifiCAT signant al costat', loading: 'lazy' }),
+          el('img', { src: `${import.meta.env.BASE_URL}brand/extensio.jpg`, alt: 'Un vídeo de YouTube amb l’avatar de signifiCAT signant al costat', loading: 'lazy' }),
         ),
       ),
       el('section', { class: 'band' },
@@ -71,15 +72,18 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
         ),
       ),
       el('footer', {},
-        el('img', { src: '/brand/significat-negre.svg', alt: 'signifiCAT' }),
+        el('img', { src: `${import.meta.env.BASE_URL}brand/significat-negre.svg`, alt: 'signifiCAT' }),
         el('span', {}, 'Fet a l’AINA Hack 2026 amb els models de català del projecte AINA. Avatar: Microsoft Rocketbox (MIT).'),
-        el('img', { src: '/brand/aina-hack.svg', alt: 'Aina Hack' }),
+        el('img', { src: `${import.meta.env.BASE_URL}brand/aina-hack.svg`, alt: 'Aina Hack' }),
       ),
     ),
   );
 
   const unmountSpeak = mountSpeak(tool);
-  void languageStatus().then((status) => {
+  if (isDemo()) {
+    live.textContent = 'Demostració pública';
+    live.dataset.state = 'offline';
+  } else void languageStatus().then((status) => {
     live.textContent = status ? (status.online ? 'Models AINA en línia' : 'Mode sense xarxa: frases de demostració') : 'Sense servidor';
     live.dataset.state = status?.online ? 'online' : 'offline';
   });

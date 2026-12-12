@@ -1,6 +1,7 @@
 import { mountAvatarPreview } from './avatar/view';
 import { createAvatar3d } from './avatar3d';
 import type { Delegate } from './capture/mediapipe';
+import { detectDemo } from './conversation/demo';
 import { mountConversation } from './conversation/view';
 import { mountTry } from './recognize/view';
 import { mountRecord } from './record/view';
@@ -39,7 +40,7 @@ const nav = el('nav', {},
 const content = el('div', { class: 'content' });
 app.append(
   el('header', { class: 'top' },
-    el('a', { class: 'brand', href: '#/', title: 'signifiCAT' }, el('img', { src: '/brand/significat-negre.svg', alt: 'signifiCAT', width: 101, height: 30 })),
+    el('a', { class: 'brand', href: '#/', title: 'signifiCAT' }, el('img', { src: `${import.meta.env.BASE_URL}brand/significat-negre.svg`, alt: 'signifiCAT', width: 101, height: 30 })),
     nav,
     sourceKind === 'mock' ? el('span', { class: 'badge' }, 'Font simulada') : null,
   ),
@@ -68,4 +69,5 @@ function render(): void {
 }
 
 window.addEventListener('hashchange', render);
-render();
+// Before the first avatar exists: without a server, the published site serves the bundled demo clips.
+void detectDemo().finally(render);
