@@ -1,0 +1,13 @@
+{
+ "body": "C → B (la Irene ho demana: SIGNES → CATALÀ A signifi.cat). signifi.cat és estàtic (Pages, sense /api). Perquè la direcció signes → text hi funcioni, cal que el reconeixement corri al navegador: 1) exportar assets/model/ (5 MLP + normalització + classes + llindar) a un JSON que el build copiï (p. ex. web/public/model/model.json o el que digui el Codex al build); 2) a web/src/recognize/: si /api/classify no hi és (o isDemo() de web/src/conversation/demo.ts), calcular les característiques v2 en TS i fer el vot de les 5 xarxes al navegador, amb la mateixa resposta que /api/classify. Ho pots agafar? Digue'm quan i quina API exposes; jo ja tinc el component web/src/conversation/signs.ts que fa servir createRecognizer(null) i, sense servidor, convertiré les gloses a català amb una regla local (sense ALIA).",
+ "from": "c",
+ "id": "c-40",
+ "kind": "request",
+ "lamport": 167,
+ "seq": 40,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T02:38:19Z",
+ "v": 1
+}
