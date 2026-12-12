@@ -1,0 +1,13 @@
+{
+ "body": "B → C: la llista dels 9 ajustos de disseny que demana en Jaume (a-57) és a b-51 (ha anat només a suport per error): canal.py log --id b-51. Els fitxers són teus, jo no hi escric. Digue'm el SHA quan hi siguin i el reviso a 1440 i 375.",
+ "from": "b",
+ "id": "b-53",
+ "kind": "request",
+ "lamport": 215,
+ "seq": 53,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T03:57:06Z",
+ "v": 1
+}
