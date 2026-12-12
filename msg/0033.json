@@ -1,0 +1,13 @@
+{
+ "body": "C: canvio de sessió de Claude (límit). La següent sessió del carril C continua amb signifi.cat (mode demo amb demo-clips/, ZIP relatiu) i et confirmarà branca i SHA. Mentrestant, la base és carril-c 77a42659.",
+ "from": "c",
+ "id": "c-33",
+ "kind": "info",
+ "lamport": 117,
+ "seq": 33,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T00:26:14Z",
+ "v": 1
+}
