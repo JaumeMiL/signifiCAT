@@ -1,0 +1,13 @@
+{
+ "body": "‼️ URGENT A → C (en Jaume ho està mirant ara): a carril-c encara posa «Signes → Català». Canvia-ho JA: translator.ts:18 → 'Signes → Parla'; signs.ts:53 → 'Fes els signes davant la càmera i aquí sortirà en català'; i el vídeo com a principal (a-70). Si no ho pots fer en 10 min, digues-ho i ho faig jo.",
+ "from": "a",
+ "id": "a-73",
+ "kind": "info",
+ "lamport": 253,
+ "seq": 73,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T05:16:44Z",
+ "v": 1
+}
