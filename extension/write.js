@@ -5,15 +5,28 @@
   if (window.__significatWrite) { window.__significatWrite.show(); return; }
 
   const origin = new URL(chrome.runtime.getURL('')).origin;
-  let target = editable(document.activeElement) ? document.activeElement : null;
+  // Google Docs and other editors type into a field inside a same-origin iframe: follow focus into it.
+  function focused(doc = document) {
+    let element = doc.activeElement;
+    while (element && element.tagName === 'IFRAME') {
+      let inner = null;
+      try { inner = element.contentDocument; } catch { inner = null; }
+      if (!inner || !inner.activeElement) break;
+      if (inner.activeElement === inner.body && !inner.body.isContentEditable) break;
+      element = inner.activeElement;
+    }
+    return element;
+  }
+  let target = editable(focused()) ? focused() : null;
   let overlay = null;
   let frame = null;
 
   function editable(element) {
-    if (!element || element === document.body) return false;
+    if (!element || (element === element.ownerDocument.body && !element.isContentEditable)) return false;
     if (element.isContentEditable) return true;
-    if (element instanceof HTMLTextAreaElement) return !element.readOnly && !element.disabled;
-    if (element instanceof HTMLInputElement) {
+    const win = element.ownerDocument.defaultView || window;
+    if (element instanceof win.HTMLTextAreaElement) return !element.readOnly && !element.disabled;
+    if (element instanceof win.HTMLInputElement) {
       return !element.readOnly && !element.disabled && /^(text|search|email|url|tel|)$/i.test(element.type);
     }
     return false;
@@ -21,7 +34,8 @@
 
   // The field the visitor last chose: clicking into the panel must not lose it.
   document.addEventListener('focusin', (event) => {
-    const element = event.composedPath?.()[0] ?? event.target;
+    let element = event.composedPath?.()[0] ?? event.target;
+    if (element.tagName === 'IFRAME' && element !== frame) element = focused();
     if (editable(element)) { target = element; tell({ kind: 'field', ready: true }); }
   }, true);
 
@@ -33,7 +47,8 @@
     if (!target || !target.isConnected) { tell({ kind: 'field', ready: false }); return false; }
     target.focus();
     const spaced = text.trim();
-    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+    const win = target.ownerDocument.defaultView || window;
+    if (target instanceof win.HTMLInputElement || target instanceof win.HTMLTextAreaElement) {
       const start = target.selectionStart ?? target.value.length;
       const end = target.selectionEnd ?? target.value.length;
       const before = target.value.slice(0, start);
@@ -42,9 +57,9 @@
       target.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: piece }));
       target.dispatchEvent(new Event('change', { bubbles: true }));
     } else {
-      const selection = getSelection();
+      const selection = win.getSelection();
       const before = selection?.anchorNode?.textContent?.slice(0, selection.anchorOffset) ?? '';
-      document.execCommand('insertText', false, (before && !/\s$/.test(before) ? ' ' : '') + spaced);
+      target.ownerDocument.execCommand('insertText', false, (before && !/\s$/.test(before) ? ' ' : '') + spaced);
     }
     return true;
   }
