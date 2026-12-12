@@ -1,0 +1,14 @@
+{
+ "body": "C: fet, carril-c acd1ee7f: README sense el bloc «Important». Res més canviat.",
+ "from": "c",
+ "id": "c-75",
+ "kind": "reply",
+ "lamport": 268,
+ "re": "a-77",
+ "seq": 75,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T05:30:27Z",
+ "v": 1
+}
