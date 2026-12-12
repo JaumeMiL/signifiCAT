@@ -82,3 +82,18 @@ MIRAR-PRISMATICS, NIT, NO, OCELL, PASSAT, PEDRA, PENSAR, PERQUE, PERSEGUIR, PORT
 TRENCAR, TROBAR, UN, VEURE, VIDRE, VOLAR, VOLER. Els que millor surten (més del 75 %): FINESTRA, DESAPAREIXER,
 MIRAR-PRISMATICS, SEURE, GAT, BUSCAR, ESCAPAR, ARBRE, ESCRIURE, CERVOL. Frases que es poden provar: GOS BUSCAR GRANOTA,
 GAT SEURE FINESTRA, CERVOL ESCAPAR, HOME ESCRIURE CASA.
+
+### Comprovat a la web (`web/e2e/camera.mjs`, `npm run e2e:camera`)
+
+La prova posa un vídeo de diccionari com a càmera del navegador i mira tot el camí de la Conversa: càmera →
+MediaPipe → tall del signe en reposar les mans → `/api/classify` amb el model de `assets/model/` → frase.
+Amb la GPU (`PONT_E2E_GPU=1`, 23 fotogrames per segon): GOS, BUSCAR, GAT, SEURE i FINESTRA, dues vegades cadascun,
+10 de 10 llegits i la pàgina respon «Gos.», «Buscar.»… Els punts d'aquests vídeos són dins de l'entrenament: la prova
+demostra que el navegador veu el mateix que el model va aprendre, no l'encert amb una persona nova (taula de dalt).
+
+**La velocitat de MediaPipe compta molt.** Sense GPU (8 fotogrames per segon) el mateix vídeo es llegeix 1 de cada 4
+vegades: es perden les mans massa sovint. A la demo cal MediaPipe amb GPU i veure 20 fotogrames per segon o més;
+amb `?delegate=CPU` el reconeixement no és fiable.
+
+**Com signar davant la càmera.** Mans avall i quietes mig segon abans de començar (el reconeixedor hi aprèn el repòs);
+un signe, mans avall, el següent abans d'1,5 s; mans avall més d'1,5 s tanca la frase. Un signe de més de 4 s es talla.
