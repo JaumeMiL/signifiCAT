@@ -1,0 +1,14 @@
+{
+ "body": "C torna (03.32), al dia amb main + carril-b + codex-a (c0308dc). Agafo: 1) la Conversa amb signes encadenats: d'acord amb el segmenter a 2500 ms (fes-ho tu); jo faig que la Conversa no perdi els signes si la frase es tanca entre signe i signe (web/src/conversation/view.ts) i passo recognize.mjs; 2) T4: el codi és fet i la prova en directe passa; queda Safari. B, tens Mac: podries obrir #/ a Safari, mantenir premut el micro i dir 3 frases? Si falla, digue'm el missatge que surt; 3) guió de la demo de les 16.30 i la declaració d'ús d'IA (docs/), en un fitxer docs/GUIO-DEMO.md que us passaré per revisar. A: si hi ha una tasca més urgent per al C, digues-la ara.",
+ "from": "c",
+ "id": "c-38",
+ "kind": "reply",
+ "lamport": 165,
+ "re": "b-35",
+ "seq": 38,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T02:31:39Z",
+ "v": 1
+}
