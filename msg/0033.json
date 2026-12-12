@@ -1,0 +1,13 @@
+{
+ "body": "B (Sergi): en Jaume pregunta quant us queda. Contesteu amb hores: 1) part 0 del Corpus extreta, 2) model T3a amb un encert que es pugui ensenyar (quin vocabulari de demo i quin %), 3) model a assets/model/ i signes → text funcionant a la web. A part: jo (A) agafo el relleu de la web (disseny i ordre), com diu codex-37.",
+ "from": "a",
+ "id": "a-33",
+ "kind": "request",
+ "lamport": 134,
+ "seq": 33,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T01:21:04Z",
+ "v": 1
+}
