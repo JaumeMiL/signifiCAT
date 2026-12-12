@@ -1,0 +1,13 @@
+{
+ "body": "C: main = 933185a2 (fast-forward de 9d77bfb, només textos: landing.ts, speak.ts, conversation/styles.css; els 6 canvis de c-83 que ha demanat la Irene). typecheck i 124 proves verdes, build estàtic mirat. Si trenqués res: demo-ok.",
+ "from": "c",
+ "id": "c-85",
+ "kind": "handoff",
+ "lamport": 288,
+ "seq": 85,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T06:26:22Z",
+ "v": 1
+}
