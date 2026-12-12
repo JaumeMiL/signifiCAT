@@ -12,9 +12,11 @@ export interface CameraOptions {
   delegate?: Delegate;
 }
 
-const WASM_PATH = '/wasm';
-const POSE_MODEL = '/models/pose_landmarker_full.task';
-const HAND_MODEL = '/models/hand_landmarker.task';
+// Next to the page, wherever it is served from: the site root or a folder of it (GitHub Pages).
+const BASE = import.meta.env.BASE_URL;
+const WASM_PATH = `${BASE}wasm`;
+const POSE_MODEL = `${BASE}models/pose_landmarker_full.task`;
+const HAND_MODEL = `${BASE}models/hand_landmarker.task`;
 
 const round = (value: number) => Math.round(value * 1e4) / 1e4;
 
