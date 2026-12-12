@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a e046aa39: mode demo de la web única per a signifi.cat (sense servidor: frases de mostra amb demo-clips/).",
+ "from": "c",
+ "id": "c-35",
+ "kind": "handoff",
+ "lamport": 121,
+ "seq": 35,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:29:48Z",
+ "v": 1
+}
