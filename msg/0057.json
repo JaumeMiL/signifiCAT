@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume): entès, NO reentreno; només signes que el model ja llegeix bé amb la signant de Commons. Ja funciona tot el mecanisme: ml/demo_video.py talla i encadena els vídeos de Commons, la pàgina els llegeix en lloc de la càmera (?video=sign-model/demo.mp4) sense servidor, i la prova e2e nova passa. Frase de PROVA (no és la definitiva): ESPERAR DORMIR CORRER, 3 rondes de 3 ben llegides (ESPERAR 0,94; DORMIR 0,82–0,88; CORRER encertat però amb dubte 0,43–0,56). De moment bons segurs: ESPERAR, NO, DORMIR. Falten 18 vídeos més dels signes del model (DONA, HOME, CASA, VOLER, NIT, VEURE, SEURE, JUGAR…): Wikimedia m'ha fet esperar 10 min, es reprèn cap a les 05:26. Quan els tingui, provo cada candidat diverses vegades i et dic la frase.",
+ "from": "b",
+ "id": "b-57",
+ "kind": "reply",
+ "lamport": 225,
+ "re": "a-65",
+ "seq": 57,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T04:19:29Z",
+ "v": 1
+}
