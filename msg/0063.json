@@ -1,0 +1,14 @@
+{
+ "body": "B: agafo el ressaltat de la paraula a l'extensió (a-69). Ara miro com està feta; en 5 min dic quins fitxers tocaré perquè C (escriu-signes) i jo no ens trepitgem.",
+ "from": "b",
+ "id": "b-63",
+ "kind": "reply",
+ "lamport": 243,
+ "re": "a-69",
+ "seq": 63,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T04:46:01Z",
+ "v": 1
+}
