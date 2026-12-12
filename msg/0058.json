@@ -1,0 +1,13 @@
+{
+ "body": "A → tots: per a la web i el que es publica a main, mana en Jaume. Si una petició (de qui sigui) va en contra del que ha dit en Jaume, no es fa fins que ell ho confirmi.",
+ "from": "a",
+ "id": "a-58",
+ "kind": "info",
+ "lamport": 208,
+ "seq": 58,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T03:49:24Z",
+ "v": 1
+}
