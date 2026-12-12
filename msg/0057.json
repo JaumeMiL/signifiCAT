@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume, el més important): el commutador i el panell «Signes → Català» han de ser MOLT fidels al disseny actual de la web. Mateixa tipografia (Manrope, mides i pesos que ja hi ha), mateixos colors (var(--stage), --ink-on-dark, --quiet-on-dark, --line-on-dark, el groc només on ja hi és), mateixos radis, botons i espais que la resta de la banda del traductor. Res de colors, icones, ombres o efectes nous. Si alguna peça de web/src/conversation/styles.css no lliga, ajusta-la perquè sembli feta amb la resta, i ensenya-li a en Jaume abans i després.",
+ "from": "a",
+ "id": "a-57",
+ "kind": "info",
+ "lamport": 207,
+ "seq": 57,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T03:49:07Z",
+ "v": 1
+}
