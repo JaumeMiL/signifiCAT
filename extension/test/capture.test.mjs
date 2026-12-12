@@ -11,7 +11,7 @@ test('subtitles take priority over tab audio, which stops when subtitles appear 
   const listener = key => ({ addListener: fn => { handlers[key] = fn; } });
   globalThis.chrome = {
     action: { setBadgeText: async () => {} },
-    tabs: { sendMessage: async () => {}, onRemoved: listener('remove'), onUpdated: listener('update') },
+    tabs: { sendMessage: async (_id, message) => { if (message.kind === 'pont-hold') actions.push(message); }, onRemoved: listener('remove'), onUpdated: listener('update') },
     runtime: {
       onConnect: listener('connect'), onMessage: listener('video'), getURL: path => base + path,
       getContexts: async () => [{}],
@@ -65,5 +65,17 @@ test('subtitles take priority over tab audio, which stops when subtitles appear 
   tick({ captionTrack: false });
   await flush();
   assert.deepEqual(actions.at(-1), { target: 'audio', kind: 'start', tabId: 21, capture: 2, streamId: 'stream' });
+  const panel = {
+    name: 'pont-panel', sender: { tab, url: base + 'panel.html' }, postMessage() {},
+    onMessage: listener('panelMessage'), onDisconnect: listener('panelclose'),
+  };
+  handlers.connect(panel);
+  handlers.panelMessage({ kind: 'hold', hold: true });
+  assert.deepEqual(actions.at(-1), { kind: 'pont-hold', hold: true });
+  tick({ playing: false, held: true });
+  assert.deepEqual(actions.at(-1), { kind: 'pont-hold', hold: true }, 'a pause due to signing keeps tab audio connected');
+
+  handlers.panelclose();
+  assert.deepEqual(actions.at(-1), { kind: 'pont-hold', hold: false });
   handlers.video({ kind: 'pont-close' }, sender);
 });

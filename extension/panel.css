@@ -20,3 +20,7 @@ main { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 #status[data-error] { color: #ffd1b2; }
 .player { position: absolute; inset: 0; visibility: hidden; }
 .player[data-visible] { visibility: visible; }
+
+#sync { float: right; margin: 0 0 2px 6px; border: 1px solid #799389; border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 11px; padding: 3px 6px; cursor: pointer; }
+#sync[aria-pressed="true"] { color: #162b24; background: #c9dcc1; }
+#skipped { color: #ffd1b2; margin: 0; font-size: 12px; }

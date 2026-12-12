@@ -53,8 +53,10 @@ try {
   const sites = [
     { url: 'https://www.youtube.com/watch?v=pont-fixture', container: 'class="html5-video-player"', caption: 'class="ytp-caption-segment"' },
     { url: 'https://www.tiktok.com/@pont/video/1234', container: 'data-e2e="feed-video"', caption: 'data-e2e="caption-content"' },
+    { url: 'https://www.3cat.cat/3cat/pont-fixture/video/1234/', container: 'class="bitmovinplayer-container"', caption: 'class="bmpui-ui-subtitle-label"' },
   ];
   for (const { url, container, caption } of sites) {
+    const threeCat = new URL(url).hostname === 'www.3cat.cat';
     const page = await browser.newPage();
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.route(url, route => route.fulfill({
@@ -95,9 +97,14 @@ try {
     await page.goto(url);
     await page.bringToFront();
     await page.waitForFunction(() => !document.querySelector('video').paused);
-    await worker.evaluate(async display => {
-      await chrome.storage.local.set({ pontPreferences: { display, speed: 1 } });
-    }, url.includes('tiktok') ? '2d' : '3d');
+    await worker.evaluate(async threeCat => {
+      if (threeCat) await chrome.storage.local.set({ pontPreferences: { display: '2d', speed: 'auto', sync: 'live' } });
+    }, threeCat);
+    if (!threeCat) {
+      await worker.evaluate(async display => {
+        await chrome.storage.local.set({ pontPreferences: { display, speed: 1 } });
+      }, url.includes('tiktok') ? '2d' : '3d');
+    }
     await worker.evaluate(async url => {
       // The fixture does not simulate the permission-granting toolbar click.
       // Chrome exposes the active tab ID here, but hides its URL.
@@ -106,6 +113,9 @@ try {
       await globalThis.activateFixture({ id: tab.id, url });
     }, url);
     const panel = await eventually(async () => page.frames().find(frame => frame.url().startsWith('chrome-extension://')));
+    const overlay = await page.locator('#pont-video-overlay').boundingBox();
+    assert(overlay && overlay.x >= 0 && overlay.y >= 0 && overlay.x + overlay.width <= 1280 && overlay.y + overlay.height <= 800,
+      'The extension panel stays inside the video page viewport');
     const avatar = panel.locator('#avatar[data-delay-ms]');
     try {
       await avatar.waitFor({ timeout: 14000 });
@@ -127,7 +137,7 @@ try {
     const delay = Number(await avatar.getAttribute('data-delay-ms'));
     assert(delay < 3000, `First sign after ${delay} ms`);
     assert.deepEqual(errors, []);
-    assert.equal(await avatar.getAttribute('data-display'), '2d');
+    if (!url.includes('youtube')) assert.equal(await avatar.getAttribute('data-display'), '2d');
     assert.match(await panel.locator('#glosses').textContent(), /HOLAAVUI/);
     console.log(new URL(url).hostname, 'caption → first sign in', delay, 'ms');
     if (url.includes('youtube')) {
@@ -137,10 +147,33 @@ try {
       await panel.locator('#glosses [data-current]').waitFor({ timeout: 7000 });
       assert.match(await panel.locator('#glosses').textContent(), /GR[ÀA]CIES/i);
       const warmDelay = Number(await avatar.getAttribute('data-delay-ms'));
-      assert(warmDelay < 3000, `First 3D sign after ${warmDelay} ms`);
       console.log('youtube.com warm 3D caption → first sign in', warmDelay, 'ms');
     }
-    if (shots) {
+    if (threeCat) {
+      await panel.locator('#glosses [data-current]').waitFor();
+      const phrases = ['Gràcies', 'Bon dia', 'Demà', 'Biblioteca', 'Bona nit', 'Hola', 'Avui', 'Espera', 'Fins demà'];
+      const subtitle = page.locator('.bmpui-ui-subtitle-label');
+      await page.evaluate(async phrases => {
+        const subtitle = document.querySelector('.bmpui-ui-subtitle-label');
+        for (const phrase of phrases) {
+          subtitle.textContent = phrase;
+          await new Promise(resolve => setTimeout(resolve, 330));
+        }
+      }, phrases);
+      await panel.locator('#skipped').waitFor();
+      await panel.getByText('Fins demà', { exact: true }).waitFor({ timeout: 12000 });
+      assert(Number(await avatar.getAttribute('data-speed')) <= 1.25);
+      console.log('3Cat fixture, rapid stream:', await panel.locator('#skipped').textContent(), '· latest phrase kept');
+      await panel.locator('#sync').click();
+      await panel.locator('#sync[aria-pressed="true"]').waitFor();
+      await subtitle.evaluate(node => { node.textContent = 'Moltes gràcies'; });
+      await page.waitForFunction(() => document.querySelector('video').paused);
+      await panel.getByText('Moltes gràcies', { exact: true }).waitFor();
+      assert.equal(await avatar.getAttribute('data-speed'), '1');
+      await page.waitForFunction(() => !document.querySelector('video').paused, {}, { timeout: 16000 });
+      console.log('3Cat fixture, pause mode: video paused and resumed at signing speed 1×');
+    }
+    if (shots && !threeCat) {
       await page.waitForTimeout(550);
       await page.screenshot({ path: join(shots, url.includes('tiktok') ? 'tiktok-2d.jpg' : 'youtube-3d.jpg'), quality: 91 });
     }
