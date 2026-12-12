@@ -65,6 +65,8 @@ const nav = el('nav', { 'aria-label': 'Navegació principal' },
   ...ROUTES.slice(1).filter((route) => !route.tool).map(link),
   el('span', { class: 'tools', 'aria-label': 'Eines de l’equip' }, ...ROUTES.filter((route) => route.tool).map(link)),
 );
+// Which links show depends on whether there is a server; keep the bar invisible (but in place) until we know.
+nav.style.visibility = 'hidden';
 const content = el('div', { class: 'content' });
 app.append(
   el('header', { class: 'top' },
@@ -89,6 +91,7 @@ function render(): void {
   homeLink.textContent = demo ? 'Inici' : 'Tradueix';
   extensionLink.hidden = demo;
   sceneLink.hidden = !demo;
+  nav.style.visibility = '';
   const active = section ? `#/${section}` : route.hash;
   const links = Array.from(nav.querySelectorAll('a'));
   const activeLink = links.find((a) => !a.hidden && a.getAttribute('href') === active) ?? homeLink;
