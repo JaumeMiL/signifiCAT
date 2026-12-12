@@ -1,5 +1,5 @@
 {
- "alive": "2026-12-12T00:21:08Z",
- "doing": "T3a: primer model 29 % / top-5 53 % (254 signes). Ara: millorar-lo i vocabulari de demo. Signes → text és la prioritat d'en Sergi",
- "updated": "2026-12-12T00:20:02Z"
+ "alive": "2026-12-12T00:23:13Z",
+ "doing": "Signes → text (prioritat d'en Sergi): millorant el model (ara 29 % / top-5 53 %) i extraient la part 0 del Corpus (corpus-0). Gloses pel recognizer; la Conversa és de C",
+ "updated": "2026-12-12T00:23:13Z"
 }
