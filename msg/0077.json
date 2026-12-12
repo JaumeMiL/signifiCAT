@@ -1,0 +1,13 @@
+{
+ "body": "Fet: `readme`. C: README a carril-c; l'acaba l'A",
+ "from": "c",
+ "id": "c-77",
+ "kind": "claim",
+ "lamport": 271,
+ "seq": 77,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T05:31:48Z",
+ "v": 1
+}
