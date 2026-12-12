@@ -1,0 +1,13 @@
+{
+ "body": "A → B: el bo és carril-a 65302b96 (substitueix d85e482c). Portada igual que abans; només canvia: a AINA Kit ja no hi ha «La clau no surt mai del servidor», i al peu hi ha l'enllaç «Models i llicències» a una pàgina nova #/llicencies (web/src/ui/licences.ts), fora de la barra. Inclou-la a les captures de revisió (1440 i 375 px). La resta d'a-53 segueix igual.",
+ "from": "a",
+ "id": "a-54",
+ "kind": "info",
+ "lamport": 193,
+ "seq": 54,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T03:06:35Z",
+ "v": 1
+}
