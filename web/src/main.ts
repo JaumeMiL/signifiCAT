@@ -18,14 +18,14 @@ const speed = Math.min(10, Math.max(1, Number(params.get('speed')) || 1));
 // `tool` routes are the team's workbench: they go in a smaller group at the end of the bar.
 // The one page (#/) also answers its sections (#/com-funciona, #/extensio) and #/parla, without remounting.
 const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [
-  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/com-funciona', '#extensio', '#/extensio', '#/mobil', ''], mount: mountLanding },
+  { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/demo', '#/com-funciona', '#extensio', '#/extensio', '#/mobil', ''], mount: mountLanding },
   { hash: '#/conversa', label: 'Conversa', mount: (root) => {
     if (!isDemo()) return mountConversation(root);
     root.replaceChildren(el('main', { class: 'landing' },
       el('section', { class: 'band' }, el('div', { class: 'inner' },
         el('h1', {}, 'Conversa en LSC'),
         el('p', { class: 'lead' }, 'La conversa amb càmera i micròfon requereix el servidor de signifiCAT amb AINA Kit. A la demostració pots veure com l’avatar signa frases en català.'),
-        el('div', { class: 'actions' }, el('a', { class: 'button primary', href: '#/' }, 'Prova l’avatar')),
+        el('div', { class: 'actions' }, el('a', { class: 'button primary', href: '#/demo' }, 'Prova l’avatar')),
       )),
     ));
     return () => {};
@@ -36,14 +36,28 @@ const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[];
   { hash: '#/avatar', label: 'Avatar', tool: true, mount: (root) => mountAvatarPreview(root) },
   { hash: '#/avatar3d', label: 'Avatar 3D', tool: true, mount: (root) => mountAvatarPreview(root, createAvatar3d) },
 ];
-const SECTIONS = [{ hash: '#/extensio', label: 'Extensió' }, { hash: '#/mobil', label: 'Mòbil' }, { hash: '#/com-funciona', label: 'Com funciona' }];
+const SECTIONS = [
+  { hash: '#/extensio', label: 'Extensió' },
+  { hash: '#/demo', label: 'Escena' },
+  { hash: '#/mobil', label: 'Mòbil' },
+  { hash: '#/com-funciona', label: 'Com funciona' },
+];
 const home = ROUTES[0];
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const link = (route: { hash: string; label: string; tool?: boolean }) => el('a', { href: route.hash, class: route.tool ? 'tool' : undefined }, route.label);
+const homeLink = link(home);
+const extensionLink = link(SECTIONS[0]);
+const sceneLink = link(SECTIONS[1]);
+const chromeDownload = el('a', {
+  class: 'header-download',
+  href: `${import.meta.env.BASE_URL}significat-chrome.zip`,
+  download: true,
+  hidden: true,
+  'aria-label': 'Descarrega l’extensió de Chrome',
+}, el('img', { src: `${import.meta.env.BASE_URL}brand/chrome.svg`, alt: '', width: 18, height: 18 }), 'Descarrega');
 const nav = el('nav', { 'aria-label': 'Navegació principal' },
-  link(home),
-  ...SECTIONS.map(link),
+  homeLink, extensionLink, sceneLink, ...SECTIONS.slice(2).map(link),
   ...ROUTES.slice(1).filter((route) => !route.tool).map(link),
   el('span', { class: 'tools', 'aria-label': 'Eines de l’equip' }, ...ROUTES.filter((route) => route.tool).map(link)),
 );
@@ -51,6 +65,7 @@ const content = el('div', { class: 'content' });
 app.append(
   el('header', { class: 'top' },
     el('a', { class: 'brand', href: '#/', title: 'signifiCAT' }, el('img', { src: `${import.meta.env.BASE_URL}brand/significat-negre.svg`, alt: 'signifiCAT', width: 101, height: 30 })),
+    chromeDownload,
     nav,
     sourceKind === 'mock' ? el('span', { class: 'badge' }, 'Font simulada') : null,
   ),
@@ -63,10 +78,17 @@ let mounted: (typeof ROUTES)[number] | null = null;
 function render(): void {
   const hash = location.hash;
   const route = ROUTES.find((candidate) => candidate.hash === hash || candidate.aliases?.includes(hash)) ?? home;
-  const section = SECTIONS.find((candidate) => candidate.hash === hash || candidate.hash === `#/${hash.slice(1)}`)?.hash.slice(2);
+  const demo = isDemo();
+  chromeDownload.hidden = !demo;
+  const section = hash === '#/parla' ? 'demo' : SECTIONS.find((candidate) => candidate.hash === hash || candidate.hash === `#/${hash.slice(1)}`)?.hash.slice(2);
+  homeLink.textContent = demo ? 'Extensió' : 'Tradueix';
+  extensionLink.hidden = demo;
+  sceneLink.hidden = !demo;
   const active = section ? `#/${section}` : route.hash;
-  nav.querySelectorAll('a').forEach((a) => {
-    const current = a.getAttribute('href') === active;
+  const links = Array.from(nav.querySelectorAll('a'));
+  const activeLink = links.find((a) => !a.hidden && a.getAttribute('href') === active) ?? homeLink;
+  links.forEach((a) => {
+    const current = a === activeLink;
     a.classList.toggle('current', current);
     if (current) a.setAttribute('aria-current', section ? 'location' : 'page');
     else a.removeAttribute('aria-current');
@@ -86,5 +108,9 @@ function render(): void {
 }
 
 window.addEventListener('hashchange', render);
+nav.addEventListener('click', (event) => {
+  const link = (event.target as HTMLElement).closest('a');
+  if (link?.getAttribute('href') === location.hash) render();
+});
 // Before the first avatar exists: without a server, the published site serves the bundled demo clips.
 void detectDemo().finally(render);

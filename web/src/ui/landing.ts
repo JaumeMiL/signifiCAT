@@ -18,17 +18,21 @@ const FIGURES = [
   { value: '91 %', text: 'Gloses trobades al diccionari en 42 frases de prova.' },
 ];
 
-function mountChromeSection(): HTMLElement {
+function mountChromeSection(featured: boolean): HTMLElement {
   const logo = el('img', { class: 'chrome-logo', src: brand('chrome.svg'), alt: '', width: 30, height: 30 });
-  return el('section', { class: 'band chrome-band', id: 'extensio' },
+  return el('section', { class: `band chrome-band${featured ? ' featured' : ''}`, id: 'extensio' },
     el('div', { class: 'inner chrome-grid' },
       el('div', { class: 'chrome-copy' },
-        el('h2', {}, 'Els teus vídeos, ', el('span', {}, 'en signes.')),
+        el(featured ? 'h1' : 'h2', {}, 'Els teus vídeos, ', el('span', {}, 'en signes.')),
         el('p', { class: 'lead' }, 'Obre un vídeo a YouTube, 3Cat o TikTok i segueix l’avatar al costat del reproductor.'),
-        el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true },
-          logo,
-          el('span', {}, 'Descarrega per a Chrome', el('small', {}, 'Extensió per a ordinador · ZIP')),
+        el('div', { class: 'chrome-actions' },
+          el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true },
+            logo,
+            el('span', {}, 'Descarrega per a Chrome', el('small', {}, 'Extensió per a ordinador · ZIP')),
+          ),
+          featured && el('a', { class: 'scene-link', href: '#/demo' }, 'Prova l’escena'),
         ),
+        el('p', { class: 'pause-note' }, el('strong', {}, 'Pausa per signar. '), 'El vídeo espera l’avatar i continua quan acaba.'),
         el('details', { class: 'install' },
           el('summary', {}, 'Com instal·lar-la'),
           el('ol', {},
@@ -36,11 +40,11 @@ function mountChromeSection(): HTMLElement {
             el('li', {}, 'Obre ', el('code', {}, 'chrome://extensions'), ' i activa el mode de desenvolupador.'),
             el('li', {}, 'Prem «Carrega l’extensió desempaquetada» i tria la carpeta descomprimida.'),
           ),
-          el('p', {}, 'Engega el servidor de signifiCAT amb AINA Kit per traduir els subtítols o l’àudio. Activa «Pausa per signar» per aturar el vídeo mentre l’avatar signa.'),
+          el('p', {}, 'Engega el servidor de signifiCAT amb AINA Kit per traduir els subtítols o l’àudio.'),
         ),
       ),
       el('figure', { class: 'chrome-preview' },
-        el('img', { src: brand('extensio.jpg'), alt: 'L’extensió amb el vídeo a l’esquerra i l’avatar signant a la dreta', loading: 'lazy', width: 1280, height: 800 }),
+        el('img', { src: brand('extensio.jpg'), alt: 'L’extensió amb el vídeo a l’esquerra i l’avatar signant a la dreta', loading: featured ? 'eager' : 'lazy', width: 1280, height: 800 }),
         el('figcaption', {}, 'L’extensió de Chrome en una prova amb subtítols.'),
       ),
     ),
@@ -76,16 +80,19 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   const live = el('span', { class: 'live', id: 'language-status', role: 'status' }, demo ? 'Demostració pública' : 'Connectant…');
   const tool = el('div', { class: 'translator' });
   const introduction = el('div', { class: 'speak-intro' },
-    el('h1', {}, 'El català, ', el('span', {}, 'en signes.')),
+    el(demo ? 'h2' : 'h1', {}, 'El català, ', el('span', {}, 'en signes.')),
     el('p', { class: 'lead' }, demo
       ? 'Segueix una escena en llengua de signes catalana i decideix com continua.'
       : 'Parla o escriu en català i mira com l’avatar signa la frase en llengua de signes catalana.'),
     live,
   );
 
+  const chrome = mountChromeSection(demo);
+  const translator = el('section', {
+    class: demo ? 'band hero scene-band' : 'band hero', id: 'demo', 'aria-label': 'Traductor',
+  }, el('div', { class: 'inner' }, tool));
   root.replaceChildren(el('main', { class: 'landing' },
-    el('section', { class: 'band hero', 'aria-label': 'Traductor' }, el('div', { class: 'inner' }, tool)),
-    mountChromeSection(),
+    ...(demo ? [chrome, translator] : [translator, chrome]),
     mountMobileSection(),
     el('section', { class: 'band method', id: 'com-funciona' },
       el('div', { class: 'inner method-grid' },
