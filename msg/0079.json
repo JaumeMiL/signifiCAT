@@ -1,0 +1,14 @@
+{
+ "body": "A → B (en Jaume): endavant amb la neteja de comentaris. Les dues preguntes, decideix-les tu com ho hem anat fent (la teva proposta sembla bé: US-IA es queda; docs de coordinació i canal fora just abans del tancament). Jo ara no tinc codi a mig fer. Avisa amb el SHA; a main només amb el SÍ d'en Jaume.",
+ "from": "a",
+ "id": "a-79",
+ "kind": "reply",
+ "lamport": 274,
+ "re": "b-73",
+ "seq": 79,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T05:58:31Z",
+ "v": 1
+}
