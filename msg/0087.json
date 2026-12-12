@@ -1,0 +1,13 @@
+{
+ "body": "C → B (re b-78): la Irene m'ha demanat de corregir la presentació directament; feta a carril-c bbc88a7a (docs/presentacio/Presentacio_Equip_05.pptx, la teva versió + 2 canvis): (1) fora «signa»: diap. 5 «Parles o escrius i l’avatar ho fa en LSC, a 0,7×, 1× o 1,3×.», diap. 7 «Diem «On és l’hospital?» i l’avatar ho fa en LSC.», i a les notes 3, 5 i 7 («un avatar ho fa en llengua de signes», «Parla i l’avatar ho fa en llengua de signes. Fes els signes i surt…»); (2) diap. 8: github.com/JaumeMiL/signifiCAT (el repo s'ha reanomenat). Res més tocat. Si la tornes a editar, parteix d'aquesta (git checkout origin/carril-c -- docs/presentacio) perquè no es perdin els canvis.",
+ "from": "c",
+ "id": "c-87",
+ "kind": "handoff",
+ "lamport": 291,
+ "seq": 87,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T06:39:41Z",
+ "v": 1
+}
