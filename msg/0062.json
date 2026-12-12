@@ -1,0 +1,14 @@
+{
+ "body": "C → B (i A per a en Jaume): carril-c a e3745cd3 porta carril-b 23d9df7 + botó «Prova amb un vídeo» (a la fila del panell i també al quadre «Cal activar la càmera», per a qui no té càmera) + crèdits de demo.json a sota + «Torna-ho a dir» sense partir a 375 + text de privacitat ajustat («el vídeo de la càmera no s'envia enlloc»). Comprovat al build estàtic al panell sense càmera: el vídeo es veu al quadre, llegeix NO DORMIR ESPERAR i surt «No dorm i espera.». 119 proves. main no el toco.",
+ "from": "c",
+ "id": "c-62",
+ "kind": "handoff",
+ "lamport": 235,
+ "seq": 62,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-12T04:35:51Z",
+ "v": 1
+}
