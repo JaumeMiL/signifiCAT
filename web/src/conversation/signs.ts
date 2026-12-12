@@ -5,6 +5,7 @@ import { beep } from '../ui/audio';
 import { el } from '../ui/dom';
 import { glossesToCatalan, synthesize } from './api';
 import { isDemo } from './demo';
+import { glossesToCatalanLocal } from './local-cat';
 import './styles.css';
 
 /** Below this, the page shows the signs and asks "ho he entès bé?" before speaking. */
@@ -19,10 +20,7 @@ export const SENTENCE_PAUSE_MS = 1200;
  * No server (signifi.cat): no ALIA. The signs, in order, as a plain Catalan sentence:
  * "GOS BUSCAR GRANOTA" → "Gos buscar granota." Honest about being word by word.
  */
-export function localSentence(glosses: string[]): string {
-  const words = glosses.map((g) => g.toLowerCase().replace(/[-_]+/g, ' ')).join(' ').trim();
-  return words ? `${words[0].toUpperCase()}${words.slice(1)}.` : '';
-}
+export const localSentence = glossesToCatalanLocal;
 
 /** The browser's own Catalan voice, when Matxa (the server) is not there. */
 function speakLocally(text: string): void {
@@ -53,9 +51,9 @@ export function mountSigns(root: HTMLElement): () => void {
   const demo = isDemo();
   const camCanvas = el('canvas', { class: 'cam-overlay' });
   const cam = el('div', { class: 'cam signs-cam', id: 'signs-camera' }, camCanvas);
-  const recStatus = el('p', { class: 'rec-status', id: 'signs-status', role: 'status' }, demo ? '' : 'Engegant la càmera…');
+  const recStatus = el('p', { class: 'rec-status', id: 'signs-status', role: 'status' }, 'Engegant la càmera…');
   const chips = el('div', { class: 'gloss-row', id: 'signs-glosses', 'aria-live': 'polite' });
-  const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, demo ? 'Tria uns signes i aquí sortiran en català' : 'Signa davant la càmera i aquí sortirà en català');
+  const sentence = el('p', { class: 'said hint', id: 'signs-sentence', 'aria-live': 'polite' }, 'Signa davant la càmera i aquí sortirà en català');
   const confirmBox = el('div', { class: 'confirm', id: 'signs-confirm', hidden: true });
   const speakAgain = el('button', { type: 'button', class: 'ghost small', disabled: true }, '🔊 Torna-ho a dir');
   const undo = el('button', { type: 'button', class: 'ghost small' }, '↶ Desfés');
@@ -78,7 +76,7 @@ export function mountSigns(root: HTMLElement): () => void {
         sentence,
         el('div', { class: 'row' }, undo, clear, el('span', { class: 'grow' }), speakAgain, translateNow),
         el('p', { class: 'demo-note' }, demo
-          ? 'Demostració pública: tria els signes i signifiCAT els passa a català paraula per paraula. La càmera i la traducció amb ALIA funcionen amb el servidor de signifiCAT.'
+          ? 'Tot passa al teu navegador: ni el vídeo ni els signes surten de l’ordinador. Mans avall i quietes mig segon abans de començar; un signe, mans avall, i el següent. Experimental: coneix 49 signes i encerta aproximadament la meitat dels d’una persona nova.'
           : 'Mans avall i quietes mig segon abans de començar. Un signe, mans avall, i el següent. Experimental: encerta aproximadament la meitat dels signes d’una persona nova.'),
         paletteToggle,
         palette,
@@ -206,15 +204,9 @@ export function mountSigns(root: HTMLElement): () => void {
     }).catch(() => undefined);
   }
 
-  // The camera and lane B's recognizer: only with a server (it classifies at /api/classify).
-  if (demo) {
-    // Until the classifier runs in the browser (lane B), the public site shows the flow with the palette.
-    // No camera reading yet: the dark stage shows the sentence, large.
-    stageSection.replaceChildren(el('div', { class: 'signs-screen' }, sentence));
-    palette.hidden = false;
-    paletteToggle.hidden = true;
-    return () => { alive = false; };
-  }
+  // The camera and lane B's recognizer. On signifi.cat (no server) it classifies with the model the
+  // page carries (web/public/sign-model/); the sentence is then shown large on the camera picture.
+  if (demo) cam.append(el('div', { class: 'signs-subtitle' }, sentence));
   const recognizer = createRecognizer(null);
   const offGloss = recognizer.onGloss(add);
   const offEnd = recognizer.onUtteranceEnd(utteranceEnded);
@@ -248,6 +240,7 @@ export function mountSigns(root: HTMLElement): () => void {
     recStatus.dataset.state = state;
     if (state === 'no-camera') {
       cam.hidden = true;
+      if (demo) stageSection.replaceChildren(el('div', { class: 'signs-screen' }, sentence));
       palette.hidden = false;
       paletteToggle.setAttribute('aria-expanded', 'true');
     }
