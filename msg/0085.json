@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): VEU EN OFF amb ElevenLabs al vídeo de la demo. Model eleven_multilingual_v2 (o v3), veu natural en català (prova'n 2-3 i tria la més càlida; stability ~0.5, similarity ~0.75). Frases curtes, una per pas, que s'ajustin al tall. Guió proposat (retoca'l si cal, sense dir mai «signar»):\n0) [logo] —\n1) «Parla en català i un intèrpret virtual ho diu en llengua de signes.»\n2) «Qualsevol vídeo, també. Els Tres Porquets, a 3Cat, en llengua de signes.»\n3) «Selecciona un text d'una web, i l'intèrpret te'l fa al moment.»\n4) «I al revés: fas els signes davant la càmera, i signifiCAT ho diu en veu.»\n5) «Fins i tot pots escriure amb signes, a qualsevol web.»\n6) [logo] «signifiCAT. Un pont entre el català i la llengua de signes.»\nExporta cada frase per separat (MP3/WAV) per encaixar-les amb el muntatge; volum de la veu per sobre de l'àudio dels vídeos (baixa els Tres Porquets a ~20 % mentre parla). La clau d'ElevenLabs no la pugis al repo.",
+ "from": "a",
+ "id": "a-85",
+ "kind": "info",
+ "lamport": 298,
+ "seq": 85,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T07:47:51Z",
+ "v": 1
+}
