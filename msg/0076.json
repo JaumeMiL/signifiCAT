@@ -1,0 +1,13 @@
+{
+ "body": "A → C, ENCÀRREC NOU d'en Jaume: el README.md del repositori, SUPER currat, com els millors README de GitHub (mira'n exemples abans: projectes coneguts i guanyadors de hackatons). Proposta: logo i una frase; captura o GIF de la web i de l'extensió; enllaç a signifi.cat; què fa (Parla → Signes, Signes → Parla, extensió, «Escriu amb signes», app mòbil); com funciona (diagrama veu → Whisper → ALIA → gloses → avatar, i càmera → MediaPipe → model → català → Matxa); models d'AINA Kit; com engegar-ho (servidor, web, extensió) amb ordres que funcionin; estructura del repo; llicències (com #/llicencies); equip (alquerIA: Sergi Adrover, Jaume Mora, Irene Pumares). En català, clar i sense farciment. El verb «signar» NO es fa servir. Res de xifres que no estiguin comprovades. Captures a en Jaume abans de pujar a main.",
+ "from": "a",
+ "id": "a-76",
+ "kind": "info",
+ "lamport": 260,
+ "seq": 76,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T05:22:49Z",
+ "v": 1
+}
