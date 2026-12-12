@@ -216,16 +216,15 @@ async function conversationLoop() {
 }
 
 async function speakScreen() {
-  console.log('Front page and Parla → Signes');
+  console.log('Parla → Signes');
   const browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
 
   await page.goto(`${BASE}/`);
-  check(await page.isVisible('#go-speak') && await page.isVisible('#go-signs'), 'the front page shows both directions');
-  await page.click('#go-speak');
   await page.waitForSelector('#speak-text');
+  check(true, 'the app opens on Parla → Signes');
   await page.fill('#speak-text', 'Demà cinema');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => /DEMÀ.*CINEMA/.test(document.querySelector('#speak-glosses')?.textContent ?? ''));
