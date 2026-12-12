@@ -8,13 +8,13 @@ const brand = (name: string) => `${base}brand/${name}`;
 
 const STEPS = [
   { title: 'Escolta', text: 'Whisper d’AINA Kit transcriu l’àudio en català.' },
-  { title: 'Tradueix', text: 'ALIA ordena la frase en gloses, les etiquetes dels signes que farà l’avatar.' },
+  { title: 'Tradueix', text: 'ALIA passa la frase a gloses. Una glosa és el nom d’un signe, en majúscules; van en l’ordre de la LSC, que no és el del català: «On és l’hospital?» es fa HOSPITAL ON.' },
   { title: 'Interpreta', text: 'L’intèrpret virtual encadena signes del diccionari de LSC i lletreja els noms que hi falten.' },
 ];
 
 // Results measured on the development setup, using a suite of 42 phrases for dictionary coverage.
 const FIGURES = [
-  { value: '2,7 s', text: 'Del final de la frase al primer signe en una prova de veu.' },
+  { value: '0,27 s', text: 'Del final de la frase al primer signe en una prova de veu.' },
   { value: '91 %', text: 'Gloses trobades al diccionari en 42 frases de prova.' },
 ];
 
@@ -123,6 +123,7 @@ function mountMethodSection(demo: boolean): HTMLElement {
     ...Array.from({ length: 18 }, (_, i) => el('i', { style: `--i:${i}` })));
   const words = el('div', { class: 'step-visual words', 'aria-hidden': 'true' },
     el('span', { class: 'words-said' }, '«On és l’hospital?»'),
+    el('span', { class: 'words-arrow' }),
     el('span', { class: 'words-glosses' }, el('b', {}, 'HOSPITAL'), el('b', {}, 'ON')),
   );
   const signer = el('div', { class: 'step-visual signer', 'aria-hidden': 'true' },
@@ -132,7 +133,7 @@ function mountMethodSection(demo: boolean): HTMLElement {
     el('div', { class: 'inner' },
       el('div', { class: 'method-head' },
         el('h2', {}, 'De la veu a la interpretació'),
-        el('p', { class: 'lead' }, 'Tres passos, en menys de tres segons.'),
+        el('p', { class: 'lead' }, 'Tres passos, de la veu al signe.'),
       ),
       el('ol', { class: 'flow' }, ...STEPS.map((step, i) => el('li', { class: 'flow-step' },
         visuals[i],
@@ -144,6 +145,42 @@ function mountMethodSection(demo: boolean): HTMLElement {
         ...FIGURES.map((figure) => el('div', { class: 'proof-figure' }, el('strong', {}, figure.value), el('span', {}, figure.text))),
         demo ? el('a', { class: 'dashboard-link', href: `${base}tauler.html` }, 'Consulta el tauler de la demostració') : null,
       ),
+    ),
+  );
+}
+
+/** The three AINA Kit models signifiCAT calls, in the same cards as Com funciona. */
+function mountAinaSection(): HTMLElement {
+  const listen = el('div', { class: 'step-visual kit-listen', 'aria-hidden': 'true' },
+    el('div', { class: 'wave small' }, ...Array.from({ length: 12 }, (_, i) => el('i', { style: `--i:${i}` }))),
+    el('span', { class: 'kit-text' }, 'Tinc mal de cap'),
+  );
+  const translate = el('div', { class: 'step-visual kit-both', 'aria-hidden': 'true' },
+    el('span', { class: 'kit-text' }, 'Tinc mal de cap'),
+    el('span', { class: 'kit-swap' }, '⇅'),
+    el('span', { class: 'words-glosses' }, el('b', {}, 'JO'), el('b', {}, 'MAL DE CAP')),
+  );
+  const voice = el('div', { class: 'step-visual kit-voice', 'aria-hidden': 'true' },
+    el('span', { class: 'kit-text' }, 'Bon dia'),
+    el('span', { class: 'kit-speaker' }, el('i'), el('i'), el('i')),
+  );
+  const models = [
+    { visual: listen, model: 'Whisper Large v3 · català', title: 'De la veu al text', text: 'Escolta l’àudio del vídeo o el micròfon i en treu la frase en català.' },
+    { visual: translate, model: 'ALIA-40B', title: 'Entre el català i les gloses', text: 'Tradueix en tots dos sentits: del català als signes, i dels signes que llegeix la càmera al català.' },
+    { visual: voice, model: 'Matxa', title: 'Del text a la veu', text: 'Diu en veu alta, en català, el que l’altra persona ha signat.' },
+  ];
+  return el('section', { class: 'band method kit', id: 'aina-kit' },
+    el('div', { class: 'inner' },
+      el('div', { class: 'method-head' },
+        el('h2', {}, 'Fet amb AINA Kit'),
+        el('p', { class: 'lead' }, 'Tres models en català, a través de l’API de l’AINA Hack. La clau no surt mai del servidor.'),
+      ),
+      el('ol', { class: 'flow' }, ...models.map((m) => el('li', { class: 'flow-step' },
+        m.visual,
+        el('span', { class: 'flow-index' }, m.model),
+        el('h3', {}, m.title),
+        el('p', {}, m.text),
+      ))),
     ),
   );
 }
@@ -212,6 +249,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   root.replaceChildren(el('main', { class: 'landing' },
     ...(demo ? [chrome, translator] : [translator, chrome]),
     mountMethodSection(demo),
+    mountAinaSection(),
     el('div', { class: 'band more-band' },
       el('div', { class: 'inner' },
         mountMobileSection(),

@@ -2392,3 +2392,24 @@ html[data-app] .live-heard { min-height: 1.5em; }
   filter: none;
 }
 .landing .person-initial { width: 88px; height: 88px; font-size: 22px; }
+
+/* --- Tradueix: an arrow from the sentence to its glosses. --- */
+.words-arrow { width: 1.5px; height: 14px; background: var(--muted); position: relative; }
+.words-arrow::after { content: ''; position: absolute; left: -3.5px; bottom: 0; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); }
+.words { gap: 8px; }
+
+/* --- AINA Kit: the same cards, no arrows between them (three models, not a sequence). --- */
+.landing .kit { border-top: 1px solid var(--line); }
+.kit .flow-step:not(:last-child)::after { content: none; }
+.kit .flow-index { text-transform: none; letter-spacing: 0.01em; color: var(--text); font-size: 13px; }
+.kit-listen, .kit-both, .kit-voice { display: grid; gap: 10px; justify-items: center; align-content: center; }
+.kit-text { padding: 6px 12px; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-size: 15px; font-weight: 500; }
+.wave.small i { width: 4px; height: calc(10px + 26px * (0.5 + 0.5 * sin(var(--i) * 1.1))); }
+.kit-swap { color: var(--muted); font-size: 18px; line-height: 1; }
+.kit-voice { grid-auto-flow: column; gap: 14px; }
+.kit-speaker { display: flex; gap: 5px; align-items: center; }
+.kit-speaker i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--text); animation: kit-ping 1.6s ease-in-out infinite; }
+.kit-speaker i:nth-child(2) { width: 16px; height: 16px; animation-delay: 160ms; }
+.kit-speaker i:nth-child(3) { width: 22px; height: 22px; animation-delay: 320ms; }
+@keyframes kit-ping { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .kit-speaker i { animation: none; } }
