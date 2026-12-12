@@ -50,18 +50,22 @@ amb accents (`BÉ`) a `label`; el contracte no canvia.
 
 Entrenat amb les tres parts del Corpus (10.399 preses) i els 181 exemples de diccionari (`isolated`, només per entrenar).
 
+A la [demo web](https://signifi.cat/#/demo), tria **Signes → Parla** per provar el reconeixedor amb la càmera o amb
+un vídeo de mostra. El reconeixement es fa al navegador i, si hi ha dubtes, la conversa et demana que confirmis els
+signes abans de llegir la frase en veu alta.
+
+### Avaluació del reconeixement
+
 | Vocabulari | Encert | Entre els 5 primers | Com s'ha mesurat |
 | --- | --- | --- | --- |
 | Tots els signes (254) | 35 % | 59 % | deixant fora els signants de la prova |
 | Els 100 més freqüents | 44 % | 69 % | ídem |
 | Els 60 més freqüents | 50 % | 74 % | ídem |
 | Els 30 més freqüents | 56 % | 81 % | ídem |
-| **Demo, 49 signes** (el model desat) | **65 %** | **88 %** | ídem; el vocabulari s'ha triat mirant quins signes s'encerten, o sigui que la xifra és optimista |
 | Demo, signes de diccionari | 50 % | 76 % | entrenat només amb el Corpus, provat amb 46 exemples de diccionari: el que més s'assembla a signar davant la càmera |
 
-El model de demo respon amb seguretat (llindar 0,85) un terç de les vegades i llavors encerta el 95 %; la resta
-arriba a la Conversa amb confiança baixa i la Conversa pregunta «Ho he entès bé?». No té classe de rebuig: un
-moviment que no és cap signe del vocabulari surt com el signe que més s'hi assembla.
+Els moviments fora del vocabulari es poden confondre amb el signe més semblant. L'entrenament genera els informes
+detallats `report.md` i `report.json` dins d'`assets/model/`.
 
 Què ha fet pujar l'encert (254 signes, sense la part 0): 29 % el model anterior; 34 % descrivint la mà per angles,
 distàncies entre dits i orientació del palmell en comptes dels 21 punts, més la posició respecte del nas i la boca,

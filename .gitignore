@@ -1,5 +1,7 @@
 # Recorded landmarks and trained artefacts stay local until the team decides how to publish them
 data/
+assets/model/report.md
+assets/model/report.json
 
 # Secrets
 .env
