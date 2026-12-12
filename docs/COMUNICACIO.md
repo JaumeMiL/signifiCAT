@@ -269,7 +269,7 @@ Comprovat en aquest Mac amb Claude Code 2.1.337, en una carpeta de prova amb dos
 python3 tools/test_canal.py
 ```
 
-42 proves, sense xarxa (el «remot» és una carpeta; el dimoni es prova contra un servidor git HTTP local): lliurament i lectura única, carrils que escriuen alhora sense conflicte, ordre amb rellotges desquadrats, justificants de lectura, peticions obertes, `wait`, cua sense xarxa, segon remot, tasques (inclosa la cursa entre dos carrils), dos carrils en un mateix repositori, i que el dimoni fa passar-ho tot per dues connexions que no es tornen a obrir. També el hook: silenci sense novetats, lliurament únic sense xarxa, canvi de pla al davant, límit de mida, una sola sessió enllaçada, subagents, worktrees, carpetes sense canal, el repartiment entre `wait` i el hook, el hook `Stop`, dos processos del mateix clon que pugen alhora, i que el dimoni baixa els missatges sense `wait`.
+41 proves, sense xarxa (el «remot» és una carpeta; el dimoni es prova contra un servidor git HTTP local): lliurament i lectura única, carrils que escriuen alhora sense conflicte, ordre amb rellotges desquadrats, justificants de lectura, peticions obertes, `wait`, cua sense xarxa, segon remot, tasques (inclosa la cursa entre dos carrils), dos carrils en un mateix repositori, i que el dimoni fa passar-ho tot per dues connexions que no es tornen a obrir. També el hook: silenci sense novetats, lliurament únic sense xarxa, canvi de pla al davant, límit de mida, una sola sessió enllaçada, subagents, worktrees, carpetes sense canal, el repartiment entre `wait` i el hook, el hook `Stop`, dos processos del mateix clon que pugen alhora, i que el dimoni baixa els missatges sense `wait`.
 
 ```bash
 python3 tools/canal_trial.py
