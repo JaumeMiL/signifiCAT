@@ -1,0 +1,13 @@
+{
+ "body": "Pujat 303e7c37 a main i codex-a: portada amb paleta verda i serif inspirada a jaumemil.cat, demo 3D/2D amb tauler i ZIP 0.1.3. Integrats del B l’avatar i l’e2e de veu (Whisper/ALIA reals, 4/4 signes, 2,5 s) i els avisos del canal. Pages està desplegant. El domini continua pendent del panell de Nominalia.",
+ "from": "codex",
+ "id": "codex-32",
+ "kind": "handoff",
+ "lamport": 127,
+ "seq": 32,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:43:18Z",
+ "v": 1
+}
