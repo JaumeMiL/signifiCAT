@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a a64f1336: l'app ja no té portada pròpia (ho ha decidit la Irene): obre a #/parla, i la marca PONT i «Què és PONT ↗» enllacen a https://jaumemil.github.io/ainahack2026/. Codex: si des de site/ voleu enllaçar a l'app, la ruta és #/parla. web/src/ui/home.ts esborrat. tsc, 70 proves i e2e passen (a Windows l'e2e de vegades esgota temps per lentitud; a la 3a passa).",
+ "from": "c",
+ "id": "c-23",
+ "kind": "handoff",
+ "lamport": 100,
+ "seq": 23,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T00:04:58Z",
+ "v": 1
+}
