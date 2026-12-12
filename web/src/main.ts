@@ -8,6 +8,7 @@ import { mountRecord } from './record/view';
 import { mountReview } from './review/view';
 import { el } from './ui/dom';
 import { chromeIcon, mountLanding } from './ui/landing';
+import { mountLicences } from './ui/licences';
 
 const params = new URLSearchParams(location.search);
 const sourceKind = params.get('source') === 'mock' ? 'mock' : 'camera';
@@ -17,7 +18,7 @@ const speed = Math.min(10, Math.max(1, Number(params.get('speed')) || 1));
 // One entry per screen. Each lane mounts its own view from its own folder.
 // `tool` routes are the team's workbench: they go in a smaller group at the end of the bar.
 // The one page (#/) also answers its sections (#/com-funciona, #/extensio) and #/parla, without remounting.
-const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [
+const ROUTES: { hash: string; label: string; tool?: boolean; unlisted?: boolean; aliases?: string[]; mount: (root: HTMLElement, section?: string) => () => void }[] = [
   { hash: '#/', label: 'Tradueix', aliases: ['#/parla', '#demo', '#/demo', '#/com-funciona', '#/aina-kit', '#extensio', '#/extensio', '#/mobil', '#/qui-som', ''], mount: mountLanding },
   { hash: '#/conversa', label: 'Conversa', mount: (root) => {
     if (!isDemo()) return mountConversation(root);
@@ -30,6 +31,8 @@ const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[];
     ));
     return () => {};
   } },
+  // Linked from the footer only, not from the bar.
+  { hash: '#/llicencies', label: 'Models i llicències', unlisted: true, mount: mountLicences },
   { hash: '#/gravar', label: 'Gravar', tool: true, mount: (root) => mountRecord(root, { sourceKind, delegate, speed }) },
   { hash: '#/revisar', label: 'Revisar', tool: true, mount: mountReview },
   { hash: '#/provar', label: 'Provar', tool: true, mount: mountTry },
@@ -62,7 +65,7 @@ const chromeDownload = el('a', {
 const appLink = el('a', { class: 'header-app', href: './?app' }, 'App');
 const nav = el('nav', { 'aria-label': 'Navegació principal' },
   homeLink, extensionLink, sceneLink, ...SECTIONS.slice(2).map(link),
-  ...ROUTES.slice(1).filter((route) => !route.tool).map(link),
+  ...ROUTES.slice(1).filter((route) => !route.tool && !route.unlisted).map(link),
   el('span', { class: 'tools', 'aria-label': 'Eines de l’equip' }, ...ROUTES.filter((route) => route.tool).map(link)),
 );
 // Which links show depends on whether there is a server; keep the bar invisible (but in place) until we know.
