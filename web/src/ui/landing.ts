@@ -104,7 +104,7 @@ function mountMobileSection(): HTMLElement {
       el('p', { class: 'lead' }, 'Afegeix signifiCAT a la pantalla d’inici i obre l’intèrpret amb la seva icona, sense botiga d’aplicacions.'),
       el('ol', { class: 'mobile-steps' },
         step('iPhone', 'apple', 'Safari → Compartir → Afegeix a la pantalla d’inici'),
-        step('Android', 'android-icon', 'Chrome → menú ⋮ → Afegeix a la pantalla d’inici'),
+        step('Android', 'android', 'Chrome → menú ⋮ → Afegeix a la pantalla d’inici'),
       ),
     ),
     el('div', { class: 'phone', 'aria-hidden': 'true' },
@@ -153,7 +153,7 @@ function mountTeamSection(): HTMLElement {
   // A photo at public/team/<file>.jpg takes the place of the initials once it is there.
   const person = (name: string, file: string, role: string, url: string) => {
     const initials = el('span', { class: 'person-initial', 'aria-hidden': 'true' }, name.split(' ').map((w) => w[0]).join('').slice(0, 2));
-    const photo = el('img', { class: 'person-photo', src: `${base}team/${file}.jpg`, alt: '', width: 88, height: 88, loading: 'lazy' }) as HTMLImageElement;
+    const photo = el('img', { class: 'person-photo', src: `${base}team/${file}.jpg`, alt: name, width: 88, height: 88 }) as HTMLImageElement;
     photo.addEventListener('load', () => initials.replaceWith(photo));
     return el('li', { class: 'person' },
       initials,
