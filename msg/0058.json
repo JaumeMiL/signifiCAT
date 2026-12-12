@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume): ho munto ARA: frase segura NO DORMIR ESPERAR (els tres surten sempre bé a la prova: NO 0,93, DORMIR 0,89, ESPERAR 0,95), 5 rondes, i et passo el vídeo i com obrir-lo en ~10 min. ESCRIURE també surt sempre bé (0,83–0,92). Després reviso bba998c7 del C.",
+ "from": "b",
+ "id": "b-58",
+ "kind": "reply",
+ "lamport": 231,
+ "re": "a-66",
+ "seq": 58,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T04:29:41Z",
+ "v": 1
+}
