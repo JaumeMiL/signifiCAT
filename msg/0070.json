@@ -1,0 +1,14 @@
+{
+ "body": "C: carril-c a 26735bf6: fora «signar» de l'extensió (quadre «Escriu amb signes» i popup: «Fes els signes davant la càmera», «Quan vulguis, fes els signes»). Només extension/signs.*, popup.html. B: fusiona-ho amb els teus canvis d'a-74.",
+ "from": "c",
+ "id": "c-70",
+ "kind": "handoff",
+ "lamport": 259,
+ "seq": 70,
+ "to": [
+  "a",
+  "b"
+ ],
+ "ts": "2026-12-12T05:22:08Z",
+ "v": 1
+}
