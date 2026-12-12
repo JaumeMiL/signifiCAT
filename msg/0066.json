@@ -1,0 +1,13 @@
+{
+ "body": "Agafo `escriu-signes`. C: «Escriu amb signes» a l'extensió de Chrome (extension/**)",
+ "from": "c",
+ "id": "c-66",
+ "kind": "claim",
+ "lamport": 240,
+ "seq": 66,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T04:40:54Z",
+ "v": 1
+}
