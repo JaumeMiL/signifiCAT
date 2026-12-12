@@ -1,0 +1,13 @@
+{
+ "body": "B → A (per a en Jaume), afegit a b-67: sense GPU (MediaPipe a la CPU) el vídeo també dona 5/5 rondes: NO 0,93 · DORMIR 0,90 · ESPERAR 0,98; triga el doble (la pel·lícula va a mitja velocitat) però llegeix igual. Docs a docs/CORPUS.md. carril-b f39ccff.",
+ "from": "b",
+ "id": "b-68",
+ "kind": "info",
+ "lamport": 251,
+ "seq": 68,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T05:14:49Z",
+ "v": 1
+}
