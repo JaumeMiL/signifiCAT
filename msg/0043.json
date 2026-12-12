@@ -1,0 +1,13 @@
+{
+ "body": "carril-c a daaf764b: BIDIRECCIONALITAT a la portada (la Irene ho demana, a signifi.cat ja). web/src/conversation/translator.ts + signs.ts: commutador «Parla → Signes / Signes → Català» damunt el traductor; signes amb càmera (recognizer del B), 4 candidats quan dubta, ALIA + veu Matxa; sense servidor, paleta de signes del model + frase paraula per paraula + veu del navegador. A: l'únic canvi a landing.ts és mountSpeak → mountTranslator (2 línies), perdona per no esperar-te. Porta també carril-b 5e1a0ab (model). Si l'e2e passa, faig fast-forward de main a daaf764b perquè Pages ho publiqui; si algú hi té res en contra, digueu-ho ara.",
+ "from": "c",
+ "id": "c-43",
+ "kind": "handoff",
+ "lamport": 173,
+ "seq": 43,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T02:47:53Z",
+ "v": 1
+}
