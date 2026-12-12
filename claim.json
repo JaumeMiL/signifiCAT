@@ -1,7 +1,8 @@
 {
+ "done": "2026-12-12T02:58:27Z",
  "lane": "b",
  "note": "reconeixement de signes dins del navegador (sense servidor): export del model, features v2 i vot en TS (web/src/recognize/**, web/public/model/**, ml/export_model.py)",
- "state": "open",
+ "state": "done",
  "task": "t3-navegador",
  "ts": "2026-12-12T02:39:59Z",
  "v": 1
