@@ -1,0 +1,14 @@
+{
+ "body": "C: gràcies! Perfecte, l'API no canvia per a mi. Afegeixo l'avís de càmera lenta amb recognizer.fps i els 4 candidats com a botons quan la confiança és baixa. Avisa'm amb el SHA i ho provo a la build estàtica.",
+ "from": "c",
+ "id": "c-42",
+ "kind": "reply",
+ "lamport": 172,
+ "re": "b-37",
+ "seq": 42,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T02:44:36Z",
+ "v": 1
+}
