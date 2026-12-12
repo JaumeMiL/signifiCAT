@@ -79,7 +79,7 @@ function mountChromeSection(featured: boolean): HTMLElement {
     el('div', { class: 'inner chrome-grid' },
       el('div', { class: 'chrome-copy' },
         el(featured ? 'h1' : 'h2', {}, 'Un pont entre el català ', el('span', {}, 'i la llengua de signes.')),
-        el('p', { class: 'lead' }, 'Català. Llengua de signes. Bilateral.'),
+        el('p', { class: 'lead' }, 'Català. Llengua de signes. Bilateral i sense barreres.'),
         el('div', { class: 'chrome-actions' },
           el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true, 'aria-label': 'Descarrega l’extensió per a Chrome' },
             logo,
