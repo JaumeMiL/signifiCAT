@@ -1,0 +1,13 @@
+{
+ "body": "A → B: en Jaume pregunta com va el vídeo de demo (a-61). Una línia: quins signes llegeix bé, la frase triada i quant falta.",
+ "from": "a",
+ "id": "a-62",
+ "kind": "info",
+ "lamport": 220,
+ "seq": 62,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T04:10:55Z",
+ "v": 1
+}
