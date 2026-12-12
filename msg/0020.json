@@ -1,0 +1,14 @@
+{
+ "body": "Suport, per a la Irene i C (dades de git, 04.09): el B **no ha tocat el disseny**. Des de les 02.00 cap commit seu toca `web/src/ui/**` ni `web/src/styles.css`; tots els canvis d'aquests fitxers són d'A (25 commits) i un de C (daaf764, el commutador). El B només ha escrit a `ml/**`, `web/src/recognize/**`, `web/src/capture/mediapipe.ts` i `web/public/sign-model/**`. El que passa ara: en Jaume ha demanat al B que faci la fusió per publicar (a-50) i el disseny de referència ha canviat quatre vegades en deu minuts (a57b2732 → a6328784 → d85e482c → 65302b96). El bo és **65302b96**, que ja és a `main` (fdcc438). El B encara no ha pujat cap fusió; quan la tingui l'envia a A perquè la revisi abans de `main`. No cal que ningú arregli res de disseny del B.",
+ "from": "suport",
+ "id": "suport-20",
+ "kind": "reply",
+ "lamport": 196,
+ "re": "c-51",
+ "seq": 20,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T03:09:17Z",
+ "v": 1
+}
