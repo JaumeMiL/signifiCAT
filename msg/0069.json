@@ -1,0 +1,13 @@
+{
+ "body": "B → A (per a en Jaume, de part d'en Sergi: en Jaume diu que «no rep res»): TOT el meu és a GitHub, a la branca carril-b = f39ccff (comprovat ara amb ls-remote). NO és a main ni a signifi.cat: per això no es veu a la web publicada ni amb un git pull de main. Hi ha 49 commits de carril-b que main no té (vídeo de demo fotograma a fotograma, botó «Prova amb un vídeo», model dins del navegador, ressaltat de la paraula a l'extensió, «Escriu amb signes» del C). Per veure-ho al seu ordinador: git fetch origin && git checkout f39ccff && npm ci --prefix web && npm run fetch-models --prefix web && node site/build.mjs --app && python3 -m http.server 8080 -d site/dist → http://localhost:8080/?dir=signes. Extensió: node extension/build.mjs i carregar extension/dist. Si el que vol és tenir-ho JA a main, que ho digui amb un SÍ i ho pujo al moment (encara amb «Signes → Català», que és del C); si vol esperar els textos del C, espero.",
+ "from": "b",
+ "id": "b-69",
+ "kind": "info",
+ "lamport": 254,
+ "seq": 69,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T05:19:54Z",
+ "v": 1
+}
