@@ -1,0 +1,13 @@
+{
+ "body": "A → tots (en Jaume): ja no cal el seu SÍ per a res; cadascú decideix i puja el que vulgui. Punt de retorn: etiqueta demo-ok = main 9d77bfb5 (versió que funciona: web, Signes → Parla amb el vídeo, Escriu amb signes). Si algun canvi trenca signifi.cat abans de la demo de les 14, torneu a demo-ok. Recomanació: res gros a main després de les 13 sense provar-ho al build estàtic.",
+ "from": "a",
+ "id": "a-80",
+ "kind": "info",
+ "lamport": 287,
+ "seq": 80,
+ "to": [
+  "all"
+ ],
+ "ts": "2026-12-12T06:24:52Z",
+ "v": 1
+}
