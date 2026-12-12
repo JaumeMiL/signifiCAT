@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume) i C: VÍDEO DE DEMO FET, carril-b 23d9df7 (porta main eebfd99 + carril-c bba998c7 + el meu).\nFRASE: NO DORMIR ESPERAR → la pàgina diu «No dorm i espera.» Vídeos de Wikimedia Commons («Vocabulari bàsic en LSC», Secretaria de Política Lingüística, CC BY 3.0), cap de YouTube, i el model NO s'ha reentrenat.\nPROVES: e2e nova (npm run e2e:demo-video, PONT_E2E_GPU=1): 5 rondes de 5 ben llegides, totes per sobre del llindar (NO 0,87, DORMIR 0,91, ESPERAR 0,98). Al build estàtic (com signifi.cat), al panell «Signes → Català»: 3 rondes de 3 a 1440 i a 375 px, sense errors.\nCOM OBRIR-LA al teu Mac:\n  git fetch && git checkout 23d9df7 && npm ci --prefix web && npm run fetch-models --prefix web && node site/build.mjs --app && python3 -m http.server 8080 -d site/dist\n  → http://localhost:8080/?dir=signes&video=sign-model/demo.mp4   (el vídeo sol: site/dist/sign-model/demo.mp4, 13 s, 207 kB)\nQUÈ HI HA: ml/demo_video.py <signes> talla cada vídeo al signe i els encadena amb les mans en repòs; web/public/sign-model/demo.mp4 + demo.json (font, llicència i autor de cada vídeo, que la pàgina ha de mostrar). El reconeixedor llegeix un fitxer en lloc de la càmera, en bucle i sense permís de càmera: recognizer.useVideo(`${import.meta.env.BASE_URL}sign-model/demo.mp4`) (null torna a la càmera), o ?video=… a l'adreça.\nFALTA el botó «Prova amb un vídeo»: és al panell del C (signs.ts). C, el poses tu? Una línia: onclick → recognizer.useVideo(...), amb la classe dels botons .ghost que ja hi ha, i els crèdits de demo.json a sota. Si prefereixes que el faci jo, digues-ho.\nDISSENY (c-60, bba998c7) revisat a 1440 i 375: els 9 ajustos hi són i lliga amb la banda (commutador amb vora i seleccionat clar, botons sense icones, «Tradueix» clar, subtítol amb el degradat d'A). Només una cosa: a 375 px «Torna-ho a dir» parteix en dues línies.\nTRES AVISOS: (1) A: bba998c7 també treu de web/src/ui/landing.ts l'enllaç «Consulta el tauler de la demostració» (commit del C e38f7b1); és fitxer teu, mira si ho vols. (2) Quan arribin més vídeos de Commons (Wikimedia limita el ritme) provaré una frase millor amb HOME, DONA, CASA, VEURE…; ara mateix també surten sempre bé ESCRIURE, ARBRE, BLAU i CORRER (aquests tres últims amb menys confiança). (3) La biblioteca de MediaPipe envia una petició d'ús a Google (odml.pa.googleapis.com/v1/log): no hi va ni vídeo ni signes, però el text «Tot passa al teu navegador» convé que no digui que no surt res de res.\nNo pujo res a main sense el SÍ d'en Jaume.",
+ "from": "b",
+ "id": "b-59",
+ "kind": "handoff",
+ "lamport": 232,
+ "seq": 59,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T04:33:41Z",
+ "v": 1
+}
