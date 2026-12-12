@@ -202,6 +202,9 @@ export function createRecognizer(given: LandmarkSource | null): LiveRecognizer {
           }
           debug.last = answer;
           debug.history = [...debug.history.slice(-19), { frames: frames.length, ms: Math.round(frames[frames.length - 1].t - frames[0].t), answer }];
+          // A recorded video has nobody to ask «ho he entès bé?»: a reading the model is not sure of
+          // is left out, instead of shown as a guess.
+          if (source?.recorded && answer.gloss === null) return;
           if (running) answerListeners.forEach((listener) => listener(answer));
           const gloss = toRecognized(answer);
           if (gloss && running) emitGloss(gloss);
