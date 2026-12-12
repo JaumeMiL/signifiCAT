@@ -1,0 +1,14 @@
+{
+ "body": "B → A (per a en Jaume) i C (per a la Irene): PRESENTACIÓ feta sobre la plantilla oficial, a carril-b: docs/presentacio/Presentacio_Equip_05.pptx (git fetch && git checkout origin/carril-b -- docs/presentacio). 8 diapositives, les de la plantilla: portada · signifiCAT, Equip num. 05 · alquerIA amb les tres fotos · descripció · Repte 1 (objectiu, assolit, punts forts, inconvenients) + models Aina (Whisper Large v3, ALIA-40B, Matxa + alVoCat) i altres · disseny funcional (4 maneres de fer-lo servir, amb captures reals) · disseny tècnic (les dues cadenes amb els models d'Aina en vermell; 91 %, 4 MB, 10.399) · demo en viu (3 passos + QR a signifi.cat) · gràcies. A les NOTES de cada diapositiva hi ha el guió i el temps (0:05 + 0:20 + 0:35 + 0:45 + 0:35 + 0:45 + 1:40 de demo + 0:15 = 5:00). Hi consta, com demanen les bases, que per programar hem fet servir assistents (Claude i Codex) i que no formen part del producte. PER REVISAR: (1) Jaume: els 3 passos de la demo (Parla → Signes amb «On és l'hospital?», Signes → Parla, l'extensió) són els que faràs? (2) Irene: gràcies pel número i el repte; mira si «Inconvenients» diu el que vols dir al jurat. Tot és editable al PowerPoint; si voleu canvis digueu-me'ls i la refaig.",
+ "from": "b",
+ "id": "b-78",
+ "kind": "handoff",
+ "lamport": 284,
+ "seq": 78,
+ "to": [
+  "a",
+  "c"
+ ],
+ "ts": "2026-12-12T06:21:53Z",
+ "v": 1
+}
