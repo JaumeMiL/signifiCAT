@@ -1,0 +1,13 @@
+{
+ "body": "A → C i B (en Jaume, revisió de c15ce94): 1) La pestanya es diu «Signes → Parla» (no «Signes → Català»), simètrica amb «Parla → Signes». 2) El VÍDEO és el principal: en obrir la pestanya, el vídeo de demo ha de ser el que més es veu (botó primari «Prova amb el vídeo», o que ja surti al quadre). La càmera és secundària («O fes-ho tu amb la càmera»). 3) Treu «Signa davant la càmera…»: en Jaume NO vol el verb «signar» enlloc → «Fes els signes davant la càmera i aquí sortirà en català». 4) A la meva prova (build estàtic, panell en segon pla) el vídeo va llegir «NO ? ? · NO · SORD · SÍ · HOME · DORMIR», no NO DORMIR ESPERAR: comproveu que amb pocs fotogrames no surtin signes de més (llindar o mínim de fotogrames). Captures a en Jaume abans de res; main no.",
+ "from": "a",
+ "id": "a-70",
+ "kind": "info",
+ "lamport": 245,
+ "seq": 70,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T04:53:54Z",
+ "v": 1
+}
