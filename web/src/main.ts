@@ -38,9 +38,9 @@ const ROUTES: { hash: string; label: string; tool?: boolean; aliases?: string[];
 ];
 const SECTIONS = [
   { hash: '#/extensio', label: 'Extensió' },
-  { hash: '#/demo', label: 'Escena' },
-  { hash: '#/mobil', label: 'Mòbil' },
+  { hash: '#/demo', label: 'Prova-ho' },
   { hash: '#/com-funciona', label: 'Com funciona' },
+  { hash: '#/mobil', label: 'Mòbil' },
 ];
 const home = ROUTES[0];
 

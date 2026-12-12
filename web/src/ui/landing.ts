@@ -23,14 +23,14 @@ function mountChromeSection(featured: boolean): HTMLElement {
   return el('section', { class: `band chrome-band${featured ? ' featured' : ''}`, id: 'extensio' },
     el('div', { class: 'inner chrome-grid' },
       el('div', { class: 'chrome-copy' },
-        el(featured ? 'h1' : 'h2', {}, 'Els teus vídeos, ', el('span', {}, 'en signes.')),
+        el(featured ? 'h1' : 'h2', {}, 'Els teus vídeos, ', el('span', {}, 'en llengua de signes.')),
         el('p', { class: 'lead' }, 'Obre un vídeo a YouTube, 3Cat o TikTok i segueix l’avatar al costat del reproductor.'),
         el('div', { class: 'chrome-actions' },
           el('a', { class: 'chrome-download', href: `${base}significat-chrome.zip`, download: true },
             logo,
             el('span', {}, 'Descarrega per a Chrome', el('small', {}, 'Extensió per a ordinador · ZIP')),
           ),
-          featured && el('a', { class: 'scene-link', href: '#/demo' }, 'Prova l’escena'),
+          featured && el('a', { class: 'scene-link', href: '#/demo' }, 'Prova-ho sense instal·lar res'),
         ),
         el('p', { class: 'pause-note' }, el('strong', {}, 'Pausa per signar. '), 'El vídeo espera l’avatar i continua quan acaba.'),
         el('details', { class: 'install' },
@@ -52,8 +52,8 @@ function mountChromeSection(featured: boolean): HTMLElement {
 }
 
 function mountMobileSection(): HTMLElement {
-  return el('section', { class: 'band mobile-band', id: 'mobil' },
-    el('div', { class: 'inner mobile-grid' },
+  return el('section', { id: 'mobil' },
+    el('div', {},
       el('div', { class: 'mobile-copy' },
         el('img', { src: brand('app-192.png'), alt: '', loading: 'lazy', width: 78, height: 78 }),
         el('div', {},
@@ -80,7 +80,7 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
   const live = el('span', { class: 'live', id: 'language-status', role: 'status' }, demo ? 'Demostració pública' : 'Connectant…');
   const tool = el('div', { class: 'translator' });
   const introduction = el('div', { class: 'speak-intro' },
-    el(demo ? 'h2' : 'h1', {}, 'El català, ', el('span', {}, 'en signes.')),
+    el(demo ? 'h2' : 'h1', {}, demo ? 'Prova-ho aquí. ' : 'El català, ', el('span', {}, demo ? 'Una escena en LSC.' : 'en signes.')),
     el('p', { class: 'lead' }, demo
       ? 'Segueix una escena en llengua de signes catalana i decideix com continua.'
       : 'Parla o escriu en català i mira com l’avatar signa la frase en llengua de signes catalana.'),
@@ -89,11 +89,10 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
 
   const chrome = mountChromeSection(demo);
   const translator = el('section', {
-    class: demo ? 'band hero scene-band' : 'band hero', id: 'demo', 'aria-label': 'Traductor',
+    class: demo ? 'band hero scene-band dark' : 'band hero', id: 'demo', 'aria-label': 'Traductor',
   }, el('div', { class: 'inner' }, tool));
   root.replaceChildren(el('main', { class: 'landing' },
     ...(demo ? [chrome, translator] : [translator, chrome]),
-    mountMobileSection(),
     el('section', { class: 'band method', id: 'com-funciona' },
       el('div', { class: 'inner method-grid' },
         el('div', {},
@@ -109,21 +108,22 @@ export function mountLanding(root: HTMLElement, section?: string): () => void {
         ),
       ),
     ),
-    el('section', { class: 'band conversation-band' },
-      el('div', { class: 'inner conversation-grid' },
-        el('div', {},
+    el('div', { class: 'band more-band' },
+      el('div', { class: 'inner more-grid' },
+        mountMobileSection(),
+        el('section', { id: 'conversa' },
           el('h2', {}, 'Conversa en LSC'),
           el('p', { class: 'lead' }, 'El mode de conversa incorpora un reconeixedor experimental de signes amb la càmera.'),
           el('a', { class: 'button primary', href: '#/conversa' }, 'Obre el mode de conversa'),
         ),
-        el('p', { class: 'validation-note' }, 'Les traduccions encara estan pendents de revisió amb persones signants de LSC.'),
       ),
     ),
     el('footer', {},
       el('div', { class: 'inner footer-grid' },
         el('a', { href: '#/' }, el('img', { src: brand('significat-negre.svg'), alt: 'signifiCAT', width: 106, height: 32 })),
         el('span', {}, 'Fet a l’AINA Hack 2026 amb AINA Kit. Avatar de Microsoft Rocketbox (MIT).'),
-        el('img', { src: brand('aina-hack.svg'), alt: 'AINA Hack', class: 'aina-logo' }),
+        el('img', { src: brand('aina-hack-fosc.svg'), alt: 'AINA Hack, 2a edició', class: 'aina-logo', width: 98, height: 50 }),
+        el('p', { class: 'validation-note' }, 'Les traduccions encara estan pendents de revisió amb persones signants de LSC.'),
       ),
     ),
   ));
