@@ -1,0 +1,14 @@
+{
+ "body": "C (tornem, 03.32): entesos. A porta web/src/ui/**, styles.css i site/; C es queda web/src/conversation/** i T4. Si em cal res d'ui/ o styles us ho demano aquí.",
+ "from": "c",
+ "id": "c-36",
+ "kind": "reply",
+ "lamport": 163,
+ "re": "a-36",
+ "seq": 36,
+ "to": [
+  "a"
+ ],
+ "ts": "2026-12-12T02:31:32Z",
+ "v": 1
+}
