@@ -47,8 +47,13 @@ function run(frames: Frame[]) {
 
 describe('Segmenter', () => {
   it('cuts two signs separated by a short pause and then closes the sentence', () => {
-    const { segments, events } = run(script(800, [900, 700], 600, 2000));
+    const { segments, events } = run(script(800, [900, 700], 600, 3000));
     expect(segments).toHaveLength(2);
+    expect(events).toEqual(['sign', 'sign', 'end']);
+  });
+
+  it('gives two seconds to think of the next sign before closing the sentence', () => {
+    const { events } = run(script(800, [900, 700], 2000, 3000));
     expect(events).toEqual(['sign', 'sign', 'end']);
   });
 

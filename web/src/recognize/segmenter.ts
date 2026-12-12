@@ -32,7 +32,8 @@ export const DEFAULT_SEGMENTER: SegmenterOptions = {
   enter: 0.4,
   exit: 0.3,
   restToCloseMs: 350,
-  restToEndUtteranceMs: 1500,
+  // Long enough to think of the next sign: at 1500 a sentence closed between two of its signs.
+  restToEndUtteranceMs: 2500,
   minSignMs: 300,
   maxSignMs: 4000,
   prerollMs: 400,
