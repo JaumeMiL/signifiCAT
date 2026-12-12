@@ -204,9 +204,9 @@ function mountTeamSection(): HTMLElement {
       el('h2', {}, 'Qui som'),
       el('p', { class: 'lead' }, 'Som alquerIA, un equip de tres. Hem fet signifiCAT a l’AINA Hack 2026.'),
       el('ul', { class: 'team' },
-        person('Sergi Adrover', 'adrover', 'Reconeixement de signes amb la càmera', 'https://www.linkedin.com/in/sergi-adrover/'),
-        person('Jaume Mora', 'mora', 'Intèrpret 3D, web i coordinació', 'https://www.linkedin.com/in/jaumemil'),
-        person('Irene Pumares', 'pumares', 'Del català als signes, amb ALIA i la veu', 'https://www.linkedin.com/in/irenepumares/'),
+        person('Sergi Adrover', 'adrover', 'Estudiant de Màster en Ciberseguretat', 'https://www.linkedin.com/in/sergi-adrover/'),
+        person('Jaume Mora', 'mora', 'Estudiant de Màster en Computer Vision', 'https://www.linkedin.com/in/jaumemil'),
+        person('Irene Pumares', 'pumares', 'Estudiant de Màster en Computer Vision', 'https://www.linkedin.com/in/irenepumares/'),
       ),
     ),
   );
