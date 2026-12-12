@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>signifiCAT · Demo</title>
+  <meta name="description" content="Vídeo de demostració de signifiCAT, l’intèrpret entre el català i la llengua de signes catalana." />
+  <meta name="theme-color" content="#1d1d21" />
+  <meta property="og:title" content="signifiCAT · Demo" />
+  <meta property="og:description" content="Un pont entre el català i la llengua de signes." />
+  <meta property="og:image" content="https://signifi.cat/demo/poster.jpg" />
+  <meta property="og:video" content="https://signifi.cat/demo/signifiCAT-demo.mp4" />
+  <link rel="icon" href="../brand/simbol.svg" type="image/svg+xml" />
+  <style>
+    @font-face { font-family: Manrope; src: url('../fonts/manrope.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+    :root { --stage: #1d1d21; --ink: #f6f5f1; --muted: #a3a3a8; --line: rgba(246,245,241,.14); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--stage); color: var(--ink); font-family: Manrope, system-ui, sans-serif; }
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 22px clamp(16px, 5vw, 64px); }
+    header img { height: 30px; display: block; }
+    header a.back { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; border: 1px solid var(--line); padding: 9px 16px; border-radius: 999px; }
+    header a.back:hover { background: rgba(246,245,241,.08); }
+    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 8px clamp(16px, 5vw, 64px) 48px; }
+    h1 { margin: 0; font-size: clamp(30px, 4.2vw, 54px); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; text-align: center; }
+    h1 span { color: var(--muted); }
+    video { width: min(1200px, 100%); aspect-ratio: 16 / 9; border-radius: 18px; background: #000; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+    p { margin: 0; color: var(--muted); font-size: 15px; text-align: center; }
+    p a { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../" aria-label="signifiCAT, inici"><img src="../brand/significat-blanc.svg" alt="signifiCAT" /></a>
+    <a class="back" href="../#/demo">Prova-ho</a>
+  </header>
+  <main>
+    <h1>Un pont entre el català <span>i la llengua de signes.</span></h1>
+    <video controls playsinline preload="metadata" poster="poster.jpg">
+      <source src="signifiCAT-demo.mp4" type="video/mp4" />
+    </video>
+    <p>Fet a l’AINA Hack 2026 amb AINA Kit · <a href="../">signifi.cat</a></p>
+  </main>
+</body>
+</html>
