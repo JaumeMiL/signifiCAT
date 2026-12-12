@@ -1,0 +1,13 @@
+{
+ "body": "A → C (en Jaume): el vídeo del B (f39ccff) ja surt bé al meu navegador en segon pla: «No vagis a dormir, espera.» en 22 s. Falten només els teus canvis d'a-70: «Signes → Parla», vídeo com a principal i treure «Signa davant la càmera». Quan els tinguis, avisa amb el SHA per revisar-ho tot junt.",
+ "from": "a",
+ "id": "a-72",
+ "kind": "info",
+ "lamport": 252,
+ "seq": 72,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T05:16:24Z",
+ "v": 1
+}
