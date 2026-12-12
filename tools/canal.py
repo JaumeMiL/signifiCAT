@@ -1215,16 +1215,54 @@ def hook_payload():
         return {}
 
 
-def hook_fast_path(args):
-    """True when the hook can leave at once: no lane here, or nothing has arrived since it last looked."""
+def hook_place(args):
+    """(state dir, lane) for the hook without building a Canal. (None, "") if unsure; lane "" if there is none."""
     state_dir = find_state_dir(args.repo)
     if state_dir is None or not os.path.isdir(state_dir):
-        return False
+        return None, ""
     lane = args.lane or os.environ.get("CANAL_LANE")
     if not lane:
         code, out, _ = run_git(args.repo, ["config", "--get", "canal.lane"])
         lane = out.decode("utf-8", "replace").strip() if code == 0 else ""
-    if not LANE_RE.match(lane or ""):
+    return state_dir, (lane if LANE_RE.match(lane or "") else "")
+
+
+def hook_session(state_dir, lane, payload):
+    """Returns (this session may receive the lane's messages, it has just been bound).
+
+    Claude Code runs a project's hooks in every session opened on that repository: side sessions,
+    worktrees, other chats. Only one of them is the lane: the one that ran `inbox --bind`. The bind
+    command prints a one-time word; the hook that runs right after it finds the word in that tool
+    call's output and so learns which session asked.
+    """
+    session = payload.get("session_id")
+    if not session:
+        return False, False
+    owner_path = os.path.join(state_dir, "hook-%s.session" % lane)
+    word_path = os.path.join(state_dir, "hook-%s.bind" % lane)
+    try:
+        with open(word_path, encoding="utf-8") as handle:
+            word = handle.read().strip()
+        if word and time.time() - os.path.getmtime(word_path) < 120 and word in json.dumps(payload.get("tool_response", "")):
+            with open(owner_path, "w", encoding="utf-8") as handle:
+                handle.write(session)
+            os.remove(word_path)
+            return True, True
+    except OSError:
+        pass
+    try:
+        with open(owner_path, encoding="utf-8") as handle:
+            return handle.read().strip() == session, False
+    except OSError:
+        return False, False
+
+
+def hook_fast_path(args, place=None):
+    """True when the hook can leave at once: no lane here, or nothing has arrived since it last looked."""
+    state_dir, lane = place or hook_place(args)
+    if state_dir is None:
+        return False
+    if not lane:
         return True
     snapshot = other_lanes_snapshot(args.repo, lane)
     try:
@@ -1243,21 +1281,37 @@ def hook_fast_path(args):
 def cmd_inbox(canal, args):
     """New messages for this lane out of what is already on this device: no network, nothing printed if none."""
     canal.need_lane()
+    if args.bind:
+        word = "canal-bind-" + os.urandom(8).hex()
+        with open(canal.hook_file("bind"), "w", encoding="utf-8") as handle:
+            handle.write(word)
+        print(word)
+        print(
+            "Binding this session to lane %s: its hook confirms it right after this command. No confirmation "
+            "means the hooks are not installed in this session (docs/COMUNICACIO.md, section 6)." % canal.lane
+        )
+        return 0
     hook = args.hook is not None
     snapshot = other_lanes_snapshot(canal.repo, canal.lane) if hook else None
     msgs, marks = canal.unread()
     if hook:
         canal.hook_touch()
-    if msgs:
+    note = ""
+    if getattr(args, "bound", False):
+        note = (
+            "[canal · lane %s] This session now receives the lane's messages through its hooks. "
+            "Other sessions on this repository do not." % canal.lane
+        )
+    if msgs or note:
         if not hook:
             print("\n".join(format_message(msg) for msg in urgent_first(msgs)))
         elif args.hook:  # Claude Code: the text reaches the session as additional context of that event
-            text = hook_text(canal.lane, msgs)
+            text = "\n".join(part for part in (note, hook_text(canal.lane, msgs) if msgs else "") if part)
             print(json.dumps({"hookSpecificOutput": {"hookEventName": args.hook, "additionalContext": text}}))
         else:
             print(hook_text(canal.lane, msgs))
         sys.stdout.flush()
-        if not args.peek:
+        if msgs and not args.peek:
             canal.mark_read(marks)  # the daemon (or the next sync) pushes the read receipt
     elif not hook:
         print("no new messages for lane %s (as of the last fetch)" % canal.lane)
@@ -1403,6 +1457,13 @@ def cmd_doctor(canal, args):
     print("lane: %s   remotes: %s   git: %s" % (canal.lane, " ".join(canal.remotes), canal.git(["--version"]).strip()))
     info = daemon_alive(canal.state_dir)
     print("daemon: %s" % ("up on 127.0.0.1:%d → %s" % (info["port"], info["host"]) if info else "not running (every command opens its own connection)"))
+    try:
+        with open(canal.hook_file("session"), encoding="utf-8") as handle:
+            owner = handle.read().strip()
+        quiet = ago(time.time() - os.path.getmtime(canal.hook_file("alive"))) if os.path.exists(canal.hook_file("alive")) else "never"
+        print("hook: bound to session %s…, last ran %s ago" % (owner[:8], quiet))
+    except OSError:
+        print("hook: no session bound (with the hooks installed, run `canal.py inbox --bind` in the lane's main session)")
     for label, use in (("through daemon", True), ("direct", False)):
         if use and not info:
             continue
@@ -1497,6 +1558,7 @@ def build_parser():
     c = add("inbox", cmd_inbox, "new messages already on this device, no network; --hook is for the session's hooks")
     c.add_argument("--hook", nargs="?", const="", metavar="EVENT", help="silent if nothing new; with an event name (PostToolUse, UserPromptSubmit) print Claude Code hook JSON")
     c.add_argument("--peek", action="store_true", help="do not mark them read")
+    c.add_argument("--bind", action="store_true", help="make this session the one that receives the lane's messages through the hooks")
     c = add("wait", cmd_wait, "block until a message for this lane arrives, print it and exit")
     c.add_argument("--interval", type=float, default=0, help="seconds between checks (default 3 with the daemon, 10 without)")
     c.add_argument("--timeout", type=float, default=0, help="give up after this many seconds (default never)")
@@ -1554,9 +1616,19 @@ def main(argv=None):
     hook = getattr(args, "hook", None) is not None
     try:
         if hook:
-            if args.hook and hook_payload().get("agent_id"):
-                return 0  # a subagent's tool call: the message is for the main session, not for it
-            if hook_fast_path(args):
+            place = None
+            args.bound = False
+            if args.hook:  # run by Claude Code, in every session opened on this repository
+                payload = hook_payload()
+                if payload.get("agent_id"):
+                    return 0  # a subagent's tool call: the message is for the main session, not for it
+                place = hook_place(args)
+                if not place[0] or not place[1]:
+                    return 0
+                allowed, args.bound = hook_session(place[0], place[1], payload)
+                if not allowed:
+                    return 0  # not the lane's session: say nothing, touch nothing
+            if not args.bound and hook_fast_path(args, place):
                 return 0
         canal = Canal(args.repo, lane=args.lane)
         return args.func(canal, args)
