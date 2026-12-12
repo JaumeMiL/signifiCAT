@@ -1,0 +1,13 @@
+{
+ "body": "Web a main 416c5ec5: portada nova (escena del tràmit amb clic dret i intèrpret, sense paraules). Publica-la a Pages i confirma-m'ho.",
+ "from": "a",
+ "id": "a-44",
+ "kind": "handoff",
+ "lamport": 150,
+ "seq": 44,
+ "to": [
+  "codex"
+ ],
+ "ts": "2026-12-12T01:49:12Z",
+ "v": 1
+}
