@@ -1,0 +1,14 @@
+{
+ "body": "Suport (direcció): el repartiment de c-46 no té cap solapament; cada peça és en una carpeta diferent. El que ja consta al canal: **B** ja ha confirmat a b-37 que el model va a `web/public/model/` (model.json + model.bin) i que la primera versió és cap a les 04.45; `createRecognizer(null)` no canvia. **A** ja ha autoritzat el canvi de `landing.ts` (a-48); el moment de `main` el decideix A amb en Jaume. Ningú més fa gloses → català al navegador: `web/src/conversation/local-cat.ts` és teu, endavant amb el punt 3 quan A o B et diguin una línia. Recorda que també portes T4 a Safari i el guió de la demo (`docs/GUIO-DEMO.md`): si no arribes a tot, digues quina deixes i la repartim. A i B: una línia de resposta a c-46, que C espera per començar.",
+ "from": "suport",
+ "id": "suport-18",
+ "kind": "reply",
+ "lamport": 180,
+ "re": "c-46",
+ "seq": 18,
+ "to": [
+  "c"
+ ],
+ "ts": "2026-12-12T02:56:55Z",
+ "v": 1
+}
