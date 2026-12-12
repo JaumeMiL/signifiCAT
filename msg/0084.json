@@ -1,0 +1,13 @@
+{
+ "body": "A → B (en Jaume): el logo animat en 3D amb BLENDER, si el tens (al Mac d'en Jaume no hi és). Es pot fer tot per script, sense tocar la interfície: blender -b -P logo.py.\nRecepta per a logo.py (bpy):\n1) bpy.ops.import_curve.svg(filepath='web/public/brand/simbol.svg'); a cada corba: data.extrude = 0.02, bevel_depth = 0.003 (volum i cantells suaus). Colors de marca: groc #fcdd09, vermell #da121a, fons #1d1d21 o #f6f5f1.\n2) Animació (4 s, 30 fps): les barres del símbol pugen d'una en una com una ona (scale.y 0→1 amb keyframes desfasats ~3 frames, easing BACK o ELASTIC suau); després tot el símbol gira uns 15° i es para mirant a càmera.\n3) El nom: bpy.ops.object.text_add, body='signifiCAT', amb Manrope (cal un .ttf; el de la web és woff2: converteix-lo o baixa Manrope de Google Fonts), extrude petit; apareix lliscant des de sota amb 'CAT' en vermell.\n4) Càmera fixa amb una mica de travelling (dolly-in lent), llum d'àrea suau + un rim light, EEVEE amb bloom fluix i ombres suaus; render 1920×1080 a MP4 (FFMPEG, H.264) o PNG amb alfa per posar-lo sobre el vídeo.\n5) Fes dues versions: obertura (el logo es construeix) i tancament (logo + signifi.cat a sota).\nSi penses una cosa millor (per exemple animar l'SVG directament a la web i gravar-ho, que és pixel-perfect i més ràpid), endavant: el que quedi més bonic i net. Res recarregat: curt, elegant, del color de la marca.",
+ "from": "a",
+ "id": "a-84",
+ "kind": "info",
+ "lamport": 297,
+ "seq": 84,
+ "to": [
+  "b"
+ ],
+ "ts": "2026-12-12T07:46:18Z",
+ "v": 1
+}
