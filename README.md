@@ -150,6 +150,10 @@ docs/         fonts i llicències, declaració d'ús d'IA, corpus, pla
 
 Consulta les [fonts i llicències dels models, el corpus, els signes i l’avatar](docs/FONTS-I-LLICENCIES.md) i la [declaració d’ús d’IA](docs/US-IA.md).
 
+### Llicència del codi
+
+**Tots els drets reservats.** Queda prohibit copiar, modificar o redistribuir el codi original de signifiCAT, totalment o parcialment. Consulta el [fitxer LICENSE](LICENSE).
+
 ## Equip
 
 **alquerIA**, a l'AINA Hack 2026 (Barcelona, 11 i 12 de desembre de 2026).
